@@ -1,0 +1,56 @@
+{
+  "name": "health-hub",
+  "version": "1.0.0",
+  "description": "Health Hub — Native Desktop & Mobile Clinic Management Application",
+  "main": "electron-main.js",
+  "scripts": {
+    "prepare:native": "node scripts/prepare-native.js",
+    "start": "npm run prepare:native && electron .",
+    "build:win": "npm run prepare:native && electron-builder --win",
+    "build:android": "npm run prepare:native && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@emailjs/browser": "^4.4.1",
+    "@supabase/supabase-js": "^2.45.4"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.healthhub.clinic",
+    "productName": "Health Hub",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron-main.js",
+      "icon.ico",
+      "icon-512.png",
+      "www/**/*"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Health Hub"
+    }
+  }
+}

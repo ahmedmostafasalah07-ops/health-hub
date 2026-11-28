@@ -1,0 +1,12 @@
+{
+  "appId": "com.healthhub.clinic",
+  "appName": "Health Hub",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#06161B",
+    "allowMixedContent": true
+  }
+}
