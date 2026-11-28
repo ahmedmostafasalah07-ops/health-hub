@@ -164,7 +164,16 @@ const I18N = {
         whatsappBtn: "💬 WhatsApp",
         copyNumber: "📋 Copy",
         copiedLabel: "✓ Copied",
-        noCsNumbers: "No customer service numbers added yet."
+        noCsNumbers: "No customer service numbers added yet.",
+        installAppBtn: "📲 Install App",
+        installBannerTitle: "Install Health Hub App",
+        installBannerSub: "Open full-screen right from your home screen",
+        installNow: "Install",
+        iosInstallTitle: "📲 Install Health Hub on iPhone",
+        iosStep1: "Open this site in Safari (or tap the Share button ↑ at the bottom of your browser).",
+        iosStep2: "Scroll down and tap Add to Home Screen.",
+        iosStep3: "Tap Add — the Health Hub icon will appear on your Home Screen and open full-screen like a native app!",
+        gotIt: "Got it"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -266,7 +275,16 @@ const I18N = {
         whatsappBtn: "💬 واتساب",
         copyNumber: "📋 نسخ",
         copiedLabel: "✓ تم النسخ",
-        noCsNumbers: "لم تتم إضافة أرقام خدمة عملاء بعد."
+        noCsNumbers: "لم تتم إضافة أرقام خدمة عملاء بعد.",
+        installAppBtn: "📲 تثبيت التطبيق",
+        installBannerTitle: "تثبيت تطبيق Health Hub",
+        installBannerSub: "افتحه بملء الشاشة مباشرة من الشاشة الرئيسية",
+        installNow: "تثبيت",
+        iosInstallTitle: "📲 تثبيت Health Hub على آيفون",
+        iosStep1: "افتح الموقع في Safari (أو اضغط زر المشاركة ↑ أسفل المتصفح).",
+        iosStep2: "مرّر للأسفل واضغط «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",
+        iosStep3: "اضغط «إضافة» (Add) — سيظهر تطبيق Health Hub بأيقونته على شاشتك الرئيسية ويعمل بملء الشاشة!",
+        gotIt: "حسناً"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -1753,8 +1771,6 @@ async function handleSession(session) {
         setHidden("app-main", true);
         setHidden("profile-btn", true);
         setHidden("role-badge", true);
-        document.getElementById("tab-login").classList.add("active");
-        document.getElementById("tab-signup").classList.remove("active");
         setHidden("login-form", false);
         setHidden("signup-form", true);
         if (pendingAuthDeniedMsg) {
@@ -4299,6 +4315,91 @@ document.getElementById("cs-form").addEventListener("submit", async function (e)
     closeCsModal();
     await loadAll();
 });
+
+/* ---------------- PWA SERVICE WORKER & INSTALL APP PROMPT ---------------- */
+
+let deferredPwaPrompt = null;
+
+function isRunningStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || "") ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function showPwaInstallUi() {
+    if (isRunningStandalone()) {
+        setHidden("pwa-install-banner", true);
+        setHidden("pwa-sidebar-install", true);
+        return;
+    }
+    setHidden("pwa-sidebar-install", false);
+    if (!sessionStorage.getItem("healthhub-pwa-dismissed")) {
+        setHidden("pwa-install-banner", false);
+    }
+}
+
+async function triggerPwaInstall() {
+    if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        deferredPwaPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+            setHidden("pwa-install-banner", true);
+            setHidden("pwa-sidebar-install", true);
+        }
+        return;
+    }
+    setHidden("ios-install-modal", false);
+}
+
+window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    showPwaInstallUi();
+});
+
+window.addEventListener("appinstalled", function () {
+    deferredPwaPrompt = null;
+    setHidden("pwa-install-banner", true);
+    setHidden("pwa-sidebar-install", true);
+});
+
+const pwaGoBtn = document.getElementById("pwa-install-go");
+if (pwaGoBtn) pwaGoBtn.addEventListener("click", triggerPwaInstall);
+
+const pwaSidebarBtn = document.getElementById("pwa-sidebar-install");
+if (pwaSidebarBtn) {
+    pwaSidebarBtn.addEventListener("click", function () {
+        closeMobileSidebar();
+        triggerPwaInstall();
+    });
+}
+
+const pwaDismissBtn = document.getElementById("pwa-install-dismiss");
+if (pwaDismissBtn) {
+    pwaDismissBtn.addEventListener("click", function () {
+        sessionStorage.setItem("healthhub-pwa-dismissed", "1");
+        setHidden("pwa-install-banner", true);
+    });
+}
+
+["ios-install-close", "ios-install-ok"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", function () { setHidden("ios-install-modal", true); });
+});
+
+if (isIosDevice() && !isRunningStandalone()) {
+    showPwaInstallUi();
+}
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+}
 
 /* ---------------- STARTUP ---------------- */
 

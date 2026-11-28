@@ -4,9 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#071B22">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Health Hub">
     <title>Health Hub</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%2315A9B5'/><g fill='%23FFFFFF' fill-opacity='0.22' stroke='%23B8F5F9' stroke-opacity='0.35' stroke-width='0.9'><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(15 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(60 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(105 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(150 32 32)'/></g><text x='32' y='26' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='10.5' fill='%23FFFFFF'>Health</text><text x='32' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='21' fill='%23FFFFFF'>Hub</text></svg>">
-    <link rel="stylesheet" href="style.css?v=15">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body data-bg="auth">
 
@@ -194,6 +200,7 @@
             <nav id="app-nav" class="sidebar-nav" hidden></nav>
 
             <div class="sidebar-footer">
+                <button type="button" id="pwa-sidebar-install" class="pwa-sidebar-btn" hidden data-i18n="installAppBtn">&#128242; Install App</button>
                 <button type="button" id="profile-btn" class="profile-btn" hidden>
                     <span id="profile-avatar" class="avatar">U</span>
                     <span id="profile-btn-name">Account</span>
@@ -981,8 +988,50 @@
         </div>
     </div>
 
+    <!-- PWA INSTALL BANNER (Android / iPhone / Desktop, auto-hidden when already installed) -->
+    <div id="pwa-install-banner" class="pwa-banner" hidden>
+        <div class="pwa-banner-left">
+            <img src="icon-192.png" alt="Health Hub" class="pwa-banner-icon">
+            <div class="pwa-banner-text">
+                <strong data-i18n="installBannerTitle">Install Health Hub App</strong>
+                <small data-i18n="installBannerSub">Open full-screen right from your home screen</small>
+            </div>
+        </div>
+        <div class="pwa-banner-actions">
+            <button type="button" id="pwa-install-go" class="accent-btn small-btn" data-i18n="installNow">Install</button>
+            <button type="button" id="pwa-install-dismiss" class="cancel small-btn" aria-label="Dismiss">&times;</button>
+        </div>
+    </div>
+
+    <!-- iPhone / iPad ADD TO HOME SCREEN GUIDE MODAL -->
+    <div id="ios-install-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 data-i18n="iosInstallTitle">&#128242; Install Health Hub on iPhone</h2>
+                <button type="button" id="ios-install-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <div class="ios-steps">
+                <div class="ios-step">
+                    <span class="ios-step-num">1</span>
+                    <p data-i18n="iosStep1">Open this site in <strong>Safari</strong> (or tap the Share button <strong>&#8593;</strong> at the bottom of your browser).</p>
+                </div>
+                <div class="ios-step">
+                    <span class="ios-step-num">2</span>
+                    <p data-i18n="iosStep2">Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+                </div>
+                <div class="ios-step">
+                    <span class="ios-step-num">3</span>
+                    <p data-i18n="iosStep3">Tap <strong>Add</strong> — the Health Hub icon will appear on your Home Screen and open full-screen like a native app!</p>
+                </div>
+            </div>
+            <div class="auth-actions" style="margin-top:14px;">
+                <button type="button" id="ios-install-ok" class="accent-btn" style="width:100%;" data-i18n="gotIt">Got it</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=15"></script>
+    <script src="script.js?v=16"></script>
 </body>
 </html>
