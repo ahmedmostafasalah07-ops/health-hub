@@ -7,23 +7,169 @@ jobs:
   build-windows-exe:
     name: Build Windows Desktop App (.exe)
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: native-app
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Generate native-app workspace & bundle offline assets
+        shell: node {0}
+        run: |
+          const fs = require("fs");
+          const path = require("path");
+          const root = process.cwd();
+          const nativeDir = path.join(root, "native-app");
+          fs.rmSync(nativeDir, { recursive: true, force: true });
+          fs.mkdirSync(nativeDir, { recursive: true });
+
+          const iconFile = fs.existsSync(path.join(root, "icon.ico")) ? "icon.ico" : "icon-512.png";
+
+          fs.writeFileSync(path.join(nativeDir, "package.json"), JSON.stringify({
+            name: "health-hub",
+            version: "1.0.0",
+            description: "Health Hub Desktop Application",
+            main: "electron-main.js",
+            dependencies: {
+              "@emailjs/browser": "^4.4.1",
+              "@supabase/supabase-js": "^2.45.4"
+            },
+            devDependencies: {
+              electron: "^32.2.0",
+              "electron-builder": "^25.1.8"
+            },
+            build: {
+              appId: "com.healthhub.clinic",
+              productName: "Health Hub",
+              directories: { output: "dist-desktop" },
+              files: ["electron-main.js", iconFile, "icon-512.png", "www/**/*"],
+              win: {
+                icon: iconFile,
+                target: [
+                  { target: "nsis", arch: ["x64"] },
+                  { target: "portable", arch: ["x64"] }
+                ]
+              },
+              nsis: {
+                oneClick: false,
+                allowToChangeInstallationDirectory: true,
+                createDesktopShortcut: true,
+                createStartMenuShortcut: true,
+                shortcutName: "Health Hub"
+              }
+            }
+          }, null, 2));
+
+          fs.writeFileSync(path.join(nativeDir, "electron-main.js"), `
+          const { app, BrowserWindow, shell } = require("electron");
+          const http = require("http");
+          const fs = require("fs");
+          const path = require("path");
+          const WWW_DIR = path.join(__dirname, "www");
+          const MIME = {
+            ".html": "text/html; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
+            ".js": "application/javascript; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".svg": "image/svg+xml",
+            ".ico": "image/x-icon"
+          };
+          let server = null;
+          function startServer() {
+            return new Promise((resolve) => {
+              const s = http.createServer((req, res) => {
+                const u = (req.url || "/").split("?")[0];
+                let p = path.normalize(u).replace(/^(\\.\\.(\\/|\\\\|$))+/, "");
+                if (!p || p === "/" || p === "\\\\") p = "index.html";
+                let full = path.join(WWW_DIR, p);
+                if (!full.startsWith(WWW_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+                  full = path.join(WWW_DIR, "index.html");
+                }
+                const ext = path.extname(full).toLowerCase();
+                res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+                fs.createReadStream(full).pipe(res);
+              });
+              s.on("error", () => s.listen(0, "127.0.0.1", () => resolve(s)));
+              s.listen(45781, "127.0.0.1", () => resolve(s));
+            });
+          }
+          app.whenReady().then(async () => {
+            server = await startServer();
+            const port = server.address().port;
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 820,
+              minWidth: 420,
+              minHeight: 640,
+              title: "Health Hub",
+              icon: path.join(__dirname, "${iconFile}"),
+              backgroundColor: "#06161B",
+              autoHideMenuBar: true,
+              webPreferences: { contextIsolation: true, nodeIntegration: false }
+            });
+            win.setMenuBarVisibility(false);
+            win.webContents.setWindowOpenHandler(({ url }) => {
+              if (/^(https?:|tel:|mailto:)/i.test(url) && !url.startsWith("http://127.0.0.1")) {
+                shell.openExternal(url);
+                return { action: "deny" };
+              }
+              return { action: "allow" };
+            });
+            win.webContents.on("will-navigate", (event, url) => {
+              if (!url.startsWith("http://127.0.0.1")) {
+                event.preventDefault();
+                shell.openExternal(url);
+              }
+            });
+            win.loadURL("http://127.0.0.1:" + port + "/");
+          });
+          app.on("window-all-closed", () => {
+            if (server) server.close();
+            if (process.platform !== "darwin") app.quit();
+          });
+          `);
 
       - name: Install dependencies
+        working-directory: native-app
         run: npm install
 
+      - name: Bundle offline www assets
+        shell: node {0}
+        run: |
+          const fs = require("fs");
+          const path = require("path");
+          const root = process.cwd();
+          const nativeDir = path.join(root, "native-app");
+          const www = path.join(nativeDir, "www");
+          const vendor = path.join(www, "vendor");
+          fs.mkdirSync(vendor, { recursive: true });
+          for (const f of ["index.html","style.css","script.js","manifest.json","sw.js","icon-192.png","icon-512.png","apple-touch-icon.png"]) {
+            if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(www, f));
+          }
+          for (const ico of ["icon.ico","icon-512.png"]) {
+            if (fs.existsSync(path.join(root, ico))) fs.copyFileSync(path.join(root, ico), path.join(nativeDir, ico));
+          }
+          let html = fs.readFileSync(path.join(www, "index.html"), "utf8");
+          const supa = path.join(nativeDir, "node_modules/@supabase/supabase-js/dist/umd/supabase.js");
+          const email = path.join(nativeDir, "node_modules/@emailjs/browser/dist/email.min.js");
+          if (fs.existsSync(supa)) {
+            fs.copyFileSync(supa, path.join(vendor, "supabase.js"));
+            html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/, '<script src="vendor/supabase.js"></script>');
+          }
+          if (fs.existsSync(email)) {
+            fs.copyFileSync(email, path.join(vendor, "email.min.js"));
+            html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@emailjs\/browser@4\/dist\/email\.min\.js"><\/script>/, '<script src="vendor/email.min.js"></script>');
+          }
+          fs.writeFileSync(path.join(www, "index.html"), html, "utf8");
+
       - name: Build Windows Installer & Portable .exe
-        run: npm run build:win
+        working-directory: native-app
+        run: npx electron-builder --win
 
       - name: Upload Windows App (.exe)
         uses: actions/upload-artifact@v4
@@ -34,17 +180,14 @@ jobs:
   build-android-apk:
     name: Build Android Mobile App (.apk)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: native-app
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -52,15 +195,91 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Generate Capacitor Android workspace
+        shell: node {0}
+        run: |
+          const fs = require("fs");
+          const path = require("path");
+          const root = process.cwd();
+          const nativeDir = path.join(root, "native-app");
+          fs.rmSync(nativeDir, { recursive: true, force: true });
+          fs.mkdirSync(nativeDir, { recursive: true });
+          fs.writeFileSync(path.join(nativeDir, "package.json"), JSON.stringify({
+            name: "health-hub",
+            version: "1.0.0",
+            dependencies: {
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/core": "^6.1.2",
+              "@emailjs/browser": "^4.4.1",
+              "@supabase/supabase-js": "^2.45.4"
+            }
+          }, null, 2));
+          fs.writeFileSync(path.join(nativeDir, "capacitor.config.json"), JSON.stringify({
+            appId: "com.healthhub.clinic",
+            appName: "Health Hub",
+            webDir: "www",
+            server: { androidScheme: "https" },
+            android: { backgroundColor: "#06161B", allowMixedContent: true }
+          }, null, 2));
+
       - name: Install dependencies
+        working-directory: native-app
         run: npm install
 
-      - name: Prepare web bundle & create Android project
+      - name: Bundle offline www & generate Android project
+        shell: node {0}
         run: |
-          npm run prepare:native
-          npx cap add android
-          npm run prepare:native
-          npx cap sync android
+          const fs = require("fs");
+          const path = require("path");
+          const { execSync } = require("child_process");
+          const root = process.cwd();
+          const nativeDir = path.join(root, "native-app");
+          const www = path.join(nativeDir, "www");
+          const vendor = path.join(www, "vendor");
+          fs.mkdirSync(vendor, { recursive: true });
+          for (const f of ["index.html","style.css","script.js","manifest.json","sw.js","icon-192.png","icon-512.png","apple-touch-icon.png"]) {
+            if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(www, f));
+          }
+          let html = fs.readFileSync(path.join(www, "index.html"), "utf8");
+          const supa = path.join(nativeDir, "node_modules/@supabase/supabase-js/dist/umd/supabase.js");
+          const email = path.join(nativeDir, "node_modules/@emailjs/browser/dist/email.min.js");
+          if (fs.existsSync(supa)) {
+            fs.copyFileSync(supa, path.join(vendor, "supabase.js"));
+            html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/, '<script src="vendor/supabase.js"></script>');
+          }
+          if (fs.existsSync(email)) {
+            fs.copyFileSync(email, path.join(vendor, "email.min.js"));
+            html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@emailjs\/browser@4\/dist\/email\.min\.js"><\/script>/, '<script src="vendor/email.min.js"></script>');
+          }
+          fs.writeFileSync(path.join(www, "index.html"), html, "utf8");
+
+          execSync("npx cap add android", { cwd: nativeDir, stdio: "inherit" });
+
+          const androidRes = path.join(nativeDir, "android/app/src/main/res");
+          const iconSrc = path.join(root, "icon-512.png");
+          const adaptive = path.join(androidRes, "mipmap-anydpi-v26");
+          if (fs.existsSync(adaptive)) fs.rmSync(adaptive, { recursive: true, force: true });
+          if (fs.existsSync(iconSrc)) {
+            for (const d of ["mipmap-mdpi","mipmap-hdpi","mipmap-xhdpi","mipmap-xxhdpi","mipmap-xxxhdpi"]) {
+              const td = path.join(androidRes, d);
+              if (fs.existsSync(td)) {
+                fs.copyFileSync(iconSrc, path.join(td, "ic_launcher.png"));
+                fs.copyFileSync(iconSrc, path.join(td, "ic_launcher_round.png"));
+                fs.copyFileSync(iconSrc, path.join(td, "ic_launcher_foreground.png"));
+              }
+            }
+          }
+          const manifestPath = path.join(nativeDir, "android/app/src/main/AndroidManifest.xml");
+          let manifest = fs.readFileSync(manifestPath, "utf8");
+          for (const p of [
+            '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+            '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />'
+          ]) {
+            if (!manifest.includes(p)) manifest = manifest.replace("<application", p + "\n    <application");
+          }
+          fs.writeFileSync(manifestPath, manifest, "utf8");
+          execSync("npx cap sync android", { cwd: nativeDir, stdio: "inherit" });
 
       - name: Build Android APK
         working-directory: native-app/android
@@ -68,11 +287,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Prepare Android APK Artifact
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Health-Hub-Android.apk
-
       - name: Upload Android App (.apk)
         uses: actions/upload-artifact@v4
         with:
           name: Health-Hub-Android-APK
-          path: native-app/Health-Hub-Android.apk
+          path: native-app/android/app/build/outputs/apk/debug/app-debug.apk
