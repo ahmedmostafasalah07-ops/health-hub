@@ -2123,9 +2123,11 @@ async function loadUserPortal(user) {
 function scheduleLiveRefresh() {
     if (!currentProfile) return;
     clearTimeout(syncTimer);
+    // Debounce + tiny random jitter so 50+ simultaneous users never hammer Supabase on the exact same millisecond
+    const jitter = Math.floor(Math.random() * 300);
     syncTimer = setTimeout(function () {
         loadAll(true);
-    }, 250);
+    }, 700 + jitter);
 }
 
 function startLiveSync() {
@@ -2226,6 +2228,11 @@ async function loadAll(isSilent) {
         }
 
         if (usedOffline) {
+            if (isSilent && navigator.onLine) {
+                // Transient connection reset during heavy burst: quietly retry once in 2s instead of flashing offline
+                setTimeout(function () { if (currentProfile && navigator.onLine) loadAll(true); }, 2000);
+                return;
+            }
             const snap = loadOfflineSnapshot(currentUser ? currentUser.id : null);
             if (snap) {
                 newP = snap.patients || [];
