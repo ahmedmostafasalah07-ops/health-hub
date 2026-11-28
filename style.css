@@ -1,13 +1,13 @@
 :root {
-    --bg: #0B0D12;
-    --card: rgba(16, 20, 28, 0.90);
-    --sidebar-bg: rgba(12, 15, 22, 0.94);
-    --text: #F2F5F9;
-    --muted: #A1AEBE;
-    --line: rgba(255, 255, 255, 0.12);
-    --accent: #FF5C6C;
-    --accent-hover: #FF7583;
-    --accent-glow: rgba(255, 92, 108, 0.28);
+    --bg: #06161B;
+    --card: rgba(10, 29, 36, 0.88);
+    --sidebar-bg: rgba(7, 22, 28, 0.95);
+    --text: #F0FAFB;
+    --muted: #98C2CA;
+    --line: rgba(114, 226, 236, 0.16);
+    --accent: #15A9B5;
+    --accent-hover: #24C4D0;
+    --accent-glow: rgba(21, 169, 181, 0.34);
 }
 
 * {
@@ -45,31 +45,36 @@ body::before {
     background-repeat: no-repeat;
     transition: background-image 0.5s ease-in-out;
     background-image:
-        linear-gradient(135deg, rgba(11, 13, 18, 0.84), rgba(32, 12, 18, 0.78)),
+        radial-gradient(circle at 82% 14%, rgba(21, 169, 181, 0.28), transparent 48%),
+        linear-gradient(135deg, rgba(5, 22, 28, 0.88), rgba(12, 70, 82, 0.76)),
         url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=70");
 }
 
 body[data-bg="patients"]::before {
     background-image:
-        linear-gradient(135deg, rgba(11, 13, 18, 0.82), rgba(38, 13, 20, 0.76)),
+        radial-gradient(circle at 80% 15%, rgba(36, 196, 208, 0.26), transparent 46%),
+        linear-gradient(135deg, rgba(5, 22, 28, 0.86), rgba(14, 82, 92, 0.74)),
         url("https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=70");
 }
 
 body[data-bg="doctors"]::before {
     background-image:
-        linear-gradient(135deg, rgba(11, 13, 18, 0.82), rgba(30, 14, 24, 0.76)),
+        radial-gradient(circle at 80% 15%, rgba(21, 169, 181, 0.28), transparent 46%),
+        linear-gradient(135deg, rgba(6, 24, 31, 0.86), rgba(11, 74, 88, 0.75)),
         url("https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1200&q=70");
 }
 
 body[data-bg="appointments"]::before {
     background-image:
-        linear-gradient(135deg, rgba(11, 13, 18, 0.82), rgba(36, 15, 22, 0.76)),
+        radial-gradient(circle at 80% 15%, rgba(42, 199, 212, 0.25), transparent 46%),
+        linear-gradient(135deg, rgba(5, 22, 28, 0.86), rgba(13, 76, 86, 0.75)),
         url("https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1200&q=70");
 }
 
 body[data-bg="locations"]::before {
     background-image:
-        linear-gradient(135deg, rgba(11, 13, 18, 0.82), rgba(16, 26, 36, 0.78)),
+        radial-gradient(circle at 80% 15%, rgba(21, 169, 181, 0.30), transparent 46%),
+        linear-gradient(135deg, rgba(5, 22, 28, 0.85), rgba(10, 68, 82, 0.76)),
         url("https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=70");
 }
 
@@ -86,6 +91,27 @@ h1 { margin: 0; letter-spacing: 0.3px; font-size: 24px; }
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.brand-identity {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    box-shadow: 0 4px 14px rgba(21, 169, 181, 0.35);
+}
+
+.brand-logo-sm {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
 }
 
 /* Logged-in Layout with Left Sidebar */
@@ -265,8 +291,8 @@ h1 { margin: 0; letter-spacing: 0.3px; font-size: 24px; }
 }
 
 .role-pill {
-    background: rgba(255, 92, 108, 0.22);
-    color: #FF8E99;
+    background: rgba(21, 169, 181, 0.22);
+    color: #6CE7F0;
     text-transform: capitalize;
 }
 
@@ -302,7 +328,7 @@ section {
     margin-bottom: 16px;
 }
 .mode-tabs button {
-    background: rgba(11, 13, 18, 0.7);
+    background: rgba(6, 22, 28, 0.7);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -323,7 +349,7 @@ section {
     gap: 8px;
 }
 .role-picker button {
-    background: rgba(11, 13, 18, 0.75);
+    background: rgba(6, 22, 28, 0.75);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -333,14 +359,14 @@ section {
     transition: 0.2s;
 }
 .role-picker button.active {
-    background: rgba(255, 92, 108, 0.22);
+    background: rgba(21, 169, 181, 0.22);
     color: #FFFFFF;
     border-color: var(--accent);
 }
 
 .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
 .filter-pills button {
-    background: rgba(11, 13, 18, 0.7);
+    background: rgba(6, 22, 28, 0.7);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -366,7 +392,7 @@ section {
 
 form { display: flex; flex-wrap: wrap; gap: 10px; }
 input, select, textarea {
-    background: rgba(11, 13, 18, 0.85);
+    background: rgba(6, 22, 28, 0.85);
     color: var(--text);
     color-scheme: dark;
     border: 1px solid var(--line);
@@ -439,7 +465,7 @@ form button.cancel:hover, button.cancel:hover {
 
 /* Three-dots (...) button & floating dropdown menu */
 .dots-btn {
-    background: rgba(11, 13, 18, 0.72);
+    background: rgba(6, 22, 28, 0.72);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -455,13 +481,13 @@ form button.cancel:hover, button.cancel:hover {
 }
 .dots-btn:hover {
     border-color: var(--accent);
-    background: rgba(255, 92, 108, 0.16);
+    background: rgba(21, 169, 181, 0.16);
 }
 
 .row-menu {
     position: fixed;
     min-width: 185px;
-    background: rgba(16, 20, 28, 0.98);
+    background: rgba(10, 30, 38, 0.98);
     border: 1px solid var(--line);
     border-radius: 12px;
     padding: 6px;
@@ -489,7 +515,7 @@ form button.cancel:hover, button.cancel:hover {
 .row-menu button.danger { color: #FF7A70; }
 
 .map-link {
-    color: #6EA8FE;
+    color: #5CE6F0;
     text-decoration: none;
     font-size: 13px;
     font-weight: bold;
@@ -504,7 +530,7 @@ form button.cancel:hover, button.cancel:hover {
     font-size: 12px;
     font-weight: bold;
 }
-.badge.scheduled { background: rgba(255, 92, 108, 0.2); color: #FF8E99; }
+.badge.scheduled { background: rgba(21, 169, 181, 0.2); color: #6CE7F0; }
 .badge.completed { background: rgba(92, 225, 166, 0.2); color: #5CE1A6; }
 .badge.danger { background: rgba(255, 122, 112, 0.22); color: #FF7A70; }
 
@@ -521,7 +547,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 
 .modal-card {
-    background: rgba(16, 20, 28, 0.96);
+    background: rgba(10, 30, 38, 0.96);
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 22px;
@@ -552,7 +578,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 
 .report-stat {
-    background: rgba(11, 13, 18, 0.85);
+    background: rgba(6, 22, 28, 0.85);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 10px 12px;
@@ -561,7 +587,7 @@ form button.cancel:hover, button.cancel:hover {
 .report-stat strong { font-size: 15px; word-break: break-word; }
 
 .report-item {
-    background: rgba(11, 13, 18, 0.85);
+    background: rgba(6, 22, 28, 0.85);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px;
@@ -576,7 +602,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
     padding: 12px;
     margin-bottom: 14px;
-    background: rgba(11, 13, 18, 0.72);
+    background: rgba(6, 22, 28, 0.72);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
@@ -621,7 +647,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 
 .slot-btn {
-    background: rgba(11, 13, 18, 0.82);
+    background: rgba(6, 22, 28, 0.82);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -641,7 +667,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 .slot-btn:hover:not(:disabled) {
     border-color: var(--accent);
-    background: rgba(255, 92, 108, 0.12);
+    background: rgba(21, 169, 181, 0.12);
 }
 .slot-btn.active {
     background: var(--accent);
@@ -662,7 +688,7 @@ form button.cancel:hover, button.cancel:hover {
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    background: rgba(11, 13, 18, 0.8);
+    background: rgba(6, 22, 28, 0.8);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 10px 14px;
@@ -675,7 +701,7 @@ form button.cancel:hover, button.cancel:hover {
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    background: rgba(11, 13, 18, 0.72);
+    background: rgba(6, 22, 28, 0.72);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
@@ -697,7 +723,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 .search-result-btn:hover {
     border-color: var(--accent);
-    background: rgba(255, 92, 108, 0.12);
+    background: rgba(21, 169, 181, 0.12);
 }
 
 .coord-row {
@@ -722,14 +748,14 @@ form button.cancel:hover, button.cancel:hover {
     padding: 18px 20px;
     margin-bottom: 16px;
     border-radius: 14px;
-    background: linear-gradient(135deg, rgba(255, 92, 108, 0.16), rgba(11, 13, 18, 0.82));
-    border: 1px solid rgba(255, 92, 108, 0.28);
+    background: linear-gradient(135deg, rgba(21, 169, 181, 0.16), rgba(6, 22, 28, 0.82));
+    border: 1px solid rgba(21, 169, 181, 0.28);
 }
 .hero-text h2 { margin: 8px 0 6px; font-size: 22px; }
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .dash-card {
-    background: rgba(11, 13, 18, 0.72);
+    background: rgba(6, 22, 28, 0.72);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 16px 18px;
@@ -822,7 +848,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
 }
 .clinic-card {
-    background: rgba(16, 20, 28, 0.88);
+    background: rgba(10, 30, 38, 0.88);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px 14px;
@@ -839,7 +865,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
 }
 .tip-card {
-    background: rgba(16, 20, 28, 0.88);
+    background: rgba(10, 30, 38, 0.88);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px 14px;
@@ -876,7 +902,7 @@ form button.cancel:hover, button.cancel:hover {
     flex-wrap: wrap;
     padding: 10px 12px;
     border-radius: 10px;
-    background: rgba(16, 20, 28, 0.88);
+    background: rgba(10, 30, 38, 0.88);
     border: 1px solid var(--line);
     font-size: 13px;
 }
@@ -898,7 +924,7 @@ form button.cancel:hover, button.cancel:hover {
     padding: 14px 16px;
     margin-bottom: 14px;
     border-radius: 12px;
-    background: linear-gradient(135deg, rgba(255, 92, 108, 0.14), rgba(11, 13, 18, 0.82));
+    background: linear-gradient(135deg, rgba(21, 169, 181, 0.14), rgba(6, 22, 28, 0.82));
     border: 1px solid var(--line);
 }
 .avatar-lg {
@@ -928,7 +954,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
     padding: 14px;
     margin-bottom: 12px;
-    background: rgba(11, 13, 18, 0.72);
+    background: rgba(6, 22, 28, 0.72);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
@@ -980,7 +1006,7 @@ form button.cancel:hover, button.cancel:hover {
     .mobile-bar {
         height: calc(58px + env(safe-area-inset-top, 0px));
         padding: env(safe-area-inset-top, 0px) 14px 0;
-        background: rgba(12, 15, 22, 0.92);
+        background: rgba(7, 22, 28, 0.92);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
@@ -1010,7 +1036,7 @@ form button.cancel:hover, button.cancel:hover {
         height: 100vh;
         height: 100dvh;
         padding: calc(20px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
-        background: rgba(12, 15, 22, 0.98);
+        background: rgba(7, 22, 28, 0.98);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1240,7 +1266,7 @@ form button.cancel:hover, button.cancel:hover {
 
     tbody tr {
         position: relative;
-        background: rgba(11, 13, 18, 0.86);
+        background: rgba(6, 22, 28, 0.86);
         border: 1px solid var(--line);
         border-radius: 12px;
         padding: 10px 14px;
@@ -1346,7 +1372,7 @@ form button.cancel:hover, button.cancel:hover {
     .modal-header {
         position: sticky;
         top: -10px;
-        background: rgba(16, 20, 28, 0.98);
+        background: rgba(10, 30, 38, 0.98);
         padding: 8px 0 10px;
         margin-bottom: 10px;
         border-bottom: 1px solid var(--line);
@@ -1425,7 +1451,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 .lang-btn:hover {
     border-color: var(--accent);
-    background: rgba(255, 92, 108, 0.14);
+    background: rgba(21, 169, 181, 0.14);
 }
 .lang-btn-sm {
     padding: 5px 10px;
@@ -1439,7 +1465,7 @@ form button.cancel:hover, button.cancel:hover {
 .lang-menu button.active-lang {
     color: var(--accent);
     font-weight: bold;
-    background: rgba(255, 92, 108, 0.12);
+    background: rgba(21, 169, 181, 0.12);
 }
 .lang-menu-sep {
     height: 1px;
@@ -1463,7 +1489,7 @@ form button.cancel:hover, button.cancel:hover {
     font-size: 13px;
 }
 .lang-chip.active {
-    background: rgba(255, 92, 108, 0.2);
+    background: rgba(21, 169, 181, 0.2);
     border-color: var(--accent);
     color: #FFFFFF;
 }
