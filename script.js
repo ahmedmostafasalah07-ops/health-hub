@@ -32,6 +32,7 @@ let doctors = [];
 let appointments = [];
 let availability = [];
 let locations = [];
+let csContacts = [];
 let adminRequests = [];
 let doctorFilter = "All";
 
@@ -144,7 +145,25 @@ const I18N = {
         completedPct: "% Completed",
         themeModeLabel: "Appearance Mode", darkMode: "🌙 Dark", lightMode: "☀️ Light",
         themeColorLabel: "Theme Color", customColorLabel: "Custom Color",
-        appearanceTitle: "Appearance & Theme"
+        appearanceTitle: "Appearance & Theme",
+        navCustomerService: "Customer Service",
+        customerServiceTitle: "📞 Customer Service",
+        customerServiceSub: "Need help with appointments, clinic directions, or your account? Reach our support team directly.",
+        addNumberBtn: "+ Add Number",
+        addCsNumberTitle: "Add Customer Service Number",
+        editCsNumberTitle: "Edit Customer Service Number",
+        csLabelField: "Department / Label",
+        csLabelPlaceholder: "e.g. Main Reception, Emergency, WhatsApp Support",
+        csPhoneField: "Phone Number",
+        csPhonePlaceholder: "e.g. +20 100 123 4567",
+        csNotesField: "Working Hours / Notes (optional)",
+        csNotesPlaceholder: "e.g. Available 24/7 or Sat–Thu 9 AM – 10 PM",
+        saveNumberBtn: "Save Number",
+        callNow: "📞 Call",
+        whatsappBtn: "💬 WhatsApp",
+        copyNumber: "📋 Copy",
+        copiedLabel: "✓ Copied",
+        noCsNumbers: "No customer service numbers added yet."
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -227,7 +246,25 @@ const I18N = {
         completedPct: "% مكتمل",
         themeModeLabel: "وضع المظهر", darkMode: "🌙 داكن", lightMode: "☀️ فاتح",
         themeColorLabel: "لون السمة", customColorLabel: "لون مخصص",
-        appearanceTitle: "المظهر والألوان"
+        appearanceTitle: "المظهر والألوان",
+        navCustomerService: "خدمة العملاء",
+        customerServiceTitle: "📞 خدمة العملاء",
+        customerServiceSub: "هل تحتاج مساعدة في المواعيد أو العناوين أو حسابك؟ تواصل مباشرة مع فريق الدعم.",
+        addNumberBtn: "+ إضافة رقم",
+        addCsNumberTitle: "إضافة رقم خدمة العملاء",
+        editCsNumberTitle: "تعديل رقم خدمة العملاء",
+        csLabelField: "القسم / التسمية",
+        csLabelPlaceholder: "مثال: الاستقبال الرئيسي، الطوارئ، دعم واتساب",
+        csPhoneField: "رقم الهاتف",
+        csPhonePlaceholder: "مثال: 01001234567",
+        csNotesField: "ساعات العمل / ملاحظات (اختياري)",
+        csNotesPlaceholder: "مثال: متاح 24/7 أو من 9 صباحاً حتى 10 مساءً",
+        saveNumberBtn: "حفظ الرقم",
+        callNow: "📞 اتصال",
+        whatsappBtn: "💬 واتساب",
+        copyNumber: "📋 نسخ",
+        copiedLabel: "✓ تم النسخ",
+        noCsNumbers: "لم تتم إضافة أرقام خدمة عملاء بعد."
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -243,7 +280,7 @@ const I18N = {
         addLanguageBtn: "+ Ajouter une langue", manageLanguages: "⚙ Gérer les langues", primaryTag: "Principale",
         logOut: "Déconnexion", navMyHealth: "Ma Santé", navAppointments: "Rendez-vous", navDashboard: "Tableau de bord",
         navMyAppts: "Mes Rendez-vous", navMyPatients: "Mes Patients", navMyAvail: "Mes Disponibilités",
-        navPatients: "Patients", navDoctors: "Médecins", navLocations: "Cliniques", navAdminApprovals: "Approbations Admin",
+        navPatients: "Patients", navDoctors: "Médecins", navLocations: "Cliniques", navAdminApprovals: "Approbations Admin", navCustomerService: "Service Client",
         adminDeniedMsg: "Votre demande d'accès Admin a été refusée par l'Admin Principal.",
         unitCm: "cm", unitKg: "Kg", unitYrs: "ans", errHeightCm: "La taille doit être comprise entre 40 et 250 cm.",
         goodMorning: "Bonjour", goodAfternoon: "Bon après-midi", goodEvening: "Bonsoir", welcomeWord: "Bienvenue,",
@@ -264,7 +301,7 @@ const I18N = {
         addLanguageBtn: "+ Añadir idioma", manageLanguages: "⚙ Gestionar idiomas", primaryTag: "Principal",
         logOut: "Cerrar sesión", navMyHealth: "Mi Salud", navAppointments: "Citas", navDashboard: "Panel",
         navMyAppts: "Mis Citas", navMyPatients: "Mis Pacientes", navMyAvail: "Mi Disponibilidad",
-        navPatients: "Pacientes", navDoctors: "Doctores", navLocations: "Ubicaciones", navAdminApprovals: "Aprobaciones Admin",
+        navPatients: "Pacientes", navDoctors: "Doctores", navLocations: "Ubicaciones", navAdminApprovals: "Aprobaciones Admin", navCustomerService: "Atención al Cliente",
         adminDeniedMsg: "Tu solicitud de Admin fue rechazada por el Admin Principal.",
         unitCm: "cm", unitKg: "Kg", unitYrs: "años", errHeightCm: "La altura debe estar entre 40 y 250 cm.",
         goodMorning: "Buenos días", goodAfternoon: "Buenas tardes", goodEvening: "Buenas noches", welcomeWord: "Bienvenido,",
@@ -446,6 +483,7 @@ function applyLanguage(rerenderApp) {
             renderLocations();
             if (currentProfile.is_primary_admin) renderAdminRequests();
         }
+        renderCustomerService();
 
         const pmModal = document.getElementById("profile-modal");
         if (pmModal && !pmModal.hidden) {
@@ -1585,21 +1623,24 @@ function applyPortalView() {
     if (viewRole === "patient") {
         buildNav([
             { icon: "❤️", label: t("navMyHealth"), sectionId: "patient-profile-sec", bg: "patients" },
-            { icon: "📅", label: t("navAppointments"), sectionId: "patient-appts-sec", bg: "appointments" }
+            { icon: "📅", label: t("navAppointments"), sectionId: "patient-appts-sec", bg: "appointments" },
+            { icon: "📞", label: t("navCustomerService"), sectionId: "customer-service-sec", bg: "patients" }
         ]);
     } else if (viewRole === "doctor") {
         buildNav([
             { icon: "🩺", label: t("navDashboard"), sectionId: "doctor-home-sec", bg: "doctors" },
             { icon: "📅", label: t("navMyAppts"), sectionId: "doctor-appts-sec", bg: "appointments" },
             { icon: "🧑‍🤝‍🧑", label: t("navMyPatients"), sectionId: "doctor-patients-sec", bg: "doctors" },
-            { icon: "🕒", label: t("navMyAvail"), sectionId: "doctor-avail-sec", bg: "doctors" }
+            { icon: "🕒", label: t("navMyAvail"), sectionId: "doctor-avail-sec", bg: "doctors" },
+            { icon: "📞", label: t("navCustomerService"), sectionId: "customer-service-sec", bg: "doctors" }
         ]);
     } else {
         const adminTabs = [
             { icon: "🧑‍🤝‍🧑", label: t("navPatients"), sectionId: "patients", bg: "admin" },
             { icon: "🩺", label: t("navDoctors"), sectionId: "doctors", bg: "admin" },
             { icon: "📅", label: t("navAppointments"), sectionId: "appointments", bg: "admin" },
-            { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "admin" }
+            { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "admin" },
+            { icon: "📞", label: t("navCustomerService"), sectionId: "customer-service-sec", bg: "admin" }
         ];
         if (currentProfile.is_primary_admin && document.getElementById("admin-approvals")) {
             adminTabs.push({ icon: "🛡️", label: t("navAdminApprovals"), sectionId: "admin-approvals", bg: "admin" });
@@ -1652,11 +1693,13 @@ async function handleSession(session) {
         appointments = [];
         availability = [];
         locations = [];
+        csContacts = [];
         adminRequests = [];
         closePatientModal();
         closeDoctorModal();
         closeApptModal();
         closeLocationModal();
+        closeCsModal();
         closeHealthReport();
         closeDoctorReport();
         closeProfileModal();
@@ -1791,6 +1834,7 @@ function startLiveSync() {
         .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "doctor_availability" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "clinic_locations" }, scheduleLiveRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "customer_service_contacts" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, scheduleLiveRefresh)
         .subscribe();
 
@@ -1832,12 +1876,13 @@ async function loadAll(isSilent) {
     isLoadingData = true;
 
     try {
-        const [pRes, dRes, aRes, avRes, locRes] = await Promise.all([
+        const [pRes, dRes, aRes, avRes, locRes, csRes] = await Promise.all([
             db.from("patients").select("*").order("created_at", { ascending: true }),
             db.from("doctors").select("*").order("created_at", { ascending: true }),
             db.from("appointments").select("*").order("date", { ascending: true }).order("appt_time", { ascending: true }),
             db.from("doctor_availability").select("*").order("day_of_week", { ascending: true }),
-            db.from("clinic_locations").select("*").order("created_at", { ascending: true })
+            db.from("clinic_locations").select("*").order("created_at", { ascending: true }),
+            db.from("customer_service_contacts").select("*").order("created_at", { ascending: true })
         ]);
 
         const newP = pRes.data || [];
@@ -1845,13 +1890,14 @@ async function loadAll(isSilent) {
         const newA = aRes.data || [];
         const newAv = avRes.data || [];
         const newLocs = locRes.data || [];
+        const newCs = csRes.data || [];
         const viewRole = activeViewRole || currentProfile.role;
 
         if (currentProfile.is_primary_admin && viewRole === "admin") {
             await loadAdminRequests();
         }
 
-        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, viewRole, actingAsId]);
+        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, viewRole, actingAsId]);
         if (isSilent && newHash === lastDataHash) {
             if (viewRole === "patient" && selectedBookingDate) {
                 const docId = document.getElementById("pb-doctor").value;
@@ -1873,6 +1919,7 @@ async function loadAll(isSilent) {
         appointments = newA;
         availability = newAv;
         locations = newLocs;
+        csContacts = newCs;
 
         if (viewRole === "patient") {
             if (currentProfile.role === "admin" && actingAsId) {
@@ -1895,6 +1942,7 @@ async function loadAll(isSilent) {
             if (dRes.error) showError("d-error", dRes.error.message);
             if (aRes.error) showError("a-error", aRes.error.message);
             if (locRes.error) showError("loc-error", locRes.error.message);
+            if (csRes.error) showError("cs-error", csRes.error.message);
             renderPatients();
             renderDoctors();
             renderAppointments();
@@ -1904,6 +1952,7 @@ async function loadAll(isSilent) {
                 renderAvailModalTable();
             }
         }
+        renderCustomerService();
     } finally {
         isLoadingData = false;
         if (pendingReload) {
@@ -4038,6 +4087,177 @@ document.getElementById("pending-refresh-btn").addEventListener("click", async f
 
 document.getElementById("pending-logout-btn").addEventListener("click", async function () {
     await db.auth.signOut();
+});
+
+/* ---------------- CUSTOMER SERVICE (ALL PORTALS, ADMIN MANAGES) ---------------- */
+
+let editingCsContact = null;
+
+function openCsModal(contact) {
+    editingCsContact = contact || null;
+    showError("cs-form-error", "");
+    if (editingCsContact) {
+        document.getElementById("cs-modal-title").textContent = t("editCsNumberTitle");
+        document.getElementById("cs-label").value = editingCsContact.label || "";
+        document.getElementById("cs-phone").value = editingCsContact.phone || "";
+        document.getElementById("cs-notes").value = editingCsContact.notes || "";
+        document.getElementById("cs-submit-btn").textContent = t("saveChanges");
+    } else {
+        document.getElementById("cs-modal-title").textContent = t("addCsNumberTitle");
+        document.getElementById("cs-form").reset();
+        document.getElementById("cs-submit-btn").textContent = t("saveNumberBtn");
+    }
+    setHidden("cs-modal", false);
+}
+
+function closeCsModal() {
+    editingCsContact = null;
+    const f = document.getElementById("cs-form");
+    if (f) f.reset();
+    setHidden("cs-modal", true);
+}
+
+document.getElementById("open-add-cs-btn").addEventListener("click", function () { openCsModal(null); });
+document.getElementById("cs-modal-close").addEventListener("click", closeCsModal);
+document.getElementById("cs-cancel").addEventListener("click", closeCsModal);
+
+function renderCustomerService() {
+    const grid = document.getElementById("cs-cards-grid");
+    if (!grid) return;
+
+    const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "");
+    const canManage = !!(currentProfile && currentProfile.role === "admin" && viewRole === "admin");
+    setHidden("open-add-cs-btn", !canManage);
+
+    grid.innerHTML = "";
+    if (csContacts.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "dash-card empty-state";
+        empty.textContent = t("noCsNumbers");
+        if (canManage) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "accent-btn small-btn";
+            btn.textContent = t("addNumberBtn");
+            btn.addEventListener("click", function () { openCsModal(null); });
+            empty.appendChild(btn);
+        }
+        grid.appendChild(empty);
+        return;
+    }
+
+    csContacts.forEach(function (c) {
+        const card = document.createElement("div");
+        card.className = "cs-card";
+
+        const head = document.createElement("div");
+        head.className = "cs-card-head";
+
+        const title = document.createElement("div");
+        title.className = "cs-card-title";
+        title.textContent = "📞 " + c.label;
+        head.appendChild(title);
+
+        if (canManage) {
+            const dots = document.createElement("button");
+            dots.type = "button";
+            dots.className = "dots-btn";
+            dots.setAttribute("aria-label", "Contact actions");
+            dots.innerHTML = "&#8943;";
+            dots.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                openRowMenu(dots, [
+                    { label: "Edit", onClick: function () { openCsModal(c); } },
+                    { label: "Delete", className: "danger", onClick: function () { deleteCsContact(c); } }
+                ]);
+            });
+            head.appendChild(dots);
+        }
+        card.appendChild(head);
+
+        const cleanTel = String(c.phone || "").replace(/[^+\d]/g, "");
+        const digitsOnly = String(c.phone || "").replace(/\D/g, "");
+
+        const phoneLink = document.createElement("a");
+        phoneLink.className = "cs-phone-link";
+        phoneLink.href = "tel:" + (cleanTel || c.phone);
+        phoneLink.textContent = c.phone;
+        card.appendChild(phoneLink);
+
+        if (c.notes && c.notes.trim() !== "") {
+            const notesEl = document.createElement("p");
+            notesEl.className = "cs-notes";
+            notesEl.textContent = c.notes;
+            card.appendChild(notesEl);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "cs-actions";
+
+        const callA = document.createElement("a");
+        callA.className = "cs-action-link cs-call-btn";
+        callA.href = "tel:" + (cleanTel || c.phone);
+        callA.textContent = t("callNow");
+        actions.appendChild(callA);
+
+        if (digitsOnly.length >= 8) {
+            const waA = document.createElement("a");
+            waA.className = "cs-action-link cs-wa-btn";
+            waA.href = "https://wa.me/" + digitsOnly;
+            waA.target = "_blank";
+            waA.rel = "noopener";
+            waA.textContent = t("whatsappBtn");
+            actions.appendChild(waA);
+        }
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "cancel small-btn";
+        copyBtn.textContent = t("copyNumber");
+        copyBtn.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(c.phone).catch(function () {});
+            }
+            copyBtn.textContent = t("copiedLabel");
+            setTimeout(function () { copyBtn.textContent = t("copyNumber"); }, 1500);
+        });
+        actions.appendChild(copyBtn);
+
+        card.appendChild(actions);
+        grid.appendChild(card);
+    });
+}
+
+async function deleteCsContact(c) {
+    if (!confirm("Delete \"" + c.label + "\" (" + c.phone + ")?")) return;
+    const { error } = await db.from("customer_service_contacts").delete().eq("id", c.id);
+    if (error) return showError("cs-error", error.message);
+    showInfo("cs-info", "Deleted " + c.label + ".");
+    await loadAll();
+}
+
+document.getElementById("cs-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const label = document.getElementById("cs-label").value.trim();
+    const phone = document.getElementById("cs-phone").value.trim();
+    const notes = document.getElementById("cs-notes").value.trim();
+
+    if (!label) return showError("cs-form-error", "Label cannot be empty.");
+    if (!phone) return showError("cs-form-error", "Phone number cannot be empty.");
+
+    const rowData = { label: label, phone: phone, notes: notes };
+    let result;
+    if (editingCsContact) {
+        result = await db.from("customer_service_contacts").update(rowData).eq("id", editingCsContact.id);
+    } else {
+        result = await db.from("customer_service_contacts").insert(rowData);
+    }
+
+    if (result.error) return showError("cs-form-error", result.error.message);
+    showError("cs-error", "");
+    showInfo("cs-info", editingCsContact ? "Updated " + label + "!" : "Added " + label + "!");
+    closeCsModal();
+    await loadAll();
 });
 
 /* ---------------- STARTUP ---------------- */

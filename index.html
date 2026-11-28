@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#071B22">
     <title>Health Hub</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%2315A9B5'/><g fill='%23FFFFFF' fill-opacity='0.22' stroke='%23B8F5F9' stroke-opacity='0.35' stroke-width='0.9'><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(15 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(60 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(105 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(150 32 32)'/></g><text x='32' y='26' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='10.5' fill='%23FFFFFF'>Health</text><text x='32' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='21' fill='%23FFFFFF'>Hub</text></svg>">
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body data-bg="auth">
 
@@ -565,6 +565,20 @@
                     </table>
                 </div>
             </section>
+
+            <!-- ========== CUSTOMER SERVICE (ALL PORTALS, ADMIN MANAGES NUMBERS) ========== -->
+            <section id="customer-service-sec" hidden>
+                <div class="section-head">
+                    <div>
+                        <h2 data-i18n="customerServiceTitle">&#128222; Customer Service</h2>
+                        <p id="cs-subtitle" class="muted" data-i18n="customerServiceSub">Need help with appointments, clinic directions, or your account? Reach our support team directly.</p>
+                    </div>
+                    <button type="button" id="open-add-cs-btn" class="accent-btn" hidden data-i18n="addNumberBtn">+ Add Number</button>
+                </div>
+                <p id="cs-error" class="error"></p>
+                <p id="cs-info" class="info"></p>
+                <div id="cs-cards-grid" class="cs-grid"></div>
+            </section>
         </main>
     </div>
 
@@ -944,8 +958,31 @@
         </div>
     </div>
 
+    <!-- ADD / EDIT CUSTOMER SERVICE NUMBER MODAL (Admin) -->
+    <div id="cs-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="cs-modal-title" data-i18n="addCsNumberTitle">Add Customer Service Number</h2>
+                <button type="button" id="cs-modal-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <form id="cs-form" class="modal-form">
+                <label class="field-label" data-i18n="csLabelField">Department / Label</label>
+                <input id="cs-label" placeholder="e.g. Main Reception, Emergency, WhatsApp Support" data-i18n-placeholder="csLabelPlaceholder" required>
+                <label class="field-label" data-i18n="csPhoneField">Phone Number</label>
+                <input id="cs-phone" type="tel" placeholder="e.g. +20 100 123 4567" data-i18n-placeholder="csPhonePlaceholder" required>
+                <label class="field-label" data-i18n="csNotesField">Working Hours / Notes (optional)</label>
+                <input id="cs-notes" placeholder="e.g. Available 24/7 or Sat–Thu 9 AM – 10 PM" data-i18n-placeholder="csNotesPlaceholder">
+                <p id="cs-form-error" class="error"></p>
+                <div class="auth-actions" style="margin-top:8px;">
+                    <button type="submit" id="cs-submit-btn" data-i18n="saveNumberBtn">Save Number</button>
+                    <button type="button" id="cs-cancel" class="cancel" data-i18n="cancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=10"></script>
+    <script src="script.js?v=11"></script>
 </body>
 </html>
