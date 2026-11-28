@@ -6,74 +6,75 @@
     <meta name="theme-color" content="#0B0D12">
     <title>health-hub</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230B0F14'/><path d='M32 54 C32 54 10 40 10 24 C10 15 17 10 24 10 C28.5 10 31 12.5 32 15 C33 12.5 35.5 10 40 10 C47 10 54 15 54 24 C54 40 32 54 32 54 Z' fill='%23FF5C6C'/><polyline points='14,31 23,31 27,21 33,41 38,26 42,31 50,31' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body data-bg="auth">
 
     <!-- AUTH / LOGGED-OUT HEADER -->
     <header id="auth-header">
-        <div class="brand-row">
+        <div class="brand-row auth-brand-bar">
             <h1>Health Hub</h1>
+            <button type="button" id="auth-lang-btn" class="lang-btn" aria-label="Change language">&#127760; EN &#9662;</button>
         </div>
     </header>
 
     <!-- AUTH SCREEN (LOG IN / CREATE ACCOUNT) -->
     <section id="auth-section" class="auth-card">
         <div class="mode-tabs">
-            <button type="button" id="tab-login" class="active">Log in</button>
-            <button type="button" id="tab-signup">Create account</button>
+            <button type="button" id="tab-login" class="active" data-i18n="logIn">Log in</button>
+            <button type="button" id="tab-signup" data-i18n="createAccount">Create account</button>
         </div>
 
         <!-- LOG IN FORM -->
         <form id="login-form" class="stack-form">
-            <p class="muted">Welcome back! Sign in to open your portal.</p>
-            <input id="login-email" type="email" placeholder="Email" required>
+            <p class="muted" data-i18n="welcomeBack">Welcome back! Sign in to open your portal.</p>
+            <input id="login-email" type="email" placeholder="Email" data-i18n-placeholder="email" required>
             <div class="password-wrap">
-                <input id="login-password" type="password" placeholder="Password" required>
-                <button type="button" id="toggle-login-pass" class="cancel">Show</button>
+                <input id="login-password" type="password" placeholder="Password" data-i18n-placeholder="password" required>
+                <button type="button" id="toggle-login-pass" class="cancel" data-i18n="show">Show</button>
             </div>
-            <button type="submit">Log in</button>
+            <button type="submit" data-i18n="logIn">Log in</button>
         </form>
 
         <!-- SIGN UP FORM -->
         <form id="signup-form" class="stack-form" hidden>
-            <p class="muted">Choose your role to create your account:</p>
+            <p class="muted" data-i18n="chooseRole">Choose your role to create your account:</p>
             <div class="role-picker" id="signup-roles">
-                <button type="button" data-role="patient" class="active">Patient</button>
-                <button type="button" data-role="doctor">Doctor</button>
-                <button type="button" data-role="admin">Admin</button>
+                <button type="button" data-role="patient" class="active" data-i18n="rolePatient">Patient</button>
+                <button type="button" data-role="doctor" data-i18n="roleDoctor">Doctor</button>
+                <button type="button" data-role="admin" data-i18n="roleAdmin">Admin</button>
             </div>
 
-            <input id="su-email" type="email" placeholder="Email" required>
+            <input id="su-email" type="email" placeholder="Email" data-i18n-placeholder="email" required>
             <div class="password-wrap">
-                <input id="su-password" type="password" placeholder="Password (min 6 characters)" required>
-                <button type="button" id="toggle-su-pass" class="cancel">Show</button>
+                <input id="su-password" type="password" placeholder="Password (min 6 characters)" data-i18n-placeholder="passwordMin6" required>
+                <button type="button" id="toggle-su-pass" class="cancel" data-i18n="show">Show</button>
             </div>
 
-            <input id="su-name" placeholder="Full Name" required>
+            <input id="su-name" placeholder="Full Name" data-i18n-placeholder="fullName" required>
 
             <!-- Patient-specific fields -->
             <div id="su-patient-fields" class="stack-fields">
-                <input id="su-p-age" type="number" placeholder="Age">
-                <input id="su-p-weight" type="number" step="0.1" placeholder="Weight (Kg)">
-                <input id="su-p-height" type="number" step="0.01" placeholder="Height (m) e.g. 1.75">
-                <small class="muted">Your Patient ID (e.g. P1) is created automatically.</small>
+                <input id="su-p-age" type="number" placeholder="Age" data-i18n-placeholder="age">
+                <input id="su-p-weight" type="number" step="0.1" placeholder="Weight (Kg)" data-i18n-placeholder="weightKg">
+                <input id="su-p-height" type="number" step="0.5" min="40" max="250" placeholder="Height (cm) e.g. 175" data-i18n-placeholder="heightCmPlaceholder">
+                <small class="muted" data-i18n="autoPatientIdHint">Your Patient ID (e.g. P1) is created automatically.</small>
             </div>
 
             <!-- Doctor-specific fields -->
             <div id="su-doctor-fields" class="stack-fields" hidden>
-                <input id="su-d-age" type="number" placeholder="Age">
-                <input id="su-d-spec" placeholder="Specialty (e.g. Cardiology)">
-                <input id="su-d-code" type="password" placeholder="Doctor Access Code">
+                <input id="su-d-age" type="number" placeholder="Age" data-i18n-placeholder="age">
+                <input id="su-d-spec" placeholder="Specialty (e.g. Cardiology)" data-i18n-placeholder="specialtyEx">
+                <input id="su-d-code" type="password" placeholder="Doctor Access Code" data-i18n-placeholder="doctorAccessCode">
             </div>
 
             <!-- Admin-specific fields -->
             <div id="su-admin-fields" class="stack-fields" hidden>
-                <input id="su-a-code" type="password" placeholder="Admin Access Code">
-                <small class="muted">New Admin accounts require approval from the Primary Admin.</small>
+                <input id="su-a-code" type="password" placeholder="Admin Access Code" data-i18n-placeholder="adminAccessCode">
+                <small class="muted" data-i18n="adminApprovalHint">New Admin accounts require approval from the Primary Admin.</small>
             </div>
 
-            <button type="submit">Create account</button>
+            <button type="submit" data-i18n="createAccount">Create account</button>
         </form>
 
         <p id="auth-error" class="error"></p>
@@ -82,45 +83,45 @@
 
     <!-- COMPLETE PROFILE (fallback for older accounts) -->
     <section id="setup-section" class="auth-card" hidden>
-        <h2>Complete Your Profile</h2>
-        <p class="muted">Select your role to finish setting up your account:</p>
+        <h2 data-i18n="completeProfile">Complete Your Profile</h2>
+        <p class="muted" data-i18n="selectRoleFinish">Select your role to finish setting up your account:</p>
         <form id="setup-form" class="stack-form">
             <div class="role-picker" id="setup-roles">
-                <button type="button" data-role="patient" class="active">Patient</button>
-                <button type="button" data-role="doctor">Doctor</button>
-                <button type="button" data-role="admin">Admin</button>
+                <button type="button" data-role="patient" class="active" data-i18n="rolePatient">Patient</button>
+                <button type="button" data-role="doctor" data-i18n="roleDoctor">Doctor</button>
+                <button type="button" data-role="admin" data-i18n="roleAdmin">Admin</button>
             </div>
-            <input id="st-name" placeholder="Full Name" required>
+            <input id="st-name" placeholder="Full Name" data-i18n-placeholder="fullName" required>
 
             <div id="st-patient-fields" class="stack-fields">
-                <input id="st-p-age" type="number" placeholder="Age">
-                <input id="st-p-weight" type="number" step="0.1" placeholder="Weight (Kg)">
-                <input id="st-p-height" type="number" step="0.01" placeholder="Height (m) e.g. 1.75">
-                <small class="muted">Your Patient ID is created automatically.</small>
+                <input id="st-p-age" type="number" placeholder="Age" data-i18n-placeholder="age">
+                <input id="st-p-weight" type="number" step="0.1" placeholder="Weight (Kg)" data-i18n-placeholder="weightKg">
+                <input id="st-p-height" type="number" step="0.5" min="40" max="250" placeholder="Height (cm) e.g. 175" data-i18n-placeholder="heightCmPlaceholder">
+                <small class="muted" data-i18n="autoPatientIdHint">Your Patient ID is created automatically.</small>
             </div>
 
             <div id="st-doctor-fields" class="stack-fields" hidden>
-                <input id="st-d-age" type="number" placeholder="Age">
-                <input id="st-d-spec" placeholder="Specialty">
-                <input id="st-d-code" type="password" placeholder="Doctor Access Code">
+                <input id="st-d-age" type="number" placeholder="Age" data-i18n-placeholder="age">
+                <input id="st-d-spec" placeholder="Specialty" data-i18n-placeholder="specialty">
+                <input id="st-d-code" type="password" placeholder="Doctor Access Code" data-i18n-placeholder="doctorAccessCode">
             </div>
 
             <div id="st-admin-fields" class="stack-fields" hidden>
-                <input id="st-a-code" type="password" placeholder="Admin Access Code">
+                <input id="st-a-code" type="password" placeholder="Admin Access Code" data-i18n-placeholder="adminAccessCode">
             </div>
 
-            <button type="submit">Save &amp; Continue</button>
+            <button type="submit" data-i18n="saveContinue">Save &amp; Continue</button>
         </form>
         <p id="setup-error" class="error"></p>
     </section>
 
-    <!-- PENDING / DENIED ADMIN SCREEN -->
+    <!-- PENDING ADMIN APPROVAL SCREEN -->
     <section id="pending-section" class="auth-card" hidden>
-        <h2 id="pending-title">Waiting for Primary Admin Approval</h2>
-        <p id="pending-msg" class="muted">Your Admin access request has been sent to the Primary Admin. You will be able to enter once approved.</p>
+        <h2 id="pending-title" data-i18n="waitingApproval">Waiting for Primary Admin Approval</h2>
+        <p id="pending-msg" class="muted" data-i18n="waitingApprovalMsg">Your Admin access request has been sent to the Primary Admin. You will be able to enter once approved.</p>
         <div class="auth-actions" style="margin-top:12px;">
-            <button type="button" id="pending-refresh-btn" class="accent-btn">Check Approval Status</button>
-            <button type="button" id="pending-logout-btn" class="danger-btn">Log out</button>
+            <button type="button" id="pending-refresh-btn" class="accent-btn" data-i18n="checkApproval">Check Approval Status</button>
+            <button type="button" id="pending-logout-btn" class="danger-btn" data-i18n="logOut">Log out</button>
         </div>
         <p id="pending-info" class="info"></p>
     </section>
@@ -131,7 +132,10 @@
         <div class="mobile-bar">
             <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Toggle Menu">&#9776;</button>
             <span class="mobile-brand">Health Hub</span>
-            <span id="mobile-role-badge" class="badge role-pill"></span>
+            <div class="topbar-right-group">
+                <span id="mobile-role-badge" class="badge role-pill"></span>
+                <button type="button" id="mobile-lang-btn" class="lang-btn lang-btn-sm" aria-label="Change language">&#127760; EN</button>
+            </div>
         </div>
 
         <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
@@ -157,18 +161,25 @@
 
         <!-- MAIN PORTALS -->
         <main id="app-main" class="app-content" hidden>
+            <!-- Desktop Top-Right Bar (Role Badge + Language Button for ALL portals) -->
+            <div id="desktop-topbar" class="desktop-topbar">
+                <div class="topbar-right-group">
+                    <span id="desktop-role-badge" class="badge role-pill"></span>
+                    <button type="button" id="desktop-lang-btn" class="lang-btn" aria-label="Change language">&#127760; EN &#9662;</button>
+                </div>
+            </div>
 
             <!-- ========== PATIENT PORTAL ========== -->
             <section id="patient-profile-sec" hidden>
                 <div class="hero-card">
                     <div class="hero-text">
                         <span id="pp-greeting-pill" class="badge role-pill">Patient Portal</span>
-                        <h2 id="pp-heading">My Health Profile</h2>
+                        <h2 id="pp-heading" data-i18n="myHealthProfile">My Health Profile</h2>
                         <p id="pp-advice" class="muted"></p>
                     </div>
                     <div class="hero-actions">
-                        <button type="button" id="pp-go-book" class="accent-btn">&#128197; Book Appointment</button>
-                        <button type="button" id="pp-go-edit" class="cancel">&#9998; Edit Profile</button>
+                        <button type="button" id="pp-go-book" class="accent-btn" data-i18n="bookAppointmentBtn">&#128197; Book Appointment</button>
+                        <button type="button" id="pp-go-edit" class="cancel" data-i18n="editProfileBtn">&#9998; Edit Profile</button>
                     </div>
                 </div>
 
@@ -178,14 +189,14 @@
                 <!-- Visual BMI Health Gauge -->
                 <div id="pp-bmi-card" class="dash-card">
                     <div class="dash-card-head">
-                        <h3>BMI Health Meter</h3>
+                        <h3 data-i18n="bmiMeterTitle">BMI Health Meter</h3>
                         <span id="pp-bmi-badge" class="badge completed">—</span>
                     </div>
                     <div class="bmi-scale">
-                        <div class="bmi-seg bmi-under">Underweight<small>&lt; 18.5</small></div>
-                        <div class="bmi-seg bmi-normal">Normal<small>18.5 – 24.9</small></div>
-                        <div class="bmi-seg bmi-over">Overweight<small>25 – 29.9</small></div>
-                        <div class="bmi-seg bmi-obese">Obese<small>30+</small></div>
+                        <div class="bmi-seg bmi-under"><span data-i18n="bmiUnder">Underweight</span><small>&lt; 18.5</small></div>
+                        <div class="bmi-seg bmi-normal"><span data-i18n="bmiNormal">Normal</span><small>18.5 – 24.9</small></div>
+                        <div class="bmi-seg bmi-over"><span data-i18n="bmiOver">Overweight</span><small>25 – 29.9</small></div>
+                        <div class="bmi-seg bmi-obese"><span data-i18n="bmiObese">Obese</span><small>30+</small></div>
                         <div id="pp-bmi-pin" class="bmi-pin" style="left:50%"></div>
                     </div>
                     <p id="pp-bmi-target" class="muted"></p>
@@ -195,15 +206,15 @@
                 <div class="dash-two-col">
                     <div class="dash-card">
                         <div class="dash-card-head">
-                            <h3>&#128197; Next Upcoming Visit</h3>
-                            <button type="button" id="pp-view-all-appts" class="cancel small-btn">See All</button>
+                            <h3 data-i18n="nextUpcomingVisit">&#128197; Next Upcoming Visit</h3>
+                            <button type="button" id="pp-view-all-appts" class="cancel small-btn" data-i18n="seeAll">See All</button>
                         </div>
                         <div id="pp-next-appt"></div>
                     </div>
 
                     <div class="dash-card">
                         <div class="dash-card-head">
-                            <h3>&#129658; Latest Doctor's Report</h3>
+                            <h3 data-i18n="latestDoctorReport">&#129658; Latest Doctor's Report</h3>
                         </div>
                         <div id="pp-latest-report"></div>
                     </div>
@@ -212,8 +223,8 @@
                 <!-- Clinic Branches & Quick Directions -->
                 <div class="dash-card">
                     <div class="dash-card-head">
-                        <h3>&#128205; Our Clinic Branches</h3>
-                        <button type="button" id="pp-find-clinic" class="cancel small-btn">Book at Nearest Clinic</button>
+                        <h3 data-i18n="ourClinicBranches">&#128205; Our Clinic Branches</h3>
+                        <button type="button" id="pp-find-clinic" class="cancel small-btn" data-i18n="bookNearestClinic">Book at Nearest Clinic</button>
                     </div>
                     <div id="pp-clinics-list" class="clinics-grid"></div>
                 </div>
@@ -221,72 +232,72 @@
                 <!-- Personalized Daily Wellness Guide -->
                 <div class="dash-card">
                     <div class="dash-card-head">
-                        <h3>&#10024; Daily Wellness Guide</h3>
+                        <h3 data-i18n="dailyWellnessGuide">&#10024; Daily Wellness Guide</h3>
                     </div>
                     <div id="pp-tips-grid" class="tips-grid"></div>
                 </div>
             </section>
 
             <section id="patient-appts-sec" hidden>
-                <h2>Book an Appointment</h2>
-                <p class="muted">Choose your nearest clinic location, then pick a doctor, day, and time.</p>
+                <h2 data-i18n="bookAnAppointment">Book an Appointment</h2>
+                <p class="muted" data-i18n="bookAnAppointmentSub">Choose your nearest clinic location, then pick a doctor, day, and time.</p>
 
                 <form id="pp-book-form" class="booking-box">
                     <!-- Step 1: Choose Nearest Location Manually -->
                     <div class="booking-step">
                         <div class="step-head-row">
-                            <label class="field-label">1. Choose Nearest Clinic Location</label>
-                            <button type="button" id="pb-calc-distance" class="cancel small-btn">&#128205; Show Distance From Me</button>
+                            <label class="field-label" data-i18n="step1Location">1. Choose Nearest Clinic Location</label>
+                            <button type="button" id="pb-calc-distance" class="cancel small-btn" data-i18n="showDistanceBtn">&#128205; Show Distance From Me</button>
                         </div>
                         <div id="pb-locations" class="slot-grid"></div>
                         <div id="pb-location-info" class="location-banner" hidden>
                             <div id="pb-location-text"></div>
-                            <button type="button" id="pb-open-maps" class="accent-btn small-btn">&#128506; Don't know this location? Open in Google Maps</button>
+                            <button type="button" id="pb-open-maps" class="accent-btn small-btn" data-i18n="dontKnowLocationBtn">&#128506; Don't know this location? Open in Google Maps</button>
                         </div>
                     </div>
 
                     <!-- Step 2: Choose Doctor -->
                     <div class="booking-step">
-                        <label class="field-label">2. Choose Doctor</label>
+                        <label class="field-label" data-i18n="step2Doctor">2. Choose Doctor</label>
                         <select id="pb-doctor"></select>
                     </div>
 
                     <!-- Step 3: Choose Available Day -->
                     <div class="booking-step">
-                        <label class="field-label">3. Choose Available Day</label>
+                        <label class="field-label" data-i18n="step3Day">3. Choose Available Day</label>
                         <div id="pb-dates" class="slot-grid"></div>
                     </div>
 
                     <!-- Step 4: Choose Available Time -->
                     <div class="booking-step">
-                        <label class="field-label">4. Choose Available Time</label>
+                        <label class="field-label" data-i18n="step4Time">4. Choose Available Time</label>
                         <div id="pb-times" class="time-grid"></div>
                     </div>
 
                     <!-- Step 5: Optional Reason & Submit -->
                     <div class="booking-step booking-submit">
                         <select id="pb-reason">
-                            <option value="">Reason (optional)</option>
-                            <option value="General Checkup">General Checkup</option>
-                            <option value="Follow-up Visit">Follow-up Visit</option>
-                            <option value="New Symptoms / Consultation">New Symptoms / Consultation</option>
-                            <option value="Lab / Test Results">Lab / Test Results</option>
-                            <option value="Prescription Refill">Prescription Refill</option>
-                            <option value="Vaccination">Vaccination</option>
-                            <option value="Other">Other (write custom)</option>
+                            <option value="" data-i18n="reasonOptional">Reason (optional)</option>
+                            <option value="General Checkup" data-i18n="reasonCheckup">General Checkup</option>
+                            <option value="Follow-up Visit" data-i18n="reasonFollowup">Follow-up Visit</option>
+                            <option value="New Symptoms / Consultation" data-i18n="reasonSymptoms">New Symptoms / Consultation</option>
+                            <option value="Lab / Test Results" data-i18n="reasonLab">Lab / Test Results</option>
+                            <option value="Prescription Refill" data-i18n="reasonRefill">Prescription Refill</option>
+                            <option value="Vaccination" data-i18n="reasonVaccine">Vaccination</option>
+                            <option value="Other" data-i18n="reasonOther">Other (write custom)</option>
                         </select>
-                        <input id="pb-reason-other" placeholder="Write your reason (optional)" hidden>
-                        <button type="submit" id="pb-submit">Book appointment</button>
+                        <input id="pb-reason-other" placeholder="Write your reason (optional)" data-i18n-placeholder="writeReasonPlaceholder" hidden>
+                        <button type="submit" id="pb-submit" data-i18n="bookAppointmentAction">Book appointment</button>
                     </div>
                 </form>
 
                 <p id="pb-error" class="error"></p>
                 <p id="pb-info" class="info"></p>
 
-                <h3>My Appointments &amp; Doctor Reports</h3>
+                <h3 data-i18n="myApptsReports">My Appointments &amp; Doctor Reports</h3>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Location</th><th>Doctor</th><th>Specialty</th><th>Reason</th><th>Status</th><th>Doctor's Report</th><th></th></tr></thead>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colDoctorReport">Doctor's Report</th><th></th></tr></thead>
                         <tbody id="pp-appts-body"></tbody>
                     </table>
                 </div>
@@ -297,12 +308,12 @@
                 <div class="hero-card">
                     <div class="hero-text">
                         <span id="dh-greeting-pill" class="badge role-pill">Doctor Portal</span>
-                        <h2 id="dh-heading">Doctor Dashboard</h2>
+                        <h2 id="dh-heading" data-i18n="doctorDashboard">Doctor Dashboard</h2>
                         <p id="dh-subtitle" class="muted"></p>
                     </div>
                     <div class="hero-actions">
-                        <button type="button" id="dh-go-avail" class="accent-btn">&#128338; Manage Schedule</button>
-                        <button type="button" id="dh-go-edit" class="cancel">&#9998; Edit Profile</button>
+                        <button type="button" id="dh-go-avail" class="accent-btn" data-i18n="manageScheduleBtn">&#128338; Manage Schedule</button>
+                        <button type="button" id="dh-go-edit" class="cancel" data-i18n="editProfileBtn">&#9998; Edit Profile</button>
                     </div>
                 </div>
 
@@ -312,7 +323,7 @@
                 <!-- Visit Completion Meter -->
                 <div id="dh-progress-card" class="dash-card">
                     <div class="dash-card-head">
-                        <h3>&#128202; Appointment Progress</h3>
+                        <h3 data-i18n="apptProgress">&#128202; Appointment Progress</h3>
                         <span id="dh-progress-badge" class="badge completed">0% Completed</span>
                     </div>
                     <div class="progress-track">
@@ -325,16 +336,16 @@
                 <div class="dash-two-col">
                     <div class="dash-card">
                         <div class="dash-card-head">
-                            <h3>&#128197; Next Upcoming Patient</h3>
-                            <button type="button" id="dh-view-all-appts" class="cancel small-btn">See All</button>
+                            <h3 data-i18n="nextUpcomingPatient">&#128197; Next Upcoming Patient</h3>
+                            <button type="button" id="dh-view-all-appts" class="cancel small-btn" data-i18n="seeAll">See All</button>
                         </div>
                         <div id="dh-next-appt"></div>
                     </div>
 
                     <div class="dash-card">
                         <div class="dash-card-head">
-                            <h3>&#128221; Upcoming Queue</h3>
-                            <button type="button" id="dh-view-patients" class="cancel small-btn">My Patients</button>
+                            <h3 data-i18n="upcomingQueue">&#128221; Upcoming Queue</h3>
+                            <button type="button" id="dh-view-patients" class="cancel small-btn" data-i18n="myPatients">My Patients</button>
                         </div>
                         <div id="dh-queue-list"></div>
                     </div>
@@ -343,8 +354,8 @@
                 <!-- Doctor's Weekly Schedule & Clinic Locations -->
                 <div class="dash-card">
                     <div class="dash-card-head">
-                        <h3>&#128205; My Weekly Clinic Schedule</h3>
-                        <button type="button" id="dh-edit-schedule" class="cancel small-btn">Edit Hours &amp; Locations</button>
+                        <h3 data-i18n="myWeeklySchedule">&#128205; My Weekly Clinic Schedule</h3>
+                        <button type="button" id="dh-edit-schedule" class="cancel small-btn" data-i18n="editHoursLocations">Edit Hours &amp; Locations</button>
                     </div>
                     <div id="dh-schedule-list" class="clinics-grid"></div>
                 </div>
@@ -352,7 +363,7 @@
                 <!-- Quick Practice Guide -->
                 <div class="dash-card">
                     <div class="dash-card-head">
-                        <h3>&#10024; Quick Practice Guide</h3>
+                        <h3 data-i18n="quickPracticeGuide">&#10024; Quick Practice Guide</h3>
                     </div>
                     <div id="dh-tips-grid" class="tips-grid"></div>
                 </div>
@@ -361,67 +372,67 @@
             <section id="doctor-appts-sec" hidden>
                 <div class="section-head">
                     <div>
-                        <h2 id="dp-heading">My Appointments</h2>
+                        <h2 id="dp-heading" data-i18n="myAppointments">My Appointments</h2>
                         <p id="dp-subtitle" class="muted"></p>
                     </div>
                     <div class="filter-pills" id="dp-filters">
-                        <button type="button" data-filter="All" class="active">All</button>
-                        <button type="button" data-filter="Scheduled">Scheduled</button>
-                        <button type="button" data-filter="Completed">Completed</button>
+                        <button type="button" data-filter="All" class="active" data-i18n="filterAll">All</button>
+                        <button type="button" data-filter="Scheduled" data-i18n="statusScheduled">Scheduled</button>
+                        <button type="button" data-filter="Completed" data-i18n="statusCompleted">Completed</button>
                     </div>
                 </div>
                 <div id="dp-stats" class="report-grid"></div>
                 <p id="dp-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Location</th><th>Patient</th><th>Vitals</th><th>Reason</th><th>Status</th><th>Report</th><th>Notes</th><th></th></tr></thead>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colPatient">Patient</th><th data-i18n="colVitals">Vitals</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colReport">Report</th><th data-i18n="colNotes">Notes</th><th></th></tr></thead>
                         <tbody id="dp-appts-body"></tbody>
                     </table>
                 </div>
             </section>
 
             <section id="doctor-patients-sec" hidden>
-                <h2>My Patients</h2>
-                <p class="muted">Click the &#8943; menu to view a patient's complete vitals, BMI, and appointment history.</p>
+                <h2 data-i18n="myPatients">My Patients</h2>
+                <p class="muted" data-i18n="myPatientsSub">Click the &#8943; menu to view a patient's complete vitals, BMI, and appointment history.</p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Weight</th><th>Height</th><th>BMI</th><th>Category</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colWeight">Weight</th><th data-i18n="colHeight">Height</th><th data-i18n="colBmi">BMI</th><th data-i18n="colCategory">Category</th><th></th></tr></thead>
                         <tbody id="dp-patients-body"></tbody>
                     </table>
                 </div>
             </section>
 
             <section id="doctor-avail-sec" hidden>
-                <h2>My Available Hours &amp; Locations</h2>
-                <p class="muted">Choose which clinic location you will be at, which day, and what hours patients can book with you.</p>
+                <h2 data-i18n="myAvailHoursTitle">My Available Hours &amp; Locations</h2>
+                <p class="muted" data-i18n="myAvailHoursSub">Choose which clinic location you will be at, which day, and what hours patients can book with you.</p>
                 <form id="avail-form">
                     <select id="av-location"></select>
                     <select id="av-day">
-                        <option value="0">Sunday</option>
-                        <option value="1">Monday</option>
-                        <option value="2">Tuesday</option>
-                        <option value="3">Wednesday</option>
-                        <option value="4">Thursday</option>
-                        <option value="5">Friday</option>
-                        <option value="6">Saturday</option>
+                        <option value="0" data-i18n="day0">Sunday</option>
+                        <option value="1" data-i18n="day1">Monday</option>
+                        <option value="2" data-i18n="day2">Tuesday</option>
+                        <option value="3" data-i18n="day3">Wednesday</option>
+                        <option value="4" data-i18n="day4">Thursday</option>
+                        <option value="5" data-i18n="day5">Friday</option>
+                        <option value="6" data-i18n="day6">Saturday</option>
                     </select>
                     <input id="av-start" type="time" value="09:00">
                     <input id="av-end" type="time" value="17:00">
                     <select id="av-slot">
-                        <option value="15">Every 15 min</option>
-                        <option value="20">Every 20 min</option>
-                        <option value="30" selected>Every 30 min</option>
-                        <option value="45">Every 45 min</option>
-                        <option value="60">Every 60 min</option>
+                        <option value="15" data-i18n="every15">Every 15 min</option>
+                        <option value="20" data-i18n="every20">Every 20 min</option>
+                        <option value="30" selected data-i18n="every30">Every 30 min</option>
+                        <option value="45" data-i18n="every45">Every 45 min</option>
+                        <option value="60" data-i18n="every60">Every 60 min</option>
                     </select>
-                    <button type="submit" id="av-submit-btn">Save Day Hours</button>
-                    <button type="button" id="av-cancel-btn" class="cancel" hidden>Cancel Edit</button>
+                    <button type="submit" id="av-submit-btn" data-i18n="saveDayHours">Save Day Hours</button>
+                    <button type="button" id="av-cancel-btn" class="cancel" hidden data-i18n="cancelEdit">Cancel Edit</button>
                 </form>
                 <p id="av-error" class="error"></p>
                 <p id="av-info" class="info"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>Location</th><th>Day</th><th>Start Time</th><th>End Time</th><th>Slot Length</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colLocation">Location</th><th data-i18n="colDay">Day</th><th data-i18n="colStart">Start Time</th><th data-i18n="colEnd">End Time</th><th data-i18n="colSlot">Slot Length</th><th></th></tr></thead>
                         <tbody id="av-body"></tbody>
                     </table>
                 </div>
@@ -431,15 +442,15 @@
             <section id="patients" hidden>
                 <div class="section-head">
                     <div>
-                        <h2>Patients (Admin)</h2>
-                        <p class="muted">Manage patients. Click &#8943; next to any patient for Health Report, Edit, or Delete.</p>
+                        <h2 data-i18n="adminPatientsTitle">Patients (Admin)</h2>
+                        <p class="muted" data-i18n="adminPatientsSub">Manage patients. Click &#8943; next to any patient for Health Report, Edit, or Delete.</p>
                     </div>
-                    <button type="button" id="open-add-patient-btn" class="accent-btn">+ Add Patient</button>
+                    <button type="button" id="open-add-patient-btn" class="accent-btn" data-i18n="addPatientBtn">+ Add Patient</button>
                 </div>
                 <p id="p-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Weight</th><th>BMI</th><th>Category</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colWeight">Weight</th><th data-i18n="colBmi">BMI</th><th data-i18n="colCategory">Category</th><th></th></tr></thead>
                         <tbody id="p-body"></tbody>
                     </table>
                 </div>
@@ -448,15 +459,15 @@
             <section id="doctors" hidden>
                 <div class="section-head">
                     <div>
-                        <h2>Doctors (Admin)</h2>
-                        <p class="muted">Manage doctors and their clinic locations &amp; hours via the &#8943; menu.</p>
+                        <h2 data-i18n="adminDoctorsTitle">Doctors (Admin)</h2>
+                        <p class="muted" data-i18n="adminDoctorsSub">Manage doctors and their clinic locations &amp; hours via the &#8943; menu.</p>
                     </div>
-                    <button type="button" id="open-add-doctor-btn" class="accent-btn">+ Add Doctor</button>
+                    <button type="button" id="open-add-doctor-btn" class="accent-btn" data-i18n="addDoctorBtn">+ Add Doctor</button>
                 </div>
                 <p id="d-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Specialty</th><th>Schedule &amp; Locations</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colSchedule">Schedule &amp; Locations</th><th></th></tr></thead>
                         <tbody id="d-body"></tbody>
                     </table>
                 </div>
@@ -465,15 +476,15 @@
             <section id="appointments" hidden>
                 <div class="section-head">
                     <div>
-                        <h2>Appointments (Admin)</h2>
-                        <p class="muted">Book, complete, edit, or delete appointments across all clinic locations.</p>
+                        <h2 data-i18n="adminApptsTitle">Appointments (Admin)</h2>
+                        <p class="muted" data-i18n="adminApptsSub">Book, complete, edit, or delete appointments across all clinic locations.</p>
                     </div>
-                    <button type="button" id="open-add-appt-btn" class="accent-btn">+ Book Appointment</button>
+                    <button type="button" id="open-add-appt-btn" class="accent-btn" data-i18n="bookApptPlusBtn">+ Book Appointment</button>
                 </div>
                 <p id="a-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Location</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th>Report</th><th>Notes</th><th></th></tr></thead>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colPatient">Patient</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colReport">Report</th><th data-i18n="colNotes">Notes</th><th></th></tr></thead>
                         <tbody id="a-body"></tbody>
                     </table>
                 </div>
@@ -482,32 +493,32 @@
             <section id="locations" hidden>
                 <div class="section-head">
                     <div>
-                        <h2>Clinic Locations (Admin)</h2>
-                        <p class="muted">Add as many branches as you want using your device GPS or by searching any location.</p>
+                        <h2 data-i18n="adminLocsTitle">Clinic Locations (Admin)</h2>
+                        <p class="muted" data-i18n="adminLocsSub">Add as many branches as you want using your device GPS or by searching any location.</p>
                     </div>
                     <div class="head-actions">
-                        <button type="button" id="btn-add-current-loc" class="accent-btn">&#128205; Add Current Location</button>
-                        <button type="button" id="btn-search-add-loc" class="cancel">&#128269; Search / Add Location</button>
+                        <button type="button" id="btn-add-current-loc" class="accent-btn" data-i18n="addCurrentLocBtn">&#128205; Add Current Location</button>
+                        <button type="button" id="btn-search-add-loc" class="cancel" data-i18n="searchAddLocBtn">&#128269; Search / Add Location</button>
                     </div>
                 </div>
                 <p id="loc-error" class="error"></p>
                 <p id="loc-info" class="info"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>Branch Name</th><th>Address</th><th>Coordinates</th><th>Google Maps</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colBranchName">Branch Name</th><th data-i18n="colAddress">Address</th><th data-i18n="colCoords">Coordinates</th><th data-i18n="colMaps">Google Maps</th><th></th></tr></thead>
                         <tbody id="loc-body"></tbody>
                     </table>
                 </div>
             </section>
 
             <section id="admin-approvals" hidden>
-                <h2>Admin Approvals (Primary Admin Only)</h2>
-                <p class="muted">Approve or deny Admin account requests via the &#8943; menu. Only the Primary Admin can see this section.</p>
+                <h2 data-i18n="adminApprovalsTitle">Admin Approvals (Primary Admin Only)</h2>
+                <p class="muted" data-i18n="adminApprovalsSub">Approve or deny Admin account requests via the &#8943; menu. Only the Primary Admin can see this section.</p>
                 <p id="aa-error" class="error"></p>
                 <p id="aa-info" class="info"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Requested</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colName">Name</th><th data-i18n="colEmail">Email</th><th data-i18n="colStatus">Status</th><th data-i18n="colRequested">Requested</th><th></th></tr></thead>
                         <tbody id="aa-body"></tbody>
                     </table>
                 </div>
@@ -518,28 +529,31 @@
     <!-- FLOATING THREE-DOTS ACTION MENU (shared across all tables) -->
     <div id="row-menu" class="row-menu" hidden></div>
 
+    <!-- FLOATING LANGUAGE PICKER MENU -->
+    <div id="lang-menu" class="row-menu lang-menu" hidden></div>
+
     <!-- ADD / EDIT PATIENT MODAL -->
     <div id="patient-modal" class="modal-backdrop" hidden>
         <div class="modal-card">
             <div class="modal-header">
                 <h2 id="pm-patient-title">Add New Patient</h2>
-                <button type="button" id="p-modal-close" class="cancel">Close</button>
+                <button type="button" id="p-modal-close" class="cancel" data-i18n="close">Close</button>
             </div>
             <form id="patient-form" class="modal-form">
-                <label class="field-label">Patient ID</label>
+                <label class="field-label" data-i18n="patientId">Patient ID</label>
                 <input id="p-id" placeholder="Auto ID (e.g. P1)" disabled>
-                <label class="field-label">Full Name</label>
-                <input id="p-name" placeholder="Patient Name" required>
-                <label class="field-label">Age</label>
-                <input id="p-age" type="number" placeholder="Age" required>
-                <label class="field-label">Weight (Kg)</label>
-                <input id="p-weight" type="number" step="0.1" placeholder="Weight (Kg)" required>
-                <label class="field-label">Height (m)</label>
-                <input id="p-height" type="number" step="0.01" placeholder="Height (m) e.g. 1.75" required>
+                <label class="field-label" data-i18n="fullName">Full Name</label>
+                <input id="p-name" placeholder="Patient Name" data-i18n-placeholder="patientName" required>
+                <label class="field-label" data-i18n="age">Age</label>
+                <input id="p-age" type="number" placeholder="Age" data-i18n-placeholder="age" required>
+                <label class="field-label" data-i18n="weightKg">Weight (Kg)</label>
+                <input id="p-weight" type="number" step="0.1" placeholder="Weight (Kg)" data-i18n-placeholder="weightKg" required>
+                <label class="field-label" data-i18n="heightCm">Height (cm)</label>
+                <input id="p-height" type="number" step="0.5" min="40" max="250" placeholder="Height (cm) e.g. 175" data-i18n-placeholder="heightCmPlaceholder" required>
                 <p id="p-form-error" class="error"></p>
                 <div class="auth-actions" style="margin-top:8px;">
                     <button type="submit" id="p-submit-btn">Add Patient</button>
-                    <button type="button" id="p-cancel" class="cancel">Cancel</button>
+                    <button type="button" id="p-cancel" class="cancel" data-i18n="cancel">Cancel</button>
                 </div>
             </form>
         </div>
@@ -656,8 +670,8 @@
     <div id="profile-modal" class="modal-backdrop" hidden>
         <div class="modal-card profile-modal-card">
             <div class="modal-header">
-                <h2>Account &amp; Profile</h2>
-                <button type="button" id="pm-close" class="cancel">Close</button>
+                <h2 data-i18n="accountProfile">Account &amp; Profile</h2>
+                <button type="button" id="pm-close" class="cancel" data-i18n="close">Close</button>
             </div>
 
             <!-- Profile Identity Banner -->
@@ -674,93 +688,104 @@
 
             <!-- Inner Tabs: Overview vs Edit Profile -->
             <div class="mode-tabs profile-tabs">
-                <button type="button" id="pm-tab-view" class="active">&#128100; Overview</button>
-                <button type="button" id="pm-tab-edit">&#9998; Edit Profile</button>
+                <button type="button" id="pm-tab-view" class="active" data-i18n="overviewTab">&#128100; Overview</button>
+                <button type="button" id="pm-tab-edit" data-i18n="editProfileBtn">&#9998; Edit Profile</button>
             </div>
 
             <!-- TAB 1: OVERVIEW -->
             <div id="pm-view">
                 <div class="form-group-card">
-                    <div class="form-group-title">Profile Details</div>
+                    <div class="form-group-title" data-i18n="profileDetails">Profile Details</div>
                     <div id="pm-details" class="report-grid" style="margin-bottom:0;"></div>
                 </div>
 
                 <div id="pm-admin-switch" class="form-group-card" hidden>
-                    <div class="form-group-title">Switch Portal View (Admin)</div>
+                    <div class="form-group-title" data-i18n="switchPortalView">Switch Portal View (Admin)</div>
                     <div class="role-picker" id="pm-role-btns">
-                        <button type="button" data-view="admin" class="active">Admin</button>
-                        <button type="button" data-view="patient">Patient</button>
-                        <button type="button" data-view="doctor">Doctor</button>
+                        <button type="button" data-view="admin" class="active" data-i18n="roleAdmin">Admin</button>
+                        <button type="button" data-view="patient" data-i18n="rolePatient">Patient</button>
+                        <button type="button" data-view="doctor" data-i18n="roleDoctor">Doctor</button>
                     </div>
                     <select id="pm-impersonate-select" hidden></select>
-                    <button type="button" id="pm-apply-view" class="accent-btn" hidden>Switch View</button>
+                    <button type="button" id="pm-apply-view" class="accent-btn" hidden data-i18n="switchView">Switch View</button>
                 </div>
 
                 <div class="profile-actions">
-                    <button type="button" id="pm-edit-btn" class="accent-btn">&#9998; Edit Profile</button>
-                    <button type="button" id="pm-logout-btn" class="danger-btn">Log out</button>
+                    <button type="button" id="pm-edit-btn" class="accent-btn" data-i18n="editProfileBtn">&#9998; Edit Profile</button>
+                    <button type="button" id="pm-logout-btn" class="danger-btn" data-i18n="logOut">Log out</button>
                 </div>
             </div>
 
             <!-- TAB 2: ORGANIZED EDIT PROFILE -->
             <form id="pm-edit-form" class="modal-form" hidden>
                 <div class="form-group-card">
-                    <div class="form-group-title">Basic Information</div>
+                    <div class="form-group-title" data-i18n="basicInfo">Basic Information</div>
                     <div class="field-item">
-                        <label class="field-label" for="pm-name">Full Name</label>
-                        <input id="pm-name" placeholder="Enter your full name" required>
+                        <label class="field-label" for="pm-name" data-i18n="fullName">Full Name</label>
+                        <input id="pm-name" placeholder="Enter your full name" data-i18n-placeholder="enterFullName" required>
                     </div>
                     <div class="form-grid-2">
                         <div class="field-item">
-                            <label class="field-label">Email (login)</label>
+                            <label class="field-label" data-i18n="emailLogin">Email (login)</label>
                             <input id="pm-email-readonly" disabled>
                         </div>
                         <div class="field-item">
-                            <label class="field-label">Account Role</label>
+                            <label class="field-label" data-i18n="accountRole">Account Role</label>
                             <input id="pm-role-readonly" disabled>
                         </div>
                     </div>
                 </div>
 
                 <div id="pm-patient-fields" class="form-group-card" hidden>
-                    <div class="form-group-title">Health Vitals</div>
+                    <div class="form-group-title" data-i18n="healthVitals">Health Vitals</div>
                     <div class="form-grid-3">
                         <div class="field-item">
-                            <label class="field-label" for="pm-p-age">Age (yrs)</label>
+                            <label class="field-label" for="pm-p-age" data-i18n="ageYrs">Age (yrs)</label>
                             <input id="pm-p-age" type="number" min="0" max="120" placeholder="e.g. 24">
                         </div>
                         <div class="field-item">
-                            <label class="field-label" for="pm-p-weight">Weight (Kg)</label>
+                            <label class="field-label" for="pm-p-weight" data-i18n="weightKg">Weight (Kg)</label>
                             <input id="pm-p-weight" type="number" step="0.1" min="2" max="400" placeholder="e.g. 70">
                         </div>
                         <div class="field-item">
-                            <label class="field-label" for="pm-p-height">Height (m)</label>
-                            <input id="pm-p-height" type="number" step="0.01" min="0.4" max="2.5" placeholder="e.g. 1.75">
+                            <label class="field-label" for="pm-p-height" data-i18n="heightCm">Height (cm)</label>
+                            <input id="pm-p-height" type="number" step="0.5" min="40" max="250" placeholder="e.g. 175">
                         </div>
                     </div>
                     <div id="pm-bmi-preview" class="bmi-preview-row">Live BMI Preview: <strong>—</strong></div>
                 </div>
 
                 <div id="pm-doctor-fields" class="form-group-card" hidden>
-                    <div class="form-group-title">Professional Details</div>
+                    <div class="form-group-title" data-i18n="profDetails">Professional Details</div>
                     <div class="form-grid-2">
                         <div class="field-item">
-                            <label class="field-label" for="pm-d-age">Age (yrs)</label>
+                            <label class="field-label" for="pm-d-age" data-i18n="ageYrs">Age (yrs)</label>
                             <input id="pm-d-age" type="number" min="0" max="120" placeholder="e.g. 35">
                         </div>
                         <div class="field-item">
-                            <label class="field-label" for="pm-d-spec">Specialty</label>
+                            <label class="field-label" for="pm-d-spec" data-i18n="specialty">Specialty</label>
                             <input id="pm-d-spec" placeholder="e.g. Cardiology">
                         </div>
                     </div>
                 </div>
 
+                <!-- Languages Slot (Add / Remove & Switch Languages) -->
+                <div id="pm-languages-card" class="form-group-card">
+                    <div class="form-group-title" data-i18n="languagesTitle">Languages</div>
+                    <small class="muted" style="margin:0;" data-i18n="languagesHint">Manage your enabled languages. Click any language chip to switch immediately.</small>
+                    <div id="pm-lang-chips" class="lang-chips"></div>
+                    <div class="lang-add-row">
+                        <select id="pm-add-lang-select"></select>
+                        <button type="button" id="pm-add-lang-btn" class="cancel small-btn" data-i18n="addLanguageBtn">+ Add Language</button>
+                    </div>
+                </div>
+
                 <div class="profile-actions">
                     <div class="auth-actions">
-                        <button type="submit">Save Changes</button>
-                        <button type="button" id="pm-cancel-edit" class="cancel">Cancel</button>
+                        <button type="submit" data-i18n="saveChanges">Save Changes</button>
+                        <button type="button" id="pm-cancel-edit" class="cancel" data-i18n="cancel">Cancel</button>
                     </div>
-                    <button type="button" id="pm-edit-logout-btn" class="danger-btn">Log out</button>
+                    <button type="button" id="pm-edit-logout-btn" class="danger-btn" data-i18n="logOut">Log out</button>
                 </div>
             </form>
 
@@ -850,6 +875,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=6"></script>
+    <script src="script.js?v=7"></script>
 </body>
 </html>

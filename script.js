@@ -50,8 +50,508 @@ let isLoadingData = false;
 let pendingReload = false;
 let lastDataHash = "";
 let lastSlotsKey = "";
+let pendingAuthDeniedMsg = "";
+let pendingWatchChannel = null;
+
+/* ---------------- MULTI-LANGUAGE ENGINE (EN PRIMARY + AR SECONDARY + ADD/REMOVE) ---------------- */
+
+const AVAILABLE_LANGUAGES = [
+    { code: "en", name: "English", native: "English", short: "EN", dir: "ltr", isPrimary: true },
+    { code: "ar", name: "Arabic", native: "العربية", short: "عربي", dir: "rtl" },
+    { code: "fr", name: "French", native: "Français", short: "FR", dir: "ltr" },
+    { code: "es", name: "Spanish", native: "Español", short: "ES", dir: "ltr" }
+];
+
+const I18N = {
+    en: {
+        logIn: "Log in", createAccount: "Create account", welcomeBack: "Welcome back! Sign in to open your portal.",
+        email: "Email", password: "Password", passwordMin6: "Password (min 6 characters)", show: "Show", hide: "Hide",
+        chooseRole: "Choose your role to create your account:", rolePatient: "Patient", roleDoctor: "Doctor", roleAdmin: "Admin",
+        primaryAdmin: "Primary Admin", fullName: "Full Name", age: "Age", weightKg: "Weight (Kg)",
+        heightCm: "Height (cm)", heightCmPlaceholder: "Height (cm) e.g. 175",
+        autoPatientIdHint: "Your Patient ID (e.g. P1) is created automatically.",
+        specialty: "Specialty", specialtyEx: "Specialty (e.g. Cardiology)",
+        doctorAccessCode: "Doctor Access Code", adminAccessCode: "Admin Access Code",
+        adminApprovalHint: "New Admin accounts require approval from the Primary Admin.",
+        completeProfile: "Complete Your Profile", selectRoleFinish: "Select your role to finish setting up your account:",
+        saveContinue: "Save & Continue", waitingApproval: "Waiting for Primary Admin Approval",
+        waitingApprovalMsg: "Your Admin request has been sent to the Primary Admin. Once they approve it, click Check Approval Status to enter.",
+        adminDeniedMsg: "Your Admin access request was denied by the Primary Admin.",
+        checkApproval: "Check Approval Status", logOut: "Log out",
+        close: "Close", cancel: "Cancel", saveChanges: "Save Changes", editProfileBtn: "✎ Edit Profile",
+        accountProfile: "Account & Profile", overviewTab: "👤 Overview", profileDetails: "Profile Details",
+        switchPortalView: "Switch Portal View (Admin)", switchView: "Switch View",
+        basicInfo: "Basic Information", enterFullName: "Enter your full name",
+        emailLogin: "Email (login)", accountRole: "Account Role",
+        healthVitals: "Health Vitals", ageYrs: "Age (yrs)", profDetails: "Professional Details",
+        languagesTitle: "Languages", languagesHint: "Manage your enabled languages. Click any language chip to switch immediately.",
+        addLanguageBtn: "+ Add Language", allLanguagesAdded: "All available languages added",
+        manageLanguages: "⚙ Manage Languages", primaryTag: "Primary",
+        navMyHealth: "My Health", navAppointments: "Appointments", navDashboard: "Dashboard",
+        navMyAppts: "My Appointments", navMyPatients: "My Patients", navMyAvail: "My Availability",
+        navPatients: "Patients", navDoctors: "Doctors", navLocations: "Locations", navAdminApprovals: "Admin Approvals",
+        myHealthProfile: "My Health Profile", bookAppointmentBtn: "📅 Book Appointment",
+        bmiMeterTitle: "BMI Health Meter", bmiUnder: "Underweight", bmiNormal: "Normal", bmiOver: "Overweight", bmiObese: "Obese",
+        nextUpcomingVisit: "📅 Next Upcoming Visit", seeAll: "See All", latestDoctorReport: "🩺 Latest Doctor's Report",
+        ourClinicBranches: "📍 Our Clinic Branches", bookNearestClinic: "Book at Nearest Clinic",
+        dailyWellnessGuide: "✨ Daily Wellness Guide", bookAnAppointment: "Book an Appointment",
+        bookAnAppointmentSub: "Choose your nearest clinic location, then pick a doctor, day, and time.",
+        step1Location: "1. Choose Nearest Clinic Location", showDistanceBtn: "📍 Show Distance From Me",
+        dontKnowLocationBtn: "🗺️ Don't know this location? Open in Google Maps",
+        step2Doctor: "2. Choose Doctor", step3Day: "3. Choose Available Day", step4Time: "4. Choose Available Time",
+        reasonOptional: "Reason (optional)", reasonCheckup: "General Checkup", reasonFollowup: "Follow-up Visit",
+        reasonSymptoms: "New Symptoms / Consultation", reasonLab: "Lab / Test Results",
+        reasonRefill: "Prescription Refill", reasonVaccine: "Vaccination", reasonOther: "Other (write custom)",
+        writeReasonPlaceholder: "Write your reason (optional)", bookAppointmentAction: "Book appointment",
+        myApptsReports: "My Appointments & Doctor Reports",
+        doctorDashboard: "Doctor Dashboard", manageScheduleBtn: "🕒 Manage Schedule",
+        apptProgress: "📊 Appointment Progress", nextUpcomingPatient: "📅 Next Upcoming Patient",
+        upcomingQueue: "📝 Upcoming Queue", myPatients: "My Patients",
+        myWeeklySchedule: "📍 My Weekly Clinic Schedule", editHoursLocations: "Edit Hours & Locations",
+        quickPracticeGuide: "✨ Quick Practice Guide", myAppointments: "My Appointments",
+        filterAll: "All", statusScheduled: "Scheduled", statusCompleted: "Completed",
+        myPatientsSub: "Click the ⋯ menu to view a patient's complete vitals, BMI, and appointment history.",
+        myAvailHoursTitle: "My Available Hours & Locations",
+        myAvailHoursSub: "Choose which clinic location you will be at, which day, and what hours patients can book with you.",
+        saveDayHours: "Save Day Hours", updateDayHours: "Update Day Hours", cancelEdit: "Cancel Edit",
+        adminPatientsTitle: "Patients (Admin)", adminPatientsSub: "Manage patients. Click ⋯ next to any patient for Health Report, Edit, or Delete.",
+        addPatientBtn: "+ Add Patient", adminDoctorsTitle: "Doctors (Admin)",
+        adminDoctorsSub: "Manage doctors and their clinic locations & hours via the ⋯ menu.",
+        addDoctorBtn: "+ Add Doctor", adminApptsTitle: "Appointments (Admin)",
+        adminApptsSub: "Book, complete, edit, or delete appointments across all clinic locations.",
+        bookApptPlusBtn: "+ Book Appointment", adminLocsTitle: "Clinic Locations (Admin)",
+        adminLocsSub: "Add as many branches as you want using your device GPS or by searching any location.",
+        addCurrentLocBtn: "📍 Add Current Location", searchAddLocBtn: "🔍 Search / Add Location",
+        adminApprovalsTitle: "Admin Approvals (Primary Admin Only)",
+        adminApprovalsSub: "Approve or deny Admin account requests via the ⋯ menu. Only the Primary Admin can see this section.",
+        patientId: "Patient ID", patientName: "Patient Name",
+        colId: "ID", colName: "Name", colAge: "Age", colWeight: "Weight", colHeight: "Height",
+        colBmi: "BMI", colCategory: "Category", colDate: "Date", colTime: "Time", colLocation: "Location",
+        colDoctor: "Doctor", colSpecialty: "Specialty", colReason: "Reason", colStatus: "Status",
+        colDoctorReport: "Doctor's Report", colPatient: "Patient", colVitals: "Vitals",
+        colReport: "Report", colNotes: "Notes", colDay: "Day", colStart: "Start Time",
+        colEnd: "End Time", colSlot: "Slot Length", colSchedule: "Schedule & Locations",
+        colBranchName: "Branch Name", colAddress: "Address", colCoords: "Coordinates",
+        colMaps: "Google Maps", colEmail: "Email", colRequested: "Requested",
+        day0: "Sunday", day1: "Monday", day2: "Tuesday", day3: "Wednesday", day4: "Thursday", day5: "Friday", day6: "Saturday",
+        every15: "Every 15 min", every20: "Every 20 min", every30: "Every 30 min", every45: "Every 45 min", every60: "Every 60 min",
+        goodMorning: "Good morning", goodAfternoon: "Good afternoon", goodEvening: "Good evening",
+        welcomeWord: "Welcome,", unitCm: "cm", unitKg: "Kg", unitYrs: "yrs",
+        errHeightCm: "Height must be between 40 and 250 cm.",
+        liveBmiLabel: "Live BMI Preview:", liveBmiInvalid: "Enter valid weight & height (cm)",
+        openInMaps: "🗺️ Open in Google Maps", openInMapsShort: "🗺️ Open Google Maps ↗",
+        healthyWeightRange: "Healthy weight range for your height",
+        completedPct: "% Completed"
+    },
+    ar: {
+        logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
+        email: "البريد الإلكتروني", password: "كلمة المرور", passwordMin6: "كلمة المرور (6 أحرف على الأقل)", show: "إظهار", hide: "إخفاء",
+        chooseRole: "اختر دورك لإنشاء حسابك:", rolePatient: "مريض", roleDoctor: "طبيب", roleAdmin: "مشرف",
+        primaryAdmin: "المشرف الرئيسي", fullName: "الاسم الكامل", age: "العمر", weightKg: "الوزن (كجم)",
+        heightCm: "الطول (سم)", heightCmPlaceholder: "الطول (سم) مثال: 175",
+        autoPatientIdHint: "يتم إنشاء رقم المريض (مثل P1) تلقائياً.",
+        specialty: "التخصص", specialtyEx: "التخصص (مثال: قلب وأوعية دموية)",
+        doctorAccessCode: "كود دخول الطبيب", adminAccessCode: "كود دخول المشرف",
+        adminApprovalHint: "تتطلب حسابات المشرفين الجديدة موافقة المشرف الرئيسي.",
+        completeProfile: "أكمل ملفك الشخصي", selectRoleFinish: "اختر دورك لإكمال إعداد حسابك:",
+        saveContinue: "حفظ ومتابعة", waitingApproval: "بانتظار موافقة المشرف الرئيسي",
+        waitingApprovalMsg: "تم إرسال طلب المشرف إلى المشرف الرئيسي. بمجرد الموافقة، اضغط التحقق من حالة الموافقة للدخول.",
+        adminDeniedMsg: "تم رفض طلب صلاحية المشرف من قبل المشرف الرئيسي.",
+        checkApproval: "التحقق من حالة الموافقة", logOut: "تسجيل الخروج",
+        close: "إغلاق", cancel: "إلغاء", saveChanges: "حفظ التغييرات", editProfileBtn: "✎ تعديل الملف",
+        accountProfile: "الحساب والملف الشخصي", overviewTab: "👤 نظرة عامة", profileDetails: "تفاصيل الملف الشخصي",
+        switchPortalView: "تبديل عرض البوابة (المشرف)", switchView: "تبديل العرض",
+        basicInfo: "المعلومات الأساسية", enterFullName: "أدخل اسمك الكامل",
+        emailLogin: "البريد الإلكتروني (الدخول)", accountRole: "دور الحساب",
+        healthVitals: "المؤشرات الصحية", ageYrs: "العمر (سنة)", profDetails: "التفاصيل المهنية",
+        languagesTitle: "اللغات", languagesHint: "أضف أو أزل اللغات المتاحة. اضغط على أي لغة للتبديل فوراً.",
+        addLanguageBtn: "+ إضافة لغة", allLanguagesAdded: "تمت إضافة جميع اللغات المتاحة",
+        manageLanguages: "⚙ إدارة اللغات", primaryTag: "رئيسية",
+        navMyHealth: "صحتي", navAppointments: "المواعيد", navDashboard: "لوحة التحكم",
+        navMyAppts: "مواعيدي", navMyPatients: "مرضاي", navMyAvail: "أوقات التوفر",
+        navPatients: "المرضى", navDoctors: "الأطباء", navLocations: "المواقع", navAdminApprovals: "موافقات المشرفين",
+        myHealthProfile: "ملفي الصحي", bookAppointmentBtn: "📅 حجز موعد",
+        bmiMeterTitle: "مقياس مؤشر كتلة الجسم (BMI)", bmiUnder: "نقص وزن", bmiNormal: "طبيعي", bmiOver: "زيادة وزن", bmiObese: "سمنة",
+        nextUpcomingVisit: "📅 الزيارة القادمة", seeAll: "عرض الكل", latestDoctorReport: "🩺 أحدث تقرير طبي",
+        ourClinicBranches: "📍 فروع العيادة", bookNearestClinic: "احجز بأقرب فرع",
+        dailyWellnessGuide: "✨ دليل العافية اليومي", bookAnAppointment: "حجز موعد جديد",
+        bookAnAppointmentSub: "اختر أقرب فرع للعيادة، ثم اختر الطبيب واليوم والوقت.",
+        step1Location: "1. اختر أقرب فرع للعيادة", showDistanceBtn: "📍 إظهار المسافة مني",
+        dontKnowLocationBtn: "🗺️ لا تعرف هذا الموقع؟ افتح في خرائط جوجل",
+        step2Doctor: "2. اختر الطبيب", step3Day: "3. اختر اليوم المتاح", step4Time: "4. اختر الوقت المتاح",
+        reasonOptional: "سبب الزيارة (اختياري)", reasonCheckup: "فحص عام", reasonFollowup: "زيارة متابعة",
+        reasonSymptoms: "أعراض جديدة / استشارة", reasonLab: "نتائج تحاليل / أشعة",
+        reasonRefill: "تجديد وصفة طبية", reasonVaccine: "تطعيم", reasonOther: "أخرى (اكتب السبب)",
+        writeReasonPlaceholder: "اكتب سبب الزيارة (اختياري)", bookAppointmentAction: "تأكيد الحجز",
+        myApptsReports: "مواعيدي وتقارير الأطباء",
+        doctorDashboard: "لوحة تحكم الطبيب", manageScheduleBtn: "🕒 إدارة الجدول",
+        apptProgress: "📊 تقدم المواعيد", nextUpcomingPatient: "📅 المريض القادم",
+        upcomingQueue: "📝 قائمة الانتظار القادمة", myPatients: "مرضاي",
+        myWeeklySchedule: "📍 جدولي الأسبوعي بالعيادات", editHoursLocations: "تعديل الساعات والمواقع",
+        quickPracticeGuide: "✨ دليل العيادة السريع", myAppointments: "مواعيدي",
+        filterAll: "الكل", statusScheduled: "مجدول", statusCompleted: "مكتمل",
+        myPatientsSub: "اضغط على قائمة ⋯ لعرض مؤشرات المريض الكاملة ومؤشر كتلة الجسم وسجل المواعيد.",
+        myAvailHoursTitle: "أوقات التوفر والفروع",
+        myAvailHoursSub: "اختر فرع العيادة الذي ستتواجد فيه، واليوم، وساعات العمل المتاحة للحجز.",
+        saveDayHours: "حفظ ساعات اليوم", updateDayHours: "تحديث ساعات اليوم", cancelEdit: "إلغاء التعديل",
+        adminPatientsTitle: "المرضى (المشرف)", adminPatientsSub: "إدارة المرضى. اضغط ⋯ بجانب أي مريض للتقرير الصحي أو التعديل أو الحذف.",
+        addPatientBtn: "+ إضافة مريض", adminDoctorsTitle: "الأطباء (المشرف)",
+        adminDoctorsSub: "إدارة الأطباء ومواقع وساعات عملهم من قائمة ⋯.",
+        addDoctorBtn: "+ إضافة طبيب", adminApptsTitle: "المواعيد (المشرف)",
+        adminApptsSub: "حجز وإكمال وتعديل وحذف المواعيد في جميع فروع العيادة.",
+        bookApptPlusBtn: "+ حجز موعد", adminLocsTitle: "فروع العيادة (المشرف)",
+        adminLocsSub: "أضف ما تشاء من الفروع باستخدام موقع جهازك أو بالبحث عن أي عنوان.",
+        addCurrentLocBtn: "📍 إضافة موقعي الحالي", searchAddLocBtn: "🔍 بحث / إضافة موقع",
+        adminApprovalsTitle: "موافقات المشرفين (المشرف الرئيسي فقط)",
+        adminApprovalsSub: "وافق أو ارفض طلبات حسابات المشرفين من قائمة ⋯. يظهر هذا القسم للمشرف الرئيسي فقط.",
+        patientId: "رقم المريض", patientName: "اسم المريض",
+        colId: "الرقم", colName: "الاسم", colAge: "العمر", colWeight: "الوزن", colHeight: "الطول",
+        colBmi: "كتلة الجسم", colCategory: "التصنيف", colDate: "التاريخ", colTime: "الوقت", colLocation: "الفرع",
+        colDoctor: "الطبيب", colSpecialty: "التخصص", colReason: "السبب", colStatus: "الحالة",
+        colDoctorReport: "تقرير الطبيب", colPatient: "المريض", colVitals: "المؤشرات",
+        colReport: "التقرير", colNotes: "الملاحظات", colDay: "اليوم", colStart: "وقت البدء",
+        colEnd: "وقت الانتهاء", colSlot: "مدة الموعد", colSchedule: "الجدول والفروع",
+        colBranchName: "اسم الفرع", colAddress: "العنوان", colCoords: "الإحداثيات",
+        colMaps: "خرائط جوجل", colEmail: "البريد الإلكتروني", colRequested: "تاريخ الطلب",
+        day0: "الأحد", day1: "الإثنين", day2: "الثلاثاء", day3: "الأربعاء", day4: "الخميس", day5: "الجمعة", day6: "السبت",
+        every15: "كل 15 دقيقة", every20: "كل 20 دقيقة", every30: "كل 30 دقيقة", every45: "كل 45 دقيقة", every60: "كل 60 دقيقة",
+        goodMorning: "صباح الخير", goodAfternoon: "مساء الخير", goodEvening: "مساء الخير",
+        welcomeWord: "مرحباً،", unitCm: "سم", unitKg: "كجم", unitYrs: "سنة",
+        errHeightCm: "يجب أن يكون الطول بين 40 و 250 سم.",
+        liveBmiLabel: "معاينة مؤشر كتلة الجسم:", liveBmiInvalid: "أدخل وزناً وطولاً صحيحين (سم)",
+        openInMaps: "🗺️ فتح في خرائط جوجل", openInMapsShort: "🗺️ خرائط جوجل ↗",
+        healthyWeightRange: "نطاق الوزن الصحي لطولك",
+        completedPct: "% مكتمل"
+    },
+    fr: {
+        logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
+        email: "E-mail", password: "Mot de passe", passwordMin6: "Mot de passe (min 6 caractères)", show: "Afficher", hide: "Masquer",
+        chooseRole: "Choisissez votre rôle :", rolePatient: "Patient", roleDoctor: "Médecin", roleAdmin: "Admin",
+        primaryAdmin: "Admin Principal", fullName: "Nom complet", age: "Âge", weightKg: "Poids (Kg)",
+        heightCm: "Taille (cm)", heightCmPlaceholder: "Taille (cm) ex. 175",
+        specialty: "Spécialité", close: "Fermer", cancel: "Annuler", saveChanges: "Enregistrer",
+        editProfileBtn: "✎ Modifier le profil", accountProfile: "Compte & Profil", overviewTab: "👤 Aperçu",
+        profileDetails: "Détails du profil", basicInfo: "Informations de base", healthVitals: "Constantes",
+        profDetails: "Détails professionnels", languagesTitle: "Langues",
+        languagesHint: "Gérez vos langues activées. Cliquez sur une langue pour l'appliquer.",
+        addLanguageBtn: "+ Ajouter une langue", manageLanguages: "⚙ Gérer les langues", primaryTag: "Principale",
+        logOut: "Déconnexion", navMyHealth: "Ma Santé", navAppointments: "Rendez-vous", navDashboard: "Tableau de bord",
+        navMyAppts: "Mes Rendez-vous", navMyPatients: "Mes Patients", navMyAvail: "Mes Disponibilités",
+        navPatients: "Patients", navDoctors: "Médecins", navLocations: "Cliniques", navAdminApprovals: "Approbations Admin",
+        adminDeniedMsg: "Votre demande d'accès Admin a été refusée par l'Admin Principal.",
+        unitCm: "cm", unitKg: "Kg", unitYrs: "ans", errHeightCm: "La taille doit être comprise entre 40 et 250 cm.",
+        goodMorning: "Bonjour", goodAfternoon: "Bon après-midi", goodEvening: "Bonsoir", welcomeWord: "Bienvenue,",
+        openInMaps: "🗺️ Ouvrir dans Google Maps", openInMapsShort: "🗺️ Google Maps ↗",
+        healthyWeightRange: "Poids idéal pour votre taille", completedPct: "% Terminés"
+    },
+    es: {
+        logIn: "Iniciar sesión", createAccount: "Crear cuenta", welcomeBack: "¡Bienvenido! Inicia sesión para abrir tu portal.",
+        email: "Correo electrónico", password: "Contraseña", passwordMin6: "Contraseña (mín. 6 caracteres)", show: "Mostrar", hide: "Ocultar",
+        chooseRole: "Elige tu rol:", rolePatient: "Paciente", roleDoctor: "Doctor", roleAdmin: "Admin",
+        primaryAdmin: "Admin Principal", fullName: "Nombre completo", age: "Edad", weightKg: "Peso (Kg)",
+        heightCm: "Altura (cm)", heightCmPlaceholder: "Altura (cm) ej. 175",
+        specialty: "Especialidad", close: "Cerrar", cancel: "Cancelar", saveChanges: "Guardar cambios",
+        editProfileBtn: "✎ Editar perfil", accountProfile: "Cuenta y Perfil", overviewTab: "👤 Resumen",
+        profileDetails: "Detalles del perfil", basicInfo: "Información básica", healthVitals: "Datos de salud",
+        profDetails: "Detalles profesionales", languagesTitle: "Idiomas",
+        languagesHint: "Administra tus idiomas activos. Haz clic en un idioma para cambiar al instante.",
+        addLanguageBtn: "+ Añadir idioma", manageLanguages: "⚙ Gestionar idiomas", primaryTag: "Principal",
+        logOut: "Cerrar sesión", navMyHealth: "Mi Salud", navAppointments: "Citas", navDashboard: "Panel",
+        navMyAppts: "Mis Citas", navMyPatients: "Mis Pacientes", navMyAvail: "Mi Disponibilidad",
+        navPatients: "Pacientes", navDoctors: "Doctores", navLocations: "Ubicaciones", navAdminApprovals: "Aprobaciones Admin",
+        adminDeniedMsg: "Tu solicitud de Admin fue rechazada por el Admin Principal.",
+        unitCm: "cm", unitKg: "Kg", unitYrs: "años", errHeightCm: "La altura debe estar entre 40 y 250 cm.",
+        goodMorning: "Buenos días", goodAfternoon: "Buenas tardes", goodEvening: "Buenas noches", welcomeWord: "Bienvenido,",
+        openInMaps: "🗺️ Abrir en Google Maps", openInMapsShort: "🗺️ Google Maps ↗",
+        healthyWeightRange: "Rango de peso saludable para tu altura", completedPct: "% Completadas"
+    }
+};
+
+function loadEnabledLanguages() {
+    try {
+        const raw = JSON.parse(localStorage.getItem("healthhub-enabled-langs") || "null");
+        if (Array.isArray(raw) && raw.length > 0) {
+            const valid = raw.filter(function (c) { return AVAILABLE_LANGUAGES.some(function (l) { return l.code === c; }); });
+            if (!valid.includes("en")) valid.unshift("en");
+            return valid;
+        }
+    } catch (_e) {}
+    return ["en", "ar"];
+}
+
+let enabledLanguages = loadEnabledLanguages();
+let currentLang = (function () {
+    const saved = localStorage.getItem("healthhub-lang") || "en";
+    return enabledLanguages.includes(saved) ? saved : "en";
+})();
+
+function getLangMeta(code) {
+    return AVAILABLE_LANGUAGES.find(function (l) { return l.code === code; }) || AVAILABLE_LANGUAGES[0];
+}
+
+function t(key) {
+    const dict = I18N[currentLang] || I18N.en;
+    if (dict[key] !== undefined) return dict[key];
+    return I18N.en[key] !== undefined ? I18N.en[key] : key;
+}
+
+function dayName(idx) {
+    return t("day" + idx) || DAY_NAMES[idx] || "";
+}
+
+function saveLanguagePrefs() {
+    localStorage.setItem("healthhub-enabled-langs", JSON.stringify(enabledLanguages));
+    localStorage.setItem("healthhub-lang", currentLang);
+}
+
+function updateLangButtons() {
+    const meta = getLangMeta(currentLang);
+    const fullLabel = "🌐 " + meta.short + " ▾";
+    const smLabel = "🌐 " + meta.short;
+    const authBtn = document.getElementById("auth-lang-btn");
+    const deskBtn = document.getElementById("desktop-lang-btn");
+    const mobBtn = document.getElementById("mobile-lang-btn");
+    if (authBtn) authBtn.textContent = fullLabel;
+    if (deskBtn) deskBtn.textContent = fullLabel;
+    if (mobBtn) mobBtn.textContent = smLabel;
+}
+
+function renderProfileLanguageManager() {
+    const chipsBox = document.getElementById("pm-lang-chips");
+    const addSel = document.getElementById("pm-add-lang-select");
+    const addBtn = document.getElementById("pm-add-lang-btn");
+    if (!chipsBox || !addSel || !addBtn) return;
+
+    chipsBox.innerHTML = "";
+    enabledLanguages.forEach(function (code) {
+        const meta = getLangMeta(code);
+        const chip = document.createElement("div");
+        chip.className = "lang-chip" + (code === currentLang ? " active" : "");
+
+        const pickBtn = document.createElement("button");
+        pickBtn.type = "button";
+        pickBtn.className = "lang-chip-select";
+        pickBtn.textContent = (code === currentLang ? "✓ " : "") + meta.native + (meta.isPrimary ? " (" + t("primaryTag") + ")" : "");
+        pickBtn.addEventListener("click", function () {
+            setLanguage(code);
+        });
+        chip.appendChild(pickBtn);
+
+        if (!meta.isPrimary) {
+            const remBtn = document.createElement("button");
+            remBtn.type = "button";
+            remBtn.className = "lang-chip-remove";
+            remBtn.setAttribute("aria-label", "Remove " + meta.name);
+            remBtn.textContent = "×";
+            remBtn.addEventListener("click", function () {
+                removeEnabledLanguage(code);
+            });
+            chip.appendChild(remBtn);
+        }
+
+        chipsBox.appendChild(chip);
+    });
+
+    const remaining = AVAILABLE_LANGUAGES.filter(function (l) { return !enabledLanguages.includes(l.code); });
+    addSel.innerHTML = "";
+    if (remaining.length === 0) {
+        addSel.add(new Option(t("allLanguagesAdded"), ""));
+        addSel.disabled = true;
+        addBtn.disabled = true;
+    } else {
+        remaining.forEach(function (l) {
+            addSel.add(new Option(l.native + " (" + l.name + ")", l.code));
+        });
+        addSel.disabled = false;
+        addBtn.disabled = false;
+    }
+}
+
+function addEnabledLanguage(code) {
+    if (!code || enabledLanguages.includes(code)) return;
+    if (!AVAILABLE_LANGUAGES.some(function (l) { return l.code === code; })) return;
+    enabledLanguages.push(code);
+    saveLanguagePrefs();
+    renderProfileLanguageManager();
+    showInfo("pm-info", getLangMeta(code).native + " added!");
+}
+
+function removeEnabledLanguage(code) {
+    if (code === "en") return;
+    enabledLanguages = enabledLanguages.filter(function (c) { return c !== code; });
+    if (!enabledLanguages.includes("en")) enabledLanguages.unshift("en");
+    if (currentLang === code) {
+        currentLang = "en";
+    }
+    saveLanguagePrefs();
+    applyLanguage(true);
+}
+
+function setLanguage(code) {
+    if (!enabledLanguages.includes(code)) return;
+    currentLang = code;
+    saveLanguagePrefs();
+    applyLanguage(true);
+}
+
+function applyLanguage(rerenderApp) {
+    const meta = getLangMeta(currentLang);
+    document.documentElement.lang = meta.code;
+    document.documentElement.dir = meta.dir;
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key) el.setAttribute("placeholder", t(key));
+    });
+
+    updateLangButtons();
+    renderProfileLanguageManager();
+
+    if (rerenderApp && currentProfile) {
+        const activeBtn = document.querySelector("#app-nav button.active");
+        const activeSection = activeBtn ? activeBtn.dataset.section : null;
+        const activeBg = activeBtn ? activeBtn.dataset.bg : null;
+
+        applyPortalView();
+        if (activeSection) {
+            showSection(activeSection, activeBg);
+            const nav = document.getElementById("app-nav");
+            if (nav) {
+                nav.querySelectorAll("button").forEach(function (b) {
+                    b.classList.toggle("active", b.dataset.section === activeSection);
+                });
+            }
+        }
+
+        const viewRole = activeViewRole || currentProfile.role;
+        if (viewRole === "patient") {
+            renderPatientPortal(true);
+        } else if (viewRole === "doctor") {
+            renderDoctorPortal();
+            renderDoctorAvailability();
+        } else {
+            renderPatients();
+            renderDoctors();
+            renderAppointments();
+            renderLocations();
+            if (currentProfile.is_primary_admin) renderAdminRequests();
+        }
+
+        const pmModal = document.getElementById("profile-modal");
+        if (pmModal && !pmModal.hidden) {
+            const isEdit = !document.getElementById("pm-edit-form").hidden;
+            openProfileModal(isEdit ? "edit" : "view");
+        }
+    }
+}
+
+const langMenuEl = document.getElementById("lang-menu");
+
+function closeLangMenu() {
+    if (langMenuEl) {
+        langMenuEl.hidden = true;
+        langMenuEl.innerHTML = "";
+    }
+}
+
+function openLangMenu(anchorBtn) {
+    if (!langMenuEl) return;
+    closeRowMenu();
+    langMenuEl.innerHTML = "";
+
+    enabledLanguages.forEach(function (code) {
+        const meta = getLangMeta(code);
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = code === currentLang ? "active-lang" : "";
+        item.textContent = (code === currentLang ? "✓ " : "   ") + meta.native + (meta.name !== meta.native ? " (" + meta.name + ")" : "");
+        item.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            closeLangMenu();
+            setLanguage(code);
+        });
+        langMenuEl.appendChild(item);
+    });
+
+    if (currentProfile) {
+        const sep = document.createElement("div");
+        sep.className = "lang-menu-sep";
+        langMenuEl.appendChild(sep);
+
+        const manageBtn = document.createElement("button");
+        manageBtn.type = "button";
+        manageBtn.textContent = t("manageLanguages");
+        manageBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            closeLangMenu();
+            openProfileModal("edit");
+            setTimeout(function () {
+                const card = document.getElementById("pm-languages-card");
+                if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }, 60);
+        });
+        langMenuEl.appendChild(manageBtn);
+    }
+
+    langMenuEl.hidden = false;
+    const rect = anchorBtn.getBoundingClientRect();
+    const menuW = langMenuEl.offsetWidth || 195;
+    const menuH = langMenuEl.offsetHeight || 120;
+
+    let left = document.documentElement.dir === "rtl" ? rect.left : rect.right - menuW;
+    if (left < 10) left = 10;
+    if (left + menuW > window.innerWidth - 10) left = window.innerWidth - menuW - 10;
+
+    let top = rect.bottom + 6;
+    if (top + menuH > window.innerHeight - 10) {
+        top = Math.max(10, rect.top - menuH - 6);
+    }
+
+    langMenuEl.style.left = left + "px";
+    langMenuEl.style.top = top + "px";
+}
+
+["auth-lang-btn", "desktop-lang-btn", "mobile-lang-btn"].forEach(function (id) {
+    const btn = document.getElementById(id);
+    if (btn) {
+        btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const alreadyOpen = langMenuEl && !langMenuEl.hidden;
+            if (alreadyOpen) closeLangMenu();
+            else openLangMenu(btn);
+        });
+    }
+});
+
+const pmAddLangBtn = document.getElementById("pm-add-lang-btn");
+if (pmAddLangBtn) {
+    pmAddLangBtn.addEventListener("click", function () {
+        const sel = document.getElementById("pm-add-lang-select");
+        if (sel && sel.value) addEnabledLanguage(sel.value);
+    });
+}
 
 /* ---------------- HELPERS ---------------- */
+
+function heightToCm(h) {
+    const v = Number(h);
+    if (!isFinite(v) || v <= 0) return 0;
+    return v <= 3 ? Math.round(v * 1000) / 10 : Math.round(v * 10) / 10;
+}
+
+function heightToMeters(h) {
+    const v = Number(h);
+    if (!isFinite(v) || v <= 0) return 0;
+    return v > 3 ? v / 100 : v;
+}
+
+function cmToMeters(cm) {
+    return Number((Number(cm) / 100).toFixed(4));
+}
 
 function showError(id, message) {
     const el = document.getElementById(id);
@@ -77,21 +577,34 @@ function num(id) {
 
 function bmi(p) {
     const w = Number(p.weight);
-    const h = Number(p.height);
+    const h = heightToMeters(p.height);
     return w / (h * h);
 }
 
 function category(b) {
+    if (b < 18.5) return t("bmiUnder");
+    else if (b < 25) return t("bmiNormal");
+    else if (b < 30) return t("bmiOver");
+    else return t("bmiObese");
+}
+
+function categoryKey(b) {
     if (b < 18.5) return "Underweight";
     else if (b < 25) return "Normal";
     else if (b < 30) return "Overweight";
     else return "Obese";
 }
 
-function healthAdvice(cat) {
-    if (cat === "Underweight") return "BMI is below the normal range. Consider a balanced, nutrient-rich diet and doctor checkup.";
-    if (cat === "Normal") return "BMI is in the healthy range. Keep up regular exercise and balanced nutrition.";
-    if (cat === "Overweight") return "BMI is slightly above the normal range. Regular activity and nutrition tracking can help.";
+function healthAdvice(catKey) {
+    if (currentLang === "ar") {
+        if (catKey === "Underweight") return "مؤشر كتلة الجسم أقل من المعدل الطبيعي. يُنصح بنظام غذائي متوازن غني بالعناصر واستشارة الطبيب.";
+        if (catKey === "Normal") return "مؤشر كتلة الجسم في النطاق الصحي. حافظ على النشاط البدني المنتظم والتغذية المتوازنة.";
+        if (catKey === "Overweight") return "مؤشر كتلة الجسم أعلى قليلاً من الطبيعي. النشاط المنتظم ومتابعة التغذية يساعدان على التحسن.";
+        return "مؤشر كتلة الجسم في نطاق السمنة. يُنصح بخطة صحية مخصصة مع الطبيب.";
+    }
+    if (catKey === "Underweight") return "BMI is below the normal range. Consider a balanced, nutrient-rich diet and doctor checkup.";
+    if (catKey === "Normal") return "BMI is in the healthy range. Keep up regular exercise and balanced nutrition.";
+    if (catKey === "Overweight") return "BMI is slightly above the normal range. Regular activity and nutrition tracking can help.";
     return "BMI is in the obese range. Consider a personalized health plan with a doctor.";
 }
 
@@ -233,9 +746,9 @@ function openRowMenu(anchorBtn, actions) {
     rowMenuEl.style.top = top + "px";
 }
 
-document.addEventListener("click", function () { closeRowMenu(); });
-window.addEventListener("scroll", function () { closeRowMenu(); }, true);
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeRowMenu(); });
+document.addEventListener("click", function () { closeRowMenu(); closeLangMenu(); });
+window.addEventListener("scroll", function () { closeRowMenu(); closeLangMenu(); }, true);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeRowMenu(); closeLangMenu(); } });
 
 function addRow(tbody, cells, actions) {
     const tr = document.createElement("tr");
@@ -349,15 +862,17 @@ async function sendWelcomeEmail(toEmail, payload, regData) {
 
     let detailsText = "";
     if (payload.p_role === "patient") {
-        const b = Number(payload.p_weight) / (Number(payload.p_height) * Number(payload.p_height));
+        const hM = heightToMeters(payload.p_height);
+        const hCm = heightToCm(payload.p_height);
+        const b = Number(payload.p_weight) / (hM * hM);
         detailsText =
             "Role: Patient\n" +
             "Patient ID: " + (regData && regData.id ? regData.id : "Assigned") + "\n" +
             "Full Name: " + payload.p_name + "\n" +
             "Age: " + payload.p_age + " years\n" +
             "Weight: " + payload.p_weight + " Kg\n" +
-            "Height: " + payload.p_height + " m\n" +
-            "BMI: " + b.toFixed(1) + " (" + category(b) + ")";
+            "Height: " + hCm + " cm\n" +
+            "BMI: " + b.toFixed(1) + " (" + categoryKey(b) + ")";
     } else {
         detailsText =
             "Role: Doctor\n" +
@@ -472,11 +987,11 @@ function readRolePayload(prefix, role) {
     if (role === "patient") {
         const age = num(prefix + "-p-age");
         const weight = num(prefix + "-p-weight");
-        const height = num(prefix + "-p-height");
+        const heightCm = num(prefix + "-p-height");
         if (!Number.isInteger(age) || age < 0 || age > 120) return { error: "Age must be a whole number between 0 and 120." };
         if (!(weight >= 2 && weight <= 400)) return { error: "Weight must be between 2 and 400 Kg." };
-        if (!(height >= 0.4 && height <= 2.5)) return { error: "Height must be between 0.4 and 2.5 meters." };
-        return { p_role: "patient", p_name: name, p_age: age, p_weight: weight, p_height: height, p_specialty: null, p_staff_code: "" };
+        if (!(heightCm >= 40 && heightCm <= 250)) return { error: t("errHeightCm") };
+        return { p_role: "patient", p_name: name, p_age: age, p_weight: weight, p_height: cmToMeters(heightCm), p_specialty: null, p_staff_code: "" };
     }
 
     if (role === "doctor") {
@@ -635,21 +1150,26 @@ function updateLiveBmiPreview() {
     const preview = document.getElementById("pm-bmi-preview");
     if (!preview) return;
     const w = num("pm-p-weight");
-    const h = num("pm-p-height");
-    if (w >= 2 && w <= 400 && h >= 0.4 && h <= 2.5) {
-        const b = w / (h * h);
+    const hCm = num("pm-p-height");
+    if (w >= 2 && w <= 400 && hCm >= 40 && hCm <= 250) {
+        const hM = hCm / 100;
+        const b = w / (hM * hM);
         const cat = category(b);
-        preview.innerHTML = "Live BMI Preview: <strong>" + b.toFixed(1) + " (" + cat + ")</strong>";
+        preview.innerHTML = t("liveBmiLabel") + " <strong>" + b.toFixed(1) + " (" + cat + ")</strong>";
     } else {
-        preview.innerHTML = "Live BMI Preview: <strong>Enter valid weight &amp; height</strong>";
+        preview.innerHTML = t("liveBmiLabel") + " <strong>" + t("liveBmiInvalid") + "</strong>";
     }
+}
+
+function localizedRoleLabel(role, isPrimary) {
+    if (role === "admin") return isPrimary ? t("primaryAdmin") : t("roleAdmin");
+    if (role === "doctor") return t("roleDoctor");
+    return t("rolePatient");
 }
 
 function populateProfileEditForm() {
     if (!currentProfile || !currentUser) return;
-    const roleLabel = currentProfile.role === "admin" && currentProfile.is_primary_admin
-        ? "Primary Admin"
-        : currentProfile.role.charAt(0).toUpperCase() + currentProfile.role.slice(1);
+    const roleLabel = localizedRoleLabel(currentProfile.role, currentProfile.is_primary_admin);
 
     document.getElementById("pm-name").value = currentProfile.full_name || "";
     const emailRead = document.getElementById("pm-email-readonly");
@@ -665,24 +1185,25 @@ function populateProfileEditForm() {
     if (isP && myPatient) {
         document.getElementById("pm-p-age").value = myPatient.age;
         document.getElementById("pm-p-weight").value = myPatient.weight;
-        document.getElementById("pm-p-height").value = myPatient.height;
+        document.getElementById("pm-p-height").value = heightToCm(myPatient.height);
         updateLiveBmiPreview();
     } else if (isD && myDoctor) {
         document.getElementById("pm-d-age").value = myDoctor.age;
         document.getElementById("pm-d-spec").value = myDoctor.specialty;
     }
+
+    renderProfileLanguageManager();
 }
 
 function openProfileModal(initialTab) {
     if (!currentProfile || !currentUser) return;
     closeMobileSidebar();
+    closeLangMenu();
     showError("pm-error", "");
     showInfo("pm-info", "");
 
     const name = currentProfile.full_name || currentUser.email || "User";
-    const roleLabel = currentProfile.role === "admin" && currentProfile.is_primary_admin
-        ? "Primary Admin"
-        : currentProfile.role.charAt(0).toUpperCase() + currentProfile.role.slice(1);
+    const roleLabel = localizedRoleLabel(currentProfile.role, currentProfile.is_primary_admin);
 
     let idTag = "";
     if (currentProfile.role === "patient" && myPatient) idTag = " · " + myPatient.id;
@@ -697,22 +1218,23 @@ function openProfileModal(initialTab) {
     details.innerHTML = "";
 
     const rows = [
-        ["Role", roleLabel],
-        ["Full Name", currentProfile.full_name],
-        ["Email", currentUser.email]
+        [t("accountRole"), roleLabel],
+        [t("fullName"), currentProfile.full_name],
+        [t("email"), currentUser.email],
+        [t("languagesTitle"), enabledLanguages.map(function (c) { return getLangMeta(c).native; }).join(", ")]
     ];
 
     if (currentProfile.role === "patient" && myPatient) {
         const b = bmi(myPatient);
-        rows.push(["Patient ID", myPatient.id]);
-        rows.push(["Age", myPatient.age + " yrs"]);
-        rows.push(["Weight", myPatient.weight + " Kg"]);
-        rows.push(["Height", myPatient.height + " m"]);
-        rows.push(["BMI", b.toFixed(1) + " (" + category(b) + ")"]);
+        rows.push([t("patientId"), myPatient.id]);
+        rows.push([t("colAge"), myPatient.age + " " + t("unitYrs")]);
+        rows.push([t("colWeight"), myPatient.weight + " " + t("unitKg")]);
+        rows.push([t("colHeight"), heightToCm(myPatient.height) + " " + t("unitCm")]);
+        rows.push([t("colBmi"), b.toFixed(1) + " (" + category(b) + ")"]);
     } else if (currentProfile.role === "doctor" && myDoctor) {
         rows.push(["Doctor ID", myDoctor.id]);
-        rows.push(["Age", myDoctor.age + " yrs"]);
-        rows.push(["Specialty", myDoctor.specialty]);
+        rows.push([t("colAge"), myDoctor.age + " " + t("unitYrs")]);
+        rows.push([t("colSpecialty"), myDoctor.specialty]);
     }
 
     rows.forEach(function (pair) {
@@ -800,13 +1322,13 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
     if (currentProfile.role === "patient") {
         const age = num("pm-p-age");
         const weight = num("pm-p-weight");
-        const height = num("pm-p-height");
+        const heightCm = num("pm-p-height");
         if (!Number.isInteger(age) || age < 0 || age > 120) return showError("pm-error", "Age must be a whole number between 0 and 120.");
         if (!(weight >= 2 && weight <= 400)) return showError("pm-error", "Weight must be between 2 and 400 Kg.");
-        if (!(height >= 0.4 && height <= 2.5)) return showError("pm-error", "Height must be between 0.4 and 2.5 meters.");
+        if (!(heightCm >= 40 && heightCm <= 250)) return showError("pm-error", t("errHeightCm"));
         rpcArgs.p_age = age;
         rpcArgs.p_weight = weight;
-        rpcArgs.p_height = height;
+        rpcArgs.p_height = cmToMeters(heightCm);
     } else if (currentProfile.role === "doctor") {
         const age = num("pm-d-age");
         const spec = document.getElementById("pm-d-spec").value.trim();
@@ -882,12 +1404,11 @@ function showSection(sectionId, bgKey) {
 function applyPortalView() {
     if (!currentProfile) return;
     const viewRole = activeViewRole || currentProfile.role;
-    const baseRoleLabel = currentProfile.role === "admin" && currentProfile.is_primary_admin
-        ? "Primary Admin"
-        : currentProfile.role;
+    const baseRoleLabel = localizedRoleLabel(currentProfile.role, currentProfile.is_primary_admin);
+    const targetRoleLabel = localizedRoleLabel(viewRole, false);
 
     const badgeText = (currentProfile.role === "admin" && viewRole !== "admin" && actingAsId)
-        ? baseRoleLabel + " -> " + viewRole + " (" + actingAsId + ")"
+        ? baseRoleLabel + " → " + targetRoleLabel + " (" + actingAsId + ")"
         : baseRoleLabel;
 
     const badge = document.getElementById("role-badge");
@@ -895,31 +1416,54 @@ function applyPortalView() {
     badge.hidden = false;
     const mobileBadge = document.getElementById("mobile-role-badge");
     if (mobileBadge) mobileBadge.textContent = badgeText;
+    const desktopBadge = document.getElementById("desktop-role-badge");
+    if (desktopBadge) desktopBadge.textContent = badgeText;
 
     if (viewRole === "patient") {
         buildNav([
-            { icon: "❤️", label: "My Health", sectionId: "patient-profile-sec", bg: "patients" },
-            { icon: "📅", label: "Appointments", sectionId: "patient-appts-sec", bg: "appointments" }
+            { icon: "❤️", label: t("navMyHealth"), sectionId: "patient-profile-sec", bg: "patients" },
+            { icon: "📅", label: t("navAppointments"), sectionId: "patient-appts-sec", bg: "appointments" }
         ]);
     } else if (viewRole === "doctor") {
         buildNav([
-            { icon: "🩺", label: "Dashboard", sectionId: "doctor-home-sec", bg: "doctors" },
-            { icon: "📅", label: "My Appointments", sectionId: "doctor-appts-sec", bg: "appointments" },
-            { icon: "🧑‍🤝‍🧑", label: "My Patients", sectionId: "doctor-patients-sec", bg: "doctors" },
-            { icon: "🕒", label: "My Availability", sectionId: "doctor-avail-sec", bg: "doctors" }
+            { icon: "🩺", label: t("navDashboard"), sectionId: "doctor-home-sec", bg: "doctors" },
+            { icon: "📅", label: t("navMyAppts"), sectionId: "doctor-appts-sec", bg: "appointments" },
+            { icon: "🧑‍🤝‍🧑", label: t("navMyPatients"), sectionId: "doctor-patients-sec", bg: "doctors" },
+            { icon: "🕒", label: t("navMyAvail"), sectionId: "doctor-avail-sec", bg: "doctors" }
         ]);
     } else {
         const adminTabs = [
-            { icon: "🧑‍🤝‍🧑", label: "Patients", sectionId: "patients", bg: "patients" },
-            { icon: "🩺", label: "Doctors", sectionId: "doctors", bg: "doctors" },
-            { icon: "📅", label: "Appointments", sectionId: "appointments", bg: "appointments" },
-            { icon: "📍", label: "Locations", sectionId: "locations", bg: "locations" }
+            { icon: "🧑‍🤝‍🧑", label: t("navPatients"), sectionId: "patients", bg: "patients" },
+            { icon: "🩺", label: t("navDoctors"), sectionId: "doctors", bg: "doctors" },
+            { icon: "📅", label: t("navAppointments"), sectionId: "appointments", bg: "appointments" },
+            { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "locations" }
         ];
         if (currentProfile.is_primary_admin && document.getElementById("admin-approvals")) {
-            adminTabs.push({ icon: "🛡️", label: "Admin Approvals", sectionId: "admin-approvals", bg: "doctors" });
+            adminTabs.push({ icon: "🛡️", label: t("navAdminApprovals"), sectionId: "admin-approvals", bg: "doctors" });
         }
         buildNav(adminTabs);
     }
+}
+
+function stopPendingApprovalWatch() {
+    if (pendingWatchChannel) {
+        db.removeChannel(pendingWatchChannel);
+        pendingWatchChannel = null;
+    }
+}
+
+function startPendingApprovalWatch(userId) {
+    stopPendingApprovalWatch();
+    pendingWatchChannel = db
+        .channel("pending-watch-" + liveChannelId)
+        .on(
+            "postgres_changes",
+            { event: "UPDATE", schema: "public", table: "profiles", filter: "user_id=eq." + userId },
+            function () {
+                if (currentUser) loadUserPortal(currentUser);
+            }
+        )
+        .subscribe();
 }
 
 async function handleSession(session) {
@@ -931,7 +1475,9 @@ async function handleSession(session) {
 
     if (!currentUser) {
         stopLiveSync();
+        stopPendingApprovalWatch();
         closeRowMenu();
+        closeLangMenu();
         closeMobileSidebar();
         currentProfile = null;
         activeViewRole = null;
@@ -961,6 +1507,15 @@ async function handleSession(session) {
         setHidden("app-main", true);
         setHidden("profile-btn", true);
         setHidden("role-badge", true);
+        document.getElementById("tab-login").classList.add("active");
+        document.getElementById("tab-signup").classList.remove("active");
+        setHidden("login-form", false);
+        setHidden("signup-form", true);
+        if (pendingAuthDeniedMsg) {
+            showError("auth-error", pendingAuthDeniedMsg);
+            showInfo("auth-info", "");
+            pendingAuthDeniedMsg = "";
+        }
         document.body.dataset.bg = "auth";
         return;
     }
@@ -1000,6 +1555,7 @@ async function loadUserPortal(user) {
 
     if (!profile) {
         currentProfile = null;
+        stopPendingApprovalWatch();
         setHidden("auth-header", false);
         setHidden("setup-section", false);
         setHidden("pending-section", true);
@@ -1010,6 +1566,14 @@ async function loadUserPortal(user) {
 
     currentProfile = profile;
 
+    if (profile.role === "admin" && profile.approval_status === "rejected") {
+        stopLiveSync();
+        stopPendingApprovalWatch();
+        pendingAuthDeniedMsg = t("adminDeniedMsg");
+        await db.auth.signOut();
+        return;
+    }
+
     if (profile.role === "admin" && profile.approval_status && profile.approval_status !== "approved") {
         stopLiveSync();
         setHidden("auth-header", false);
@@ -1019,16 +1583,14 @@ async function loadUserPortal(user) {
         setHidden("pending-section", false);
         document.body.dataset.bg = "auth";
 
-        const isRejected = profile.approval_status === "rejected";
-        document.getElementById("pending-title").textContent = isRejected
-            ? "Admin Access Denied"
-            : "Waiting for Primary Admin Approval";
-        document.getElementById("pending-msg").textContent = isRejected
-            ? "Your Admin access request was denied by the Primary Admin."
-            : "Your Admin request has been sent to the Primary Admin. Once they approve it, click Check Approval Status to enter.";
+        document.getElementById("pending-title").textContent = t("waitingApproval");
+        document.getElementById("pending-msg").textContent = t("waitingApprovalMsg");
         showInfo("pending-info", "");
+        startPendingApprovalWatch(user.id);
         return;
     }
+
+    stopPendingApprovalWatch();
 
     activeViewRole = profile.role;
     actingAsId = null;
@@ -1417,26 +1979,29 @@ function renderPatientHomeDashboard(myAppts) {
     const upcomingList = myAppts.filter(function (a) { return (a.status || "Scheduled") !== "Completed"; });
 
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? "Good morning" : (hour < 18 ? "Good afternoon" : "Good evening");
+    const greeting = hour < 12 ? t("goodMorning") : (hour < 18 ? t("goodAfternoon") : t("goodEvening"));
     document.getElementById("pp-greeting-pill").textContent = greeting + (myPatient ? " · ID " + myPatient.id : "");
-    document.getElementById("pp-heading").textContent = "Welcome, " + displayName + idLabel;
+    document.getElementById("pp-heading").textContent = t("welcomeWord") + " " + displayName + idLabel;
 
     const grid = document.getElementById("pp-stats");
     grid.innerHTML = "";
 
-    let cat = "Normal";
+    let catKey = "Normal";
     if (myPatient) {
         const b = bmi(myPatient);
-        cat = category(b);
-        document.getElementById("pp-advice").textContent = healthAdvice(cat);
+        catKey = categoryKey(b);
+        const cat = category(b);
+        const hCm = heightToCm(myPatient.height);
+        const hM = heightToMeters(myPatient.height);
+        document.getElementById("pp-advice").textContent = healthAdvice(catKey);
 
         [
-            ["Patient ID", myPatient.id],
-            ["Age", myPatient.age + " yrs"],
-            ["Weight", myPatient.weight + " Kg"],
-            ["Height", myPatient.height + " m"],
-            ["BMI", b.toFixed(1) + " (" + cat + ")"],
-            ["Appointments", upcomingList.length + " upcoming · " + completedList.length + " completed"]
+            [t("patientId"), myPatient.id],
+            [t("colAge"), myPatient.age + " " + t("unitYrs")],
+            [t("colWeight"), myPatient.weight + " " + t("unitKg")],
+            [t("colHeight"), hCm + " " + t("unitCm")],
+            [t("colBmi"), b.toFixed(1) + " (" + cat + ")"],
+            [t("navAppointments"), upcomingList.length + " " + t("statusScheduled") + " · " + completedList.length + " " + t("statusCompleted")]
         ].forEach(function (pair) {
             const card = document.createElement("div");
             card.className = "report-stat";
@@ -1453,17 +2018,16 @@ function renderPatientHomeDashboard(myAppts) {
         setHidden("pp-bmi-card", false);
         const badge = document.getElementById("pp-bmi-badge");
         badge.textContent = b.toFixed(1) + " · " + cat;
-        badge.className = "badge " + (cat === "Normal" ? "completed" : (cat === "Obese" ? "danger" : "scheduled"));
+        badge.className = "badge " + (catKey === "Normal" ? "completed" : (catKey === "Obese" ? "danger" : "scheduled"));
 
         // Map BMI 14..36 onto 4%..96% of the bar
         const pct = Math.max(4, Math.min(96, ((b - 14) / (36 - 14)) * 100));
         document.getElementById("pp-bmi-pin").style.left = pct.toFixed(1) + "%";
 
-        const h = Number(myPatient.height);
-        const minW = (18.5 * h * h).toFixed(1);
-        const maxW = (24.9 * h * h).toFixed(1);
+        const minW = (18.5 * hM * hM).toFixed(1);
+        const maxW = (24.9 * hM * hM).toFixed(1);
         document.getElementById("pp-bmi-target").textContent =
-            "Healthy weight range for your height (" + h + " m): " + minW + " Kg – " + maxW + " Kg.";
+            t("healthyWeightRange") + " (" + hCm + " " + t("unitCm") + "): " + minW + " " + t("unitKg") + " – " + maxW + " " + t("unitKg") + ".";
     } else {
         document.getElementById("pp-advice").textContent = "Your patient record is ready to customize — book an appointment or update your profile anytime.";
         setHidden("pp-bmi-card", true);
@@ -1574,24 +2138,37 @@ function renderPatientHomeDashboard(myAppts) {
     // Personalized Daily Wellness Tips
     const tipsBox = document.getElementById("pp-tips-grid");
     tipsBox.innerHTML = "";
-    const tips = [
-        {
-            title: "💧 Stay Hydrated",
-            text: "Aim for 7–8 glasses of water daily to support energy, focus, and healthy metabolism."
-        },
-        {
-            title: cat === "Normal" ? "🏃 Keep Your Momentum" : (cat === "Underweight" ? "🥗 Nutrient-Dense Meals" : "🚶 Daily 30-Min Movement"),
-            text: cat === "Normal"
-                ? "Great job keeping a healthy BMI! Aim for 150 minutes of moderate activity each week."
-                : (cat === "Underweight"
-                    ? "Include protein-rich snacks and healthy fats, and check in with a doctor for a tailored plan."
-                    : "A brisk 30-minute walk daily plus balanced portions can steadily improve your BMI and heart health.")
-        },
-        {
-            title: "🩺 Routine Checkups",
-            text: "Keep your weight and health vitals up to date in Edit Profile before every clinic visit."
-        }
-    ];
+    const tips = currentLang === "ar"
+        ? [
+            { title: "💧 شرب الماء بانتظام", text: "احرص على شرب 7–8 أكواب من الماء يومياً لدعم الطاقة والتركيز وصحة الجسم." },
+            {
+                title: catKey === "Normal" ? "🏃 حافظ على نشاطك" : (catKey === "Underweight" ? "🥗 وجبات غنية بالعناصر" : "🚶 مشي 30 دقيقة يومياً"),
+                text: catKey === "Normal"
+                    ? "أداء رائع! حافظ على مؤشر كتلة الجسم الصحي بممارسة 150 دقيقة من النشاط المعتدل أسبوعياً."
+                    : (catKey === "Underweight"
+                        ? "أضف وجبات خفيفة غنية بالبروتين والدهون الصحية واستشر الطبيب لخطة مناسبة."
+                        : "المشي السريع 30 دقيقة يومياً مع وجبات متوازنة يحسّن مؤشر كتلة الجسم وصحة القلب.")
+            },
+            { title: "🩺 الفحوصات الدورية", text: "حدّث وزنك وطولك من تعديل الملف الشخصي قبل كل زيارة للعيادة." }
+        ]
+        : [
+            {
+                title: "💧 Stay Hydrated",
+                text: "Aim for 7–8 glasses of water daily to support energy, focus, and healthy metabolism."
+            },
+            {
+                title: catKey === "Normal" ? "🏃 Keep Your Momentum" : (catKey === "Underweight" ? "🥗 Nutrient-Dense Meals" : "🚶 Daily 30-Min Movement"),
+                text: catKey === "Normal"
+                    ? "Great job keeping a healthy BMI! Aim for 150 minutes of moderate activity each week."
+                    : (catKey === "Underweight"
+                        ? "Include protein-rich snacks and healthy fats, and check in with a doctor for a tailored plan."
+                        : "A brisk 30-minute walk daily plus balanced portions can steadily improve your BMI and heart health.")
+            },
+            {
+                title: "🩺 Routine Checkups",
+                text: "Keep your weight and health vitals up to date in Edit Profile before every clinic visit."
+            }
+        ];
     tips.forEach(function (t) {
         const card = document.createElement("div");
         card.className = "tip-card";
@@ -1932,9 +2509,9 @@ function renderDoctorHomeDashboard(myAppts, myPatients) {
         : [];
 
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? "Good morning" : (hour < 18 ? "Good afternoon" : "Good evening");
+    const greeting = hour < 12 ? t("goodMorning") : (hour < 18 ? t("goodAfternoon") : t("goodEvening"));
     document.getElementById("dh-greeting-pill").textContent = greeting + (myDoctor ? " · ID " + myDoctor.id : "");
-    document.getElementById("dh-heading").textContent = "Welcome, Dr. " + docName;
+    document.getElementById("dh-heading").textContent = t("welcomeWord") + " Dr. " + docName;
     document.getElementById("dh-subtitle").textContent =
         "Specialty: " + docSpec +
         (upcomingList.length > 0
@@ -2244,7 +2821,7 @@ function renderDoctorPortal() {
             const b = bmi(p);
             addRow(
                 pBody,
-                [p.id, p.name, p.age, p.weight + " Kg", p.height + " m", b.toFixed(1), category(b)],
+                [p.id, p.name, p.age, p.weight + " " + t("unitKg"), heightToCm(p.height) + " " + t("unitCm"), b.toFixed(1), category(b)],
                 [
                     { label: "Full Report", className: "success", onClick: function () { openHealthReport(p, true); } }
                 ]
@@ -2378,6 +2955,7 @@ document.getElementById("avail-form").addEventListener("submit", async function 
 
 function openHealthReport(p, showNotes) {
     const b = bmi(p);
+    const catKey = categoryKey(b);
     const cat = category(b);
     const pAppts = appointments.filter(function (a) { return a.patient_id === p.id; });
     const completedCount = pAppts.filter(function (a) { return a.status === "Completed"; }).length;
@@ -2390,12 +2968,12 @@ function openHealthReport(p, showNotes) {
     const grid = document.createElement("div");
     grid.className = "report-grid";
     [
-        ["Age", p.age + " yrs"],
-        ["Weight", p.weight + " Kg"],
-        ["Height", p.height + " m"],
-        ["BMI", b.toFixed(1) + " (" + cat + ")"],
-        ["Scheduled Appts", String(scheduledCount)],
-        ["Completed Appts", String(completedCount)]
+        [t("colAge"), p.age + " " + t("unitYrs")],
+        [t("colWeight"), p.weight + " " + t("unitKg")],
+        [t("colHeight"), heightToCm(p.height) + " " + t("unitCm")],
+        [t("colBmi"), b.toFixed(1) + " (" + cat + ")"],
+        [t("statusScheduled"), String(scheduledCount)],
+        [t("statusCompleted"), String(completedCount)]
     ].forEach(function (pair) {
         const card = document.createElement("div");
         card.className = "report-stat";
@@ -2411,7 +2989,7 @@ function openHealthReport(p, showNotes) {
 
     const advice = document.createElement("p");
     advice.className = "muted";
-    advice.textContent = healthAdvice(cat);
+    advice.textContent = healthAdvice(catKey);
     container.appendChild(advice);
 
     const heading = document.createElement("h3");
@@ -2530,7 +3108,7 @@ function openPatientModal(p) {
         document.getElementById("p-name").value = editingPatient.name;
         document.getElementById("p-age").value = editingPatient.age;
         document.getElementById("p-weight").value = editingPatient.weight;
-        document.getElementById("p-height").value = editingPatient.height;
+        document.getElementById("p-height").value = heightToCm(editingPatient.height);
         document.getElementById("p-submit-btn").textContent = "Save Changes";
     } else {
         document.getElementById("pm-patient-title").textContent = "Add New Patient";
@@ -2595,12 +3173,13 @@ document.getElementById("patient-form").addEventListener("submit", async functio
     const name = document.getElementById("p-name").value.trim();
     const age = num("p-age");
     const weight = num("p-weight");
-    const height = num("p-height");
+    const heightCm = num("p-height");
 
     if (name === "") return showError("p-form-error", "Name cannot be empty.");
     if (!Number.isInteger(age) || age < 0 || age > 120) return showError("p-form-error", "Age must be a whole number between 0 and 120.");
     if (!(weight >= 2 && weight <= 400)) return showError("p-form-error", "Weight must be between 2 and 400 Kg.");
-    if (!(height >= 0.4 && height <= 2.5)) return showError("p-form-error", "Height must be between 0.4 and 2.5 meters.");
+    if (!(heightCm >= 40 && heightCm <= 250)) return showError("p-form-error", t("errHeightCm"));
+    const height = cmToMeters(heightCm);
 
     let result;
     if (editingPatient) {
@@ -3299,6 +3878,8 @@ document.getElementById("pending-logout-btn").addEventListener("click", async fu
 });
 
 /* ---------------- STARTUP ---------------- */
+
+applyLanguage(false);
 
 db.auth.onAuthStateChange(function (_event, session) {
     handleSession(session);

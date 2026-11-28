@@ -1386,3 +1386,181 @@ form button.cancel:hover, button.cancel:hover {
     from { transform: translateY(24px); opacity: 0.7; }
     to { transform: translateY(0); opacity: 1; }
 }
+
+/* ---------------- LANGUAGE BUTTON, TOP-RIGHT BAR & PROFILE CHIPS ---------------- */
+
+.auth-brand-bar {
+    justify-content: space-between;
+    width: 100%;
+}
+
+.desktop-topbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.topbar-right-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+.lang-btn:hover {
+    border-color: var(--accent);
+    background: rgba(255, 92, 108, 0.14);
+}
+.lang-btn-sm {
+    padding: 5px 10px;
+    font-size: 11px;
+    min-height: 32px;
+}
+
+.lang-menu {
+    min-width: 195px;
+}
+.lang-menu button.active-lang {
+    color: var(--accent);
+    font-weight: bold;
+    background: rgba(255, 92, 108, 0.12);
+}
+.lang-menu-sep {
+    height: 1px;
+    background: var(--line);
+    margin: 4px 6px;
+}
+
+.lang-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.lang-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px 4px 12px;
+    font-size: 13px;
+}
+.lang-chip.active {
+    background: rgba(255, 92, 108, 0.2);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+.lang-chip-select {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 2px 4px !important;
+    min-height: 0 !important;
+    color: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.lang-chip-remove {
+    background: rgba(255, 122, 112, 0.18) !important;
+    color: #FF7A70 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    width: 22px;
+    height: 22px;
+    min-height: 22px !important;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+.lang-chip-remove:hover {
+    background: rgba(255, 122, 112, 0.35) !important;
+}
+
+.lang-add-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.lang-add-row select {
+    flex: 1;
+    min-width: 150px;
+}
+
+@media (max-width: 860px) {
+    .desktop-topbar { display: none; }
+    .mobile-bar .role-pill { max-width: 34vw; }
+}
+
+/* ---------------- ARABIC / RTL LAYOUT SUPPORT (DESKTOP & MOBILE) ---------------- */
+
+html[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
+}
+html[dir="rtl"] .sidebar {
+    border-right: 0;
+    border-left: 1px solid var(--line);
+}
+html[dir="rtl"] .sidebar-nav button,
+html[dir="rtl"] .row-menu button,
+html[dir="rtl"] .search-result-btn {
+    text-align: right;
+}
+html[dir="rtl"] th,
+html[dir="rtl"] td {
+    text-align: right;
+}
+
+@media (max-width: 860px) {
+    html[dir="rtl"] .sidebar {
+        left: auto;
+        right: 0;
+        transform: translateX(100%);
+        box-shadow: -12px 0 36px rgba(0, 0, 0, 0.55);
+    }
+    html[dir="rtl"] .sidebar.open {
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 760px) {
+    html[dir="rtl"] tbody tr:not(.empty-row) td {
+        text-align: left;
+    }
+    html[dir="rtl"] tbody tr:not(.empty-row) td::before {
+        text-align: right;
+    }
+    html[dir="rtl"] tbody tr:not(.empty-row) td:first-child {
+        padding-right: 0;
+        padding-left: 48px;
+    }
+    html[dir="rtl"] tbody tr:not(.empty-row) td.actions-cell {
+        right: auto;
+        left: 10px;
+    }
+    html[dir="rtl"] #pb-locations .slot-btn {
+        text-align: right;
+    }
+}
