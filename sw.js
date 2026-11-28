@@ -1,19 +1,30 @@
-const CACHE_NAME = "health-hub-pwa-v16";
+const CACHE_NAME = "health-hub-offline-v17";
 const APP_SHELL = [
     "./",
     "./index.html",
-    "./style.css?v=16",
-    "./script.js?v=16",
+    "./style.css?v=17",
+    "./script.js?v=17",
     "./manifest.json",
     "./icon-192.png",
     "./icon-512.png",
-    "./apple-touch-icon.png"
+    "./apple-touch-icon.png",
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+];
+
+const CACHEABLE_EXTERNAL_HOSTS = [
+    "cdn.jsdelivr.net",
+    "images.unsplash.com"
 ];
 
 self.addEventListener("install", function (event) {
     event.waitUntil(
         caches.open(CACHE_NAME).then(function (cache) {
-            return cache.addAll(APP_SHELL).catch(function () {});
+            return Promise.all(
+                APP_SHELL.map(function (url) {
+                    return cache.add(url).catch(function () {});
+                })
+            );
         })
     );
     self.skipWaiting();
@@ -37,24 +48,46 @@ self.addEventListener("fetch", function (event) {
     if (req.method !== "GET") return;
 
     const url = new URL(req.url);
-    // Never cache Supabase API or third-party auth/geocoding requests
-    if (url.origin !== self.location.origin) return;
 
-    // Network-first so app updates appear immediately, falling back to cache offline
+    // Never intercept Supabase API or Nominatim requests (handled by app offline cache & sync queue)
+    if (url.origin !== self.location.origin) {
+        const isAllowedExternal = CACHEABLE_EXTERNAL_HOSTS.some(function (h) { return url.hostname === h; });
+        if (!isAllowedExternal) return;
+
+        // Cache-first with background refresh for CDN scripts & background images
+        event.respondWith(
+            caches.match(req).then(function (cached) {
+                const netFetch = fetch(req).then(function (res) {
+                    if (res && (res.status === 200 || res.type === "opaque")) {
+                        const copy = res.clone();
+                        caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
+                    }
+                    return res;
+                }).catch(function () { return cached; });
+                return cached || netFetch;
+            })
+        );
+        return;
+    }
+
+    // Same-origin: Network-first with full offline cache fallback
     event.respondWith(
         fetch(req)
             .then(function (res) {
                 if (res && res.status === 200) {
                     const copy = res.clone();
-                    caches.open(CACHE_NAME).then(function (cache) {
-                        cache.put(req, copy);
-                    });
+                    caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
                 }
                 return res;
             })
             .catch(function () {
-                return caches.match(req).then(function (cached) {
-                    return cached || caches.match("./index.html");
+                return caches.match(req, { ignoreSearch: false }).then(function (exact) {
+                    if (exact) return exact;
+                    return caches.match(req, { ignoreSearch: true }).then(function (loose) {
+                        if (loose) return loose;
+                        if (req.mode === "navigate") return caches.match("./index.html");
+                        return Response.error();
+                    });
                 });
             })
     );

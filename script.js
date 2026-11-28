@@ -173,7 +173,11 @@ const I18N = {
         iosStep1: "Open this site in Safari (or tap the Share button ↑ at the bottom of your browser).",
         iosStep2: "Scroll down and tap Add to Home Screen.",
         iosStep3: "Tap Add — the Health Hub icon will appear on your Home Screen and open full-screen like a native app!",
-        gotIt: "Got it"
+        gotIt: "Got it",
+        offlineModeMsg: "📡 Offline Mode — showing saved data",
+        offlinePendingMsg: "pending sync",
+        backOnlineSynced: "✅ Back online — all data synced!",
+        savedOfflineMsg: "Saved offline — will sync automatically when back online!"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -284,7 +288,11 @@ const I18N = {
         iosStep1: "افتح الموقع في Safari (أو اضغط زر المشاركة ↑ أسفل المتصفح).",
         iosStep2: "مرّر للأسفل واضغط «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",
         iosStep3: "اضغط «إضافة» (Add) — سيظهر تطبيق Health Hub بأيقونته على شاشتك الرئيسية ويعمل بملء الشاشة!",
-        gotIt: "حسناً"
+        gotIt: "حسناً",
+        offlineModeMsg: "📡 وضع عدم الاتصال — عرض البيانات المحفوظة",
+        offlinePendingMsg: "بانتظار المزامنة",
+        backOnlineSynced: "✅ عاد الاتصال — تمت مزامنة جميع البيانات!",
+        savedOfflineMsg: "تم الحفظ بدون إنترنت — ستتم المزامنة تلقائياً عند عودة الاتصال!"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -1595,6 +1603,8 @@ function clearSavedTabs() {
     ["patient", "doctor", "admin"].forEach(function (r) {
         localStorage.removeItem("healthhub-last-tab-" + r);
     });
+    localStorage.removeItem("healthhub-offline-state");
+    localStorage.removeItem("healthhub-offline-queue");
 }
 
 document.getElementById("pm-logout-btn").addEventListener("click", async function () {
@@ -1789,20 +1799,255 @@ async function handleSession(session) {
     }
 }
 
-async function loadUserPortal(user) {
-    currentUser = user;
-    let { data: profile, error } = await db
-        .from("profiles")
-        .select("*")
-        .eq("user_id", user.id)
-        .maybeSingle();
+/* ---------------- OFFLINE CACHE, WRITE QUEUE & AUTO-SYNC ---------------- */
 
-    if (error) {
-        showError("auth-error", error.message);
+let offlineBannerTimer = null;
+
+function getOfflineQueue() {
+    try {
+        const raw = JSON.parse(localStorage.getItem("healthhub-offline-queue") || "[]");
+        return Array.isArray(raw) ? raw : [];
+    } catch (_e) {
+        return [];
+    }
+}
+
+function setOfflineQueue(q) {
+    try {
+        localStorage.setItem("healthhub-offline-queue", JSON.stringify(q));
+    } catch (_e) {}
+    updateOfflineBanner();
+}
+
+function saveOfflineSnapshot() {
+    if (!currentUser || !currentProfile) return;
+    try {
+        localStorage.setItem("healthhub-offline-state", JSON.stringify({
+            user: { id: currentUser.id, email: currentUser.email || "" },
+            profile: currentProfile,
+            patients: patients,
+            doctors: doctors,
+            appointments: appointments,
+            availability: availability,
+            locations: locations,
+            csContacts: csContacts,
+            adminRequests: adminRequests,
+            savedAt: Date.now()
+        }));
+    } catch (_e) {}
+}
+
+function loadOfflineSnapshot(expectedUserId) {
+    try {
+        const raw = JSON.parse(localStorage.getItem("healthhub-offline-state") || "null");
+        if (!raw || !raw.user || !raw.profile) return null;
+        if (expectedUserId && raw.user.id !== expectedUserId) return null;
+        return raw;
+    } catch (_e) {
+        return null;
+    }
+}
+
+function updateOfflineBanner(flashSynced) {
+    const banner = document.getElementById("offline-banner");
+    const textEl = document.getElementById("offline-banner-text");
+    if (!banner || !textEl) return;
+
+    clearTimeout(offlineBannerTimer);
+    if (flashSynced) {
+        banner.classList.add("online-synced");
+        textEl.textContent = t("backOnlineSynced");
+        banner.hidden = false;
+        offlineBannerTimer = setTimeout(function () {
+            banner.classList.remove("online-synced");
+            if (navigator.onLine) banner.hidden = true;
+            else updateOfflineBanner(false);
+        }, 3500);
         return;
     }
 
-    if (!profile && user.user_metadata && user.user_metadata.pending_reg) {
+    banner.classList.remove("online-synced");
+    const pending = getOfflineQueue().length;
+    if (!navigator.onLine) {
+        textEl.textContent = t("offlineModeMsg") + (pending > 0 ? " · " + pending + " " + t("offlinePendingMsg") : "");
+        banner.hidden = false;
+    } else if (pending > 0) {
+        textEl.textContent = "🔄 " + pending + " " + t("offlinePendingMsg") + "...";
+        banner.hidden = false;
+    } else {
+        banner.hidden = true;
+    }
+}
+
+function isNetworkFailure(err) {
+    if (!navigator.onLine) return true;
+    const msg = String((err && err.message) || err || "").toLowerCase();
+    return msg.includes("failed to fetch") || msg.includes("networkerror") || msg.includes("network request failed") || msg.includes("load failed");
+}
+
+function getLocalTableList(table) {
+    if (table === "patients") return patients;
+    if (table === "doctors") return doctors;
+    if (table === "appointments") return appointments;
+    if (table === "doctor_availability") return availability;
+    if (table === "clinic_locations") return locations;
+    if (table === "customer_service_contacts") return csContacts;
+    return null;
+}
+
+function applyOptimisticLocal(table, op, data, matchCol, matchVal) {
+    const list = getLocalTableList(table);
+    if (!list) return;
+    if (op === "insert") {
+        const temp = Object.assign({}, data);
+        if (temp.id === undefined) {
+            temp.id = (table === "patients" ? "P" : (table === "doctors" ? "D" : "OFF-")) + String(Date.now()).slice(-5);
+        }
+        list.push(temp);
+    } else if (op === "update" && matchCol) {
+        const item = list.find(function (x) { return String(x[matchCol]) === String(matchVal); });
+        if (item) Object.assign(item, data);
+    } else if (op === "delete" && matchCol) {
+        const idx = list.findIndex(function (x) { return String(x[matchCol]) === String(matchVal); });
+        if (idx >= 0) list.splice(idx, 1);
+    }
+    saveOfflineSnapshot();
+}
+
+async function dbMutate(table, op, data, matchCol, matchVal) {
+    if (!navigator.onLine) {
+        const q = getOfflineQueue();
+        q.push({ table: table, op: op, data: data || null, matchCol: matchCol || null, matchVal: matchVal !== undefined ? matchVal : null, queuedAt: Date.now() });
+        setOfflineQueue(q);
+        applyOptimisticLocal(table, op, data, matchCol, matchVal);
+        return { error: null, offline: true };
+    }
+
+    try {
+        let res;
+        if (op === "insert") {
+            res = await db.from(table).insert(data);
+        } else if (op === "update") {
+            res = await db.from(table).update(data).eq(matchCol, matchVal);
+        } else if (op === "delete") {
+            res = await db.from(table).delete().eq(matchCol, matchVal);
+        }
+        if (res && res.error && isNetworkFailure(res.error)) {
+            const q = getOfflineQueue();
+            q.push({ table: table, op: op, data: data || null, matchCol: matchCol || null, matchVal: matchVal !== undefined ? matchVal : null, queuedAt: Date.now() });
+            setOfflineQueue(q);
+            applyOptimisticLocal(table, op, data, matchCol, matchVal);
+            return { error: null, offline: true };
+        }
+        return res || { error: null };
+    } catch (err) {
+        if (isNetworkFailure(err)) {
+            const q = getOfflineQueue();
+            q.push({ table: table, op: op, data: data || null, matchCol: matchCol || null, matchVal: matchVal !== undefined ? matchVal : null, queuedAt: Date.now() });
+            setOfflineQueue(q);
+            applyOptimisticLocal(table, op, data, matchCol, matchVal);
+            return { error: null, offline: true };
+        }
+        return { error: err };
+    }
+}
+
+async function flushOfflineQueue() {
+    if (!navigator.onLine || !currentUser) return false;
+    const queue = getOfflineQueue();
+    if (queue.length === 0) return false;
+
+    const remaining = [];
+    let syncedAny = false;
+    for (let i = 0; i < queue.length; i++) {
+        const item = queue[i];
+        try {
+            let res;
+            if (item.op === "insert") {
+                res = await db.from(item.table).insert(item.data);
+            } else if (item.op === "update") {
+                res = await db.from(item.table).update(item.data).eq(item.matchCol, item.matchVal);
+            } else if (item.op === "delete") {
+                res = await db.from(item.table).delete().eq(item.matchCol, item.matchVal);
+            }
+            if (res && res.error && isNetworkFailure(res.error)) {
+                remaining.push(item);
+            } else {
+                syncedAny = true;
+            }
+        } catch (err) {
+            if (isNetworkFailure(err)) remaining.push(item);
+        }
+    }
+    setOfflineQueue(remaining);
+    return syncedAny;
+}
+
+async function getBookedSlotsSafe(docId, dateIso) {
+    if (!navigator.onLine) {
+        return appointments
+            .filter(function (a) { return a.doctor_id === docId && a.date === dateIso; })
+            .map(function (a) { return hhmm(a.appt_time); });
+    }
+    try {
+        const res = await db.rpc("get_booked_slots", { p_doctor_id: docId, p_date: dateIso });
+        if (!res.error && res.data) {
+            return res.data.map(function (r) { return hhmm(r.appt_time); });
+        }
+    } catch (_e) {}
+    return appointments
+        .filter(function (a) { return a.doctor_id === docId && a.date === dateIso; })
+        .map(function (a) { return hhmm(a.appt_time); });
+}
+
+window.addEventListener("offline", function () {
+    updateOfflineBanner(false);
+});
+
+window.addEventListener("online", async function () {
+    updateOfflineBanner(false);
+    if (currentProfile) {
+        await flushOfflineQueue();
+        lastDataHash = "";
+        await loadAll(false);
+        startLiveSync();
+        updateOfflineBanner(true);
+    }
+});
+
+async function loadUserPortal(user) {
+    currentUser = user;
+    let profile = null;
+    let error = null;
+
+    if (navigator.onLine) {
+        try {
+            const res = await db
+                .from("profiles")
+                .select("*")
+                .eq("user_id", user.id)
+                .maybeSingle();
+            profile = res.data;
+            error = res.error;
+        } catch (err) {
+            error = err;
+        }
+    }
+
+    if ((!profile || error) && (!navigator.onLine || isNetworkFailure(error))) {
+        const cached = loadOfflineSnapshot(user.id);
+        if (cached && cached.profile) {
+            profile = cached.profile;
+            error = null;
+        }
+    }
+
+    if (error) {
+        showError("auth-error", error.message || String(error));
+        return;
+    }
+
+    if (!profile && navigator.onLine && user.user_metadata && user.user_metadata.pending_reg) {
         const pending = user.user_metadata.pending_reg;
         const reg = await db.rpc("complete_registration", pending);
         if (!reg.error) {
@@ -1848,7 +2093,7 @@ async function loadUserPortal(user) {
         document.getElementById("pending-title").textContent = t("waitingApproval");
         document.getElementById("pending-msg").textContent = t("waitingApprovalMsg");
         showInfo("pending-info", "");
-        startPendingApprovalWatch(user.id);
+        if (navigator.onLine) startPendingApprovalWatch(user.id);
         return;
     }
 
@@ -1866,9 +2111,13 @@ async function loadUserPortal(user) {
 
     updateProfileButton();
     applyPortalView();
+    updateOfflineBanner(false);
 
+    if (navigator.onLine) {
+        await flushOfflineQueue();
+    }
     await loadAll();
-    startLiveSync();
+    if (navigator.onLine) startLiveSync();
 }
 
 function scheduleLiveRefresh() {
@@ -1932,24 +2181,63 @@ async function loadAll(isSilent) {
     isLoadingData = true;
 
     try {
-        const [pRes, dRes, aRes, avRes, locRes, csRes] = await Promise.all([
-            db.from("patients").select("*").order("created_at", { ascending: true }),
-            db.from("doctors").select("*").order("created_at", { ascending: true }),
-            db.from("appointments").select("*").order("date", { ascending: true }).order("appt_time", { ascending: true }),
-            db.from("doctor_availability").select("*").order("day_of_week", { ascending: true }),
-            db.from("clinic_locations").select("*").order("created_at", { ascending: true }),
-            db.from("customer_service_contacts").select("*").order("created_at", { ascending: true })
-        ]);
-
-        const newP = pRes.data || [];
-        const newD = dRes.data || [];
-        const newA = aRes.data || [];
-        const newAv = avRes.data || [];
-        const newLocs = locRes.data || [];
-        const newCs = csRes.data || [];
         const viewRole = activeViewRole || currentProfile.role;
+        let newP = patients;
+        let newD = doctors;
+        let newA = appointments;
+        let newAv = availability;
+        let newLocs = locations;
+        let newCs = csContacts;
+        let usedOffline = false;
+        let pRes = {}, dRes = {}, aRes = {}, locRes = {}, csRes = {};
 
-        if (currentProfile.is_primary_admin && viewRole === "admin") {
+        if (!navigator.onLine) {
+            usedOffline = true;
+        } else {
+            try {
+                const results = await Promise.all([
+                    db.from("patients").select("*").order("created_at", { ascending: true }),
+                    db.from("doctors").select("*").order("created_at", { ascending: true }),
+                    db.from("appointments").select("*").order("date", { ascending: true }).order("appt_time", { ascending: true }),
+                    db.from("doctor_availability").select("*").order("day_of_week", { ascending: true }),
+                    db.from("clinic_locations").select("*").order("created_at", { ascending: true }),
+                    db.from("customer_service_contacts").select("*").order("created_at", { ascending: true })
+                ]);
+                pRes = results[0];
+                dRes = results[1];
+                aRes = results[2];
+                const avRes = results[3];
+                locRes = results[4];
+                csRes = results[5];
+
+                if (isNetworkFailure(pRes.error) && isNetworkFailure(dRes.error)) {
+                    usedOffline = true;
+                } else {
+                    newP = pRes.data || [];
+                    newD = dRes.data || [];
+                    newA = aRes.data || [];
+                    newAv = avRes.data || [];
+                    newLocs = locRes.data || [];
+                    newCs = csRes.data || [];
+                }
+            } catch (_netErr) {
+                usedOffline = true;
+            }
+        }
+
+        if (usedOffline) {
+            const snap = loadOfflineSnapshot(currentUser ? currentUser.id : null);
+            if (snap) {
+                newP = snap.patients || [];
+                newD = snap.doctors || [];
+                newA = snap.appointments || [];
+                newAv = snap.availability || [];
+                newLocs = snap.locations || [];
+                newCs = snap.csContacts || [];
+                adminRequests = snap.adminRequests || [];
+            }
+            updateOfflineBanner(false);
+        } else if (currentProfile.is_primary_admin && viewRole === "admin") {
             await loadAdminRequests();
         }
 
@@ -1977,6 +2265,10 @@ async function loadAll(isSilent) {
         locations = newLocs;
         csContacts = newCs;
 
+        if (!usedOffline) {
+            saveOfflineSnapshot();
+        }
+
         if (viewRole === "patient") {
             if (currentProfile.role === "admin" && actingAsId) {
                 myPatient = findById(patients, actingAsId) || null;
@@ -1994,15 +2286,20 @@ async function loadAll(isSilent) {
             renderDoctorPortal();
             renderDoctorAvailability();
         } else {
-            if (pRes.error) showError("p-error", pRes.error.message);
-            if (dRes.error) showError("d-error", dRes.error.message);
-            if (aRes.error) showError("a-error", aRes.error.message);
-            if (locRes.error) showError("loc-error", locRes.error.message);
-            if (csRes.error) showError("cs-error", csRes.error.message);
+            if (!usedOffline) {
+                if (pRes.error) showError("p-error", pRes.error.message);
+                if (dRes.error) showError("d-error", dRes.error.message);
+                if (aRes.error) showError("a-error", aRes.error.message);
+                if (locRes.error) showError("loc-error", locRes.error.message);
+                if (csRes.error) showError("cs-error", csRes.error.message);
+            }
             renderPatients();
             renderDoctors();
             renderAppointments();
             renderLocations();
+            if (currentProfile.is_primary_admin && usedOffline) {
+                renderAdminRequests();
+            }
             if (managingAvailDoctor) {
                 fillLocationSelect("am-location", true);
                 renderAvailModalTable();
@@ -2083,8 +2380,7 @@ async function refreshTimeSlots(docSelectId, dateInputId, timeSelectId, hintId, 
         return;
     }
 
-    const bookedRes = await db.rpc("get_booked_slots", { p_doctor_id: docId, p_date: dateVal });
-    const booked = (bookedRes.data || []).map(function (r) { return hhmm(r.appt_time); });
+    const booked = await getBookedSlotsSafe(docId, dateVal);
 
     const startMin = timeToMinutes(dayAvail.start_time);
     const endMin = timeToMinutes(dayAvail.end_time);
@@ -2590,8 +2886,7 @@ async function renderPatientBookingTimes(docId, dateIso, dayAvail, keepSelection
         lastSlotsKey = "";
     }
 
-    const bookedRes = await db.rpc("get_booked_slots", { p_doctor_id: docId, p_date: dateIso });
-    const booked = (bookedRes.data || []).map(function (r) { return hhmm(r.appt_time); });
+    const booked = await getBookedSlotsSafe(docId, dateIso);
 
     const slotsKey = docId + "|" + selectedBookingLocationId + "|" + dateIso + "|" + dayAvail.start_time + "|" + dayAvail.end_time + "|" + dayAvail.slot_minutes + "|" + booked.join(",");
     if (keepSelection && slotsKey === lastSlotsKey) {
@@ -2700,7 +2995,7 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
     const bookedTime = selectedBookingTime;
     const locIdVal = selectedBookingLocationId ? Number(selectedBookingLocationId) : null;
 
-    const { error } = await db.from("appointments").insert({
+    const res = await dbMutate("appointments", "insert", {
         patient_id: myPatient.id,
         doctor_id: doctorId,
         location_id: locIdVal,
@@ -2712,7 +3007,7 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
         notes: ""
     });
 
-    if (error) return showError("pb-error", error.message);
+    if (res.error) return showError("pb-error", res.error.message);
     document.getElementById("pb-reason").value = "";
     if (otherEl) {
         otherEl.value = "";
@@ -2720,7 +3015,8 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
     }
     selectedBookingTime = "";
     const locLabel = locIdVal ? " at " + locationName(locIdVal) : "";
-    showInfo("pb-info", "Appointment booked for " + bookedDate + " at " + format12Hour(bookedTime) + locLabel + "!");
+    showInfo("pb-info", res.offline ? t("savedOfflineMsg") : ("Appointment booked for " + bookedDate + " at " + format12Hour(bookedTime) + locLabel + "!"));
+    lastDataHash = "";
     await loadAll();
 });
 
@@ -3180,7 +3476,7 @@ async function saveAvailabilityRecord(doctorId, locVal, day, startTime, endTime,
     };
 
     if (existingId) {
-        return await db.from("doctor_availability").update(rowData).eq("id", existingId);
+        return await dbMutate("doctor_availability", "update", rowData, "id", existingId);
     }
 
     // Check if doctor already has an entry for this same day + location
@@ -3188,9 +3484,9 @@ async function saveAvailabilityRecord(doctorId, locVal, day, startTime, endTime,
         return av.doctor_id === doctorId && av.day_of_week === day && String(av.location_id || "") === String(locId || "");
     });
     if (existing) {
-        return await db.from("doctor_availability").update(rowData).eq("id", existing.id);
+        return await dbMutate("doctor_availability", "update", rowData, "id", existing.id);
     }
-    return await db.from("doctor_availability").insert(rowData);
+    return await dbMutate("doctor_availability", "insert", rowData);
 }
 
 document.getElementById("avail-form").addEventListener("submit", async function (e) {
@@ -3353,13 +3649,11 @@ document.getElementById("dr-form").addEventListener("submit", async function (e)
         return showError("dr-error", "Please write the doctor's report before marking Completed.");
     }
 
-    const { error } = await db
-        .from("appointments")
-        .update({ status: status, report: report, notes: notes })
-        .eq("id", reportingAppt.id);
+    const res = await dbMutate("appointments", "update", { status: status, report: report, notes: notes }, "id", reportingAppt.id);
 
-    if (error) return showError("dr-error", error.message);
+    if (res.error) return showError("dr-error", res.error.message);
     closeDoctorReport();
+    lastDataHash = "";
     await loadAll();
 });
 
@@ -3451,19 +3745,15 @@ document.getElementById("patient-form").addEventListener("submit", async functio
 
     let result;
     if (editingPatient) {
-        result = await db
-            .from("patients")
-            .update({ name: name, age: age, weight: weight, height: height })
-            .eq("id", editingPatient.id);
+        result = await dbMutate("patients", "update", { name: name, age: age, weight: weight, height: height }, "id", editingPatient.id);
     } else {
-        result = await db
-            .from("patients")
-            .insert({ name: name, age: age, weight: weight, height: height });
+        result = await dbMutate("patients", "insert", { name: name, age: age, weight: weight, height: height });
     }
 
     if (result.error) return showError("p-form-error", result.error.message);
     showError("p-error", "");
     closePatientModal();
+    lastDataHash = "";
     await loadAll();
 });
 
@@ -3664,19 +3954,15 @@ document.getElementById("doctor-form").addEventListener("submit", async function
 
     let result;
     if (editingDoctor) {
-        result = await db
-            .from("doctors")
-            .update({ name: name, age: age, specialty: spec })
-            .eq("id", editingDoctor.id);
+        result = await dbMutate("doctors", "update", { name: name, age: age, specialty: spec }, "id", editingDoctor.id);
     } else {
-        result = await db
-            .from("doctors")
-            .insert({ name: name, age: age, specialty: spec });
+        result = await dbMutate("doctors", "insert", { name: name, age: age, specialty: spec });
     }
 
     if (result.error) return showError("d-form-error", result.error.message);
     showError("d-error", "");
     closeDoctorModal();
+    lastDataHash = "";
     await loadAll();
 });
 
@@ -3833,14 +4119,15 @@ document.getElementById("appt-form").addEventListener("submit", async function (
 
     let result;
     if (editingAppt) {
-        result = await db.from("appointments").update(rowData).eq("id", editingAppt.id);
+        result = await dbMutate("appointments", "update", rowData, "id", editingAppt.id);
     } else {
-        result = await db.from("appointments").insert(rowData);
+        result = await dbMutate("appointments", "insert", rowData);
     }
 
     if (result.error) return showError("a-form-error", result.error.message);
     showError("a-error", "");
     closeApptModal();
+    lastDataHash = "";
     await loadAll();
 });
 
@@ -4047,15 +4334,16 @@ document.getElementById("location-form").addEventListener("submit", async functi
     const rowData = { name: name, address: address, latitude: lat, longitude: lng };
     let result;
     if (editingLocation) {
-        result = await db.from("clinic_locations").update(rowData).eq("id", editingLocation.id);
+        result = await dbMutate("clinic_locations", "update", rowData, "id", editingLocation.id);
     } else {
-        result = await db.from("clinic_locations").insert(rowData);
+        result = await dbMutate("clinic_locations", "insert", rowData);
     }
 
     if (result.error) return showError("lm-error", result.error.message);
     showError("loc-error", "");
-    showInfo("loc-info", editingLocation ? "Updated " + name + "!" : "Added location " + name + "!");
+    showInfo("loc-info", result.offline ? t("savedOfflineMsg") : (editingLocation ? "Updated " + name + "!" : "Added location " + name + "!"));
     closeLocationModal();
+    lastDataHash = "";
     await loadAll();
 });
 
@@ -4304,15 +4592,16 @@ document.getElementById("cs-form").addEventListener("submit", async function (e)
     const rowData = { label: label, phone: phone, notes: notes };
     let result;
     if (editingCsContact) {
-        result = await db.from("customer_service_contacts").update(rowData).eq("id", editingCsContact.id);
+        result = await dbMutate("customer_service_contacts", "update", rowData, "id", editingCsContact.id);
     } else {
-        result = await db.from("customer_service_contacts").insert(rowData);
+        result = await dbMutate("customer_service_contacts", "insert", rowData);
     }
 
     if (result.error) return showError("cs-form-error", result.error.message);
     showError("cs-error", "");
-    showInfo("cs-info", editingCsContact ? "Updated " + label + "!" : "Added " + label + "!");
+    showInfo("cs-info", result.offline ? t("savedOfflineMsg") : (editingCsContact ? "Updated " + label + "!" : "Added " + label + "!"));
     closeCsModal();
+    lastDataHash = "";
     await loadAll();
 });
 
@@ -4405,11 +4694,37 @@ if ("serviceWorker" in navigator) {
 
 applyTheme();
 applyLanguage(false);
+updateOfflineBanner(false);
 
 db.auth.onAuthStateChange(function (_event, session) {
+    if (!session && !navigator.onLine) {
+        const snap = loadOfflineSnapshot(null);
+        if (snap && snap.user) {
+            loadUserPortal(snap.user);
+            return;
+        }
+    }
     handleSession(session);
 });
 
 db.auth.getSession().then(function (res) {
-    handleSession(res.data.session);
+    if (res && res.data && res.data.session) {
+        handleSession(res.data.session);
+    } else if (!navigator.onLine) {
+        const snap = loadOfflineSnapshot(null);
+        if (snap && snap.user) {
+            loadUserPortal(snap.user);
+            return;
+        }
+        handleSession(null);
+    } else {
+        handleSession(null);
+    }
+}).catch(function () {
+    const snap = loadOfflineSnapshot(null);
+    if (snap && snap.user) {
+        loadUserPortal(snap.user);
+    } else {
+        handleSession(null);
+    }
 });
