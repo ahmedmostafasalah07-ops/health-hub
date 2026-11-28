@@ -1,13 +1,53 @@
 :root {
-    --bg: #06161B;
-    --card: rgba(10, 29, 36, 0.88);
-    --sidebar-bg: rgba(7, 22, 28, 0.95);
-    --text: #F0FAFB;
-    --muted: #98C2CA;
-    --line: rgba(114, 226, 236, 0.16);
     --accent: #15A9B5;
     --accent-hover: #24C4D0;
-    --accent-glow: rgba(21, 169, 181, 0.34);
+    --accent-rgb: 21, 169, 181;
+    --accent-glow: rgba(var(--accent-rgb), 0.34);
+    --accent-pill-text: #6CE7F0;
+
+    --bg: #06161B;
+    --card: rgba(10, 29, 36, 0.86);
+    --card-elev: rgba(10, 30, 38, 0.96);
+    --surface: rgba(6, 22, 28, 0.78);
+    --surface-strong: rgba(6, 22, 28, 0.90);
+    --sidebar-bg: rgba(7, 22, 28, 0.94);
+    --mobile-bar-bg: rgba(7, 22, 28, 0.92);
+    --text: #F0FAFB;
+    --muted: #98C2CA;
+    --line: rgba(var(--accent-rgb), 0.22);
+    --line-subtle: rgba(255, 255, 255, 0.08);
+    --hover-bg: rgba(255, 255, 255, 0.06);
+    --shadow: rgba(0, 0, 0, 0.42);
+    --scheme: dark;
+    --bg-overlay-1: rgba(5, 20, 26, 0.80);
+    --bg-overlay-2: rgba(var(--accent-rgb), 0.28);
+    --bg-overlay-3: rgba(6, 24, 32, 0.86);
+    --success-text: #5CE1A6;
+    --danger-text: #FF7A70;
+}
+
+html[data-theme="light"] {
+    --accent-pill-text: var(--accent);
+
+    --bg: #ECF6F8;
+    --card: rgba(255, 255, 255, 0.88);
+    --card-elev: rgba(255, 255, 255, 0.97);
+    --surface: rgba(240, 248, 250, 0.88);
+    --surface-strong: rgba(255, 255, 255, 0.96);
+    --sidebar-bg: rgba(255, 255, 255, 0.92);
+    --mobile-bar-bg: rgba(255, 255, 255, 0.92);
+    --text: #0C252E;
+    --muted: #4A6B76;
+    --line: rgba(12, 37, 46, 0.14);
+    --line-subtle: rgba(12, 37, 46, 0.08);
+    --hover-bg: rgba(12, 37, 46, 0.05);
+    --shadow: rgba(12, 37, 46, 0.14);
+    --scheme: light;
+    --bg-overlay-1: rgba(242, 250, 252, 0.78);
+    --bg-overlay-2: rgba(var(--accent-rgb), 0.18);
+    --bg-overlay-3: rgba(235, 246, 249, 0.84);
+    --success-text: #0D8A5F;
+    --danger-text: #D63A49;
 }
 
 * {
@@ -40,43 +80,51 @@ body::before {
     position: fixed;
     inset: 0;
     z-index: -1;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     transition: background-image 0.5s ease-in-out;
-    background-color: #051419;
+    background-color: var(--bg);
     background-image:
-        radial-gradient(circle at 14% 18%, rgba(21, 169, 181, 0.28), transparent 44%),
-        radial-gradient(circle at 86% 14%, rgba(62, 224, 235, 0.20), transparent 46%),
-        radial-gradient(circle at 74% 88%, rgba(14, 118, 134, 0.24), transparent 50%),
-        linear-gradient(145deg, #041217 0%, #08242E 48%, #061820 100%);
+        radial-gradient(circle at 82% 14%, var(--bg-overlay-2), transparent 50%),
+        linear-gradient(135deg, var(--bg-overlay-1), var(--bg-overlay-3)),
+        url("https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=1600&q=80");
 }
 
 body[data-bg="patients"]::before {
     background-image:
-        radial-gradient(circle at 18% 16%, rgba(36, 196, 208, 0.26), transparent 44%),
-        radial-gradient(circle at 85% 22%, rgba(92, 225, 166, 0.14), transparent 44%),
-        radial-gradient(circle at 68% 90%, rgba(15, 126, 138, 0.24), transparent 50%),
-        linear-gradient(145deg, #041318 0%, #092933 50%, #05181F 100%);
+        radial-gradient(circle at 82% 14%, var(--bg-overlay-2), transparent 50%),
+        linear-gradient(135deg, var(--bg-overlay-1), var(--bg-overlay-3)),
+        url("https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1600&q=80");
 }
 
 body[data-bg="doctors"]::before {
     background-image:
-        radial-gradient(circle at 82% 16%, rgba(21, 169, 181, 0.30), transparent 46%),
-        radial-gradient(circle at 16% 82%, rgba(56, 189, 248, 0.16), transparent 46%),
-        radial-gradient(circle at 52% 48%, rgba(13, 102, 118, 0.18), transparent 54%),
-        linear-gradient(145deg, #05131B 0%, #082534 50%, #05151D 100%);
+        radial-gradient(circle at 82% 14%, var(--bg-overlay-2), transparent 50%),
+        linear-gradient(135deg, var(--bg-overlay-1), var(--bg-overlay-3)),
+        url("https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=80");
 }
 
 body[data-bg="appointments"]::before {
     background-image:
-        radial-gradient(circle at 20% 20%, rgba(21, 169, 181, 0.25), transparent 44%),
-        radial-gradient(circle at 84% 78%, rgba(42, 199, 212, 0.22), transparent 48%),
-        linear-gradient(145deg, #041419 0%, #082831 52%, #05161D 100%);
+        radial-gradient(circle at 82% 14%, var(--bg-overlay-2), transparent 50%),
+        linear-gradient(135deg, var(--bg-overlay-1), var(--bg-overlay-3)),
+        url("https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1600&q=80");
 }
 
 body[data-bg="locations"]::before {
     background-image:
-        radial-gradient(circle at 78% 18%, rgba(42, 199, 212, 0.28), transparent 46%),
-        radial-gradient(circle at 18% 76%, rgba(14, 148, 162, 0.24), transparent 48%),
-        linear-gradient(145deg, #04141A 0%, #072A35 50%, #04151B 100%);
+        radial-gradient(circle at 82% 14%, var(--bg-overlay-2), transparent 50%),
+        linear-gradient(135deg, var(--bg-overlay-1), var(--bg-overlay-3)),
+        url("https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1600&q=80");
+}
+
+/* Special Dedicated Admin Portal Background */
+body[data-bg="admin"]::before {
+    background-image:
+        radial-gradient(circle at 80% 15%, var(--bg-overlay-2), transparent 52%),
+        linear-gradient(135deg, var(--bg-overlay-1), var(--bg-overlay-3)),
+        url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80");
 }
 
 /* Auth / Logged-out Header */
@@ -106,7 +154,7 @@ h1 { margin: 0; letter-spacing: 0.3px; font-size: 24px; }
     height: 36px;
     flex-shrink: 0;
     border-radius: 9px;
-    box-shadow: 0 4px 14px rgba(21, 169, 181, 0.35);
+    box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
 }
 
 .brand-logo-sm {
@@ -292,8 +340,8 @@ h1 { margin: 0; letter-spacing: 0.3px; font-size: 24px; }
 }
 
 .role-pill {
-    background: rgba(21, 169, 181, 0.22);
-    color: #6CE7F0;
+    background: rgba(var(--accent-rgb), 0.22);
+    color: var(--accent-pill-text);
     text-transform: capitalize;
 }
 
@@ -329,7 +377,7 @@ section {
     margin-bottom: 16px;
 }
 .mode-tabs button {
-    background: rgba(6, 22, 28, 0.7);
+    background: var(--surface);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -350,7 +398,7 @@ section {
     gap: 8px;
 }
 .role-picker button {
-    background: rgba(6, 22, 28, 0.75);
+    background: var(--surface);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -360,14 +408,14 @@ section {
     transition: 0.2s;
 }
 .role-picker button.active {
-    background: rgba(21, 169, 181, 0.22);
+    background: rgba(var(--accent-rgb), 0.22);
     color: #FFFFFF;
     border-color: var(--accent);
 }
 
 .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
 .filter-pills button {
-    background: rgba(6, 22, 28, 0.7);
+    background: var(--surface);
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -393,7 +441,7 @@ section {
 
 form { display: flex; flex-wrap: wrap; gap: 10px; }
 input, select, textarea {
-    background: rgba(6, 22, 28, 0.85);
+    background: var(--surface-strong);
     color: var(--text);
     color-scheme: dark;
     border: 1px solid var(--line);
@@ -466,7 +514,7 @@ form button.cancel:hover, button.cancel:hover {
 
 /* Three-dots (...) button & floating dropdown menu */
 .dots-btn {
-    background: rgba(6, 22, 28, 0.72);
+    background: var(--surface);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -482,13 +530,13 @@ form button.cancel:hover, button.cancel:hover {
 }
 .dots-btn:hover {
     border-color: var(--accent);
-    background: rgba(21, 169, 181, 0.16);
+    background: rgba(var(--accent-rgb), 0.16);
 }
 
 .row-menu {
     position: fixed;
     min-width: 185px;
-    background: rgba(10, 30, 38, 0.98);
+    background: var(--card-elev);
     border: 1px solid var(--line);
     border-radius: 12px;
     padding: 6px;
@@ -516,7 +564,7 @@ form button.cancel:hover, button.cancel:hover {
 .row-menu button.danger { color: #FF7A70; }
 
 .map-link {
-    color: #5CE6F0;
+    color: var(--accent-pill-text);
     text-decoration: none;
     font-size: 13px;
     font-weight: bold;
@@ -531,7 +579,7 @@ form button.cancel:hover, button.cancel:hover {
     font-size: 12px;
     font-weight: bold;
 }
-.badge.scheduled { background: rgba(21, 169, 181, 0.2); color: #6CE7F0; }
+.badge.scheduled { background: rgba(var(--accent-rgb), 0.2); color: var(--accent-pill-text); }
 .badge.completed { background: rgba(92, 225, 166, 0.2); color: #5CE1A6; }
 .badge.danger { background: rgba(255, 122, 112, 0.22); color: #FF7A70; }
 
@@ -548,7 +596,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 
 .modal-card {
-    background: rgba(10, 30, 38, 0.96);
+    background: var(--card-elev);
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 22px;
@@ -579,7 +627,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 
 .report-stat {
-    background: rgba(6, 22, 28, 0.85);
+    background: var(--surface-strong);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 10px 12px;
@@ -588,7 +636,7 @@ form button.cancel:hover, button.cancel:hover {
 .report-stat strong { font-size: 15px; word-break: break-word; }
 
 .report-item {
-    background: rgba(6, 22, 28, 0.85);
+    background: var(--surface-strong);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px;
@@ -603,7 +651,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
     padding: 12px;
     margin-bottom: 14px;
-    background: rgba(6, 22, 28, 0.72);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
@@ -648,7 +696,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 
 .slot-btn {
-    background: rgba(6, 22, 28, 0.82);
+    background: var(--surface);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -668,7 +716,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 .slot-btn:hover:not(:disabled) {
     border-color: var(--accent);
-    background: rgba(21, 169, 181, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
 }
 .slot-btn.active {
     background: var(--accent);
@@ -689,7 +737,7 @@ form button.cancel:hover, button.cancel:hover {
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    background: rgba(6, 22, 28, 0.8);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 10px 14px;
@@ -702,7 +750,7 @@ form button.cancel:hover, button.cancel:hover {
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    background: rgba(6, 22, 28, 0.72);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
@@ -724,7 +772,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 .search-result-btn:hover {
     border-color: var(--accent);
-    background: rgba(21, 169, 181, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
 }
 
 .coord-row {
@@ -749,14 +797,14 @@ form button.cancel:hover, button.cancel:hover {
     padding: 18px 20px;
     margin-bottom: 16px;
     border-radius: 14px;
-    background: linear-gradient(135deg, rgba(21, 169, 181, 0.16), rgba(6, 22, 28, 0.82));
-    border: 1px solid rgba(21, 169, 181, 0.28);
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16), var(--surface));
+    border: 1px solid rgba(var(--accent-rgb), 0.28);
 }
 .hero-text h2 { margin: 8px 0 6px; font-size: 22px; }
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .dash-card {
-    background: rgba(6, 22, 28, 0.72);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 16px 18px;
@@ -849,7 +897,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
 }
 .clinic-card {
-    background: rgba(10, 30, 38, 0.88);
+    background: var(--card-elev);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px 14px;
@@ -866,7 +914,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
 }
 .tip-card {
-    background: rgba(10, 30, 38, 0.88);
+    background: var(--card-elev);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 12px 14px;
@@ -903,7 +951,7 @@ form button.cancel:hover, button.cancel:hover {
     flex-wrap: wrap;
     padding: 10px 12px;
     border-radius: 10px;
-    background: rgba(10, 30, 38, 0.88);
+    background: var(--card-elev);
     border: 1px solid var(--line);
     font-size: 13px;
 }
@@ -925,7 +973,7 @@ form button.cancel:hover, button.cancel:hover {
     padding: 14px 16px;
     margin-bottom: 14px;
     border-radius: 12px;
-    background: linear-gradient(135deg, rgba(21, 169, 181, 0.14), rgba(6, 22, 28, 0.82));
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.14), var(--surface));
     border: 1px solid var(--line);
 }
 .avatar-lg {
@@ -955,7 +1003,7 @@ form button.cancel:hover, button.cancel:hover {
     gap: 10px;
     padding: 14px;
     margin-bottom: 12px;
-    background: rgba(6, 22, 28, 0.72);
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
@@ -1007,7 +1055,7 @@ form button.cancel:hover, button.cancel:hover {
     .mobile-bar {
         height: calc(58px + env(safe-area-inset-top, 0px));
         padding: env(safe-area-inset-top, 0px) 14px 0;
-        background: rgba(7, 22, 28, 0.92);
+        background: var(--mobile-bar-bg);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
@@ -1037,7 +1085,7 @@ form button.cancel:hover, button.cancel:hover {
         height: 100vh;
         height: 100dvh;
         padding: calc(20px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
-        background: rgba(7, 22, 28, 0.98);
+        background: var(--sidebar-bg);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1267,7 +1315,7 @@ form button.cancel:hover, button.cancel:hover {
 
     tbody tr {
         position: relative;
-        background: rgba(6, 22, 28, 0.86);
+        background: var(--surface-strong);
         border: 1px solid var(--line);
         border-radius: 12px;
         padding: 10px 14px;
@@ -1373,7 +1421,7 @@ form button.cancel:hover, button.cancel:hover {
     .modal-header {
         position: sticky;
         top: -10px;
-        background: rgba(10, 30, 38, 0.98);
+        background: var(--card-elev);
         padding: 8px 0 10px;
         margin-bottom: 10px;
         border-bottom: 1px solid var(--line);
@@ -1452,7 +1500,7 @@ form button.cancel:hover, button.cancel:hover {
 }
 .lang-btn:hover {
     border-color: var(--accent);
-    background: rgba(21, 169, 181, 0.14);
+    background: rgba(var(--accent-rgb), 0.14);
 }
 .lang-btn-sm {
     padding: 5px 10px;
@@ -1466,7 +1514,7 @@ form button.cancel:hover, button.cancel:hover {
 .lang-menu button.active-lang {
     color: var(--accent);
     font-weight: bold;
-    background: rgba(21, 169, 181, 0.12);
+    background: rgba(var(--accent-rgb), 0.12);
 }
 .lang-menu-sep {
     height: 1px;
@@ -1490,7 +1538,7 @@ form button.cancel:hover, button.cancel:hover {
     font-size: 13px;
 }
 .lang-chip.active {
-    background: rgba(21, 169, 181, 0.2);
+    background: rgba(var(--accent-rgb), 0.2);
     border-color: var(--accent);
     color: #FFFFFF;
 }
@@ -1591,3 +1639,127 @@ html[dir="rtl"] td {
         text-align: right;
     }
 }
+
+/* ---------------- THEME POPOVER, SWATCHES & LIGHT MODE POLISH ---------------- */
+
+.theme-menu {
+    min-width: 235px;
+    padding: 12px;
+    gap: 10px;
+}
+.theme-menu-label {
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+}
+.theme-mode-tabs {
+    margin-bottom: 0;
+}
+.theme-mode-tabs button {
+    padding: 8px 10px;
+    font-size: 13px;
+    min-height: 38px;
+}
+
+.theme-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.theme-swatch {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 2px solid transparent !important;
+    cursor: pointer;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF !important;
+    font-size: 13px;
+    font-weight: bold;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.theme-swatch:hover {
+    transform: scale(1.1);
+}
+.theme-swatch.active {
+    border-color: var(--text) !important;
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.theme-custom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+}
+.color-input {
+    width: 44px;
+    height: 32px;
+    min-height: 32px !important;
+    padding: 2px !important;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Dynamic Light Mode overrides so every surface & contrast stays crisp */
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+    color-scheme: light;
+    background: var(--surface-strong);
+}
+
+html[data-theme="light"] .sidebar-nav button:hover,
+html[data-theme="light"] .row-menu button:hover,
+html[data-theme="light"] form button.cancel:hover,
+html[data-theme="light"] button.cancel:hover {
+    background: var(--hover-bg);
+}
+
+html[data-theme="light"] .profile-btn,
+html[data-theme="light"] .icon-btn,
+html[data-theme="light"] .lang-btn,
+html[data-theme="light"] .lang-chip,
+html[data-theme="light"] .search-result-btn,
+html[data-theme="light"] .bmi-preview-row {
+    background: rgba(12, 37, 46, 0.04);
+}
+
+html[data-theme="light"] .role-picker button.active,
+html[data-theme="light"] .lang-chip.active {
+    color: var(--text);
+}
+
+html[data-theme="light"] .bmi-seg { color: #0C252E; }
+html[data-theme="light"] .bmi-pin {
+    background: #0C252E;
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 12px var(--accent-glow);
+}
+html[data-theme="light"] .progress-track { background: rgba(12, 37, 46, 0.1); }
+html[data-theme="light"] .modal-backdrop { background: rgba(6, 22, 28, 0.52); }
+html[data-theme="light"] .modal-card::before { background: rgba(12, 37, 46, 0.22); }
+html[data-theme="light"] .badge.completed {
+    background: rgba(13, 138, 95, 0.15);
+    color: var(--success-text);
+}
+html[data-theme="light"] .badge.danger {
+    background: rgba(214, 58, 73, 0.15);
+    color: var(--danger-text);
+}
+html[data-theme="light"] .row-menu button.success { color: var(--success-text); }
+html[data-theme="light"] .row-menu button.danger { color: var(--danger-text); }
+html[data-theme="light"] .error { color: var(--danger-text); }
+html[data-theme="light"] .info { color: var(--success-text); }
+html[data-theme="light"] .danger-btn { color: var(--danger-text); border-color: rgba(214, 58, 73, 0.45); }
+html[data-theme="light"] tbody tr:not(.empty-row) td { border-top-color: var(--line-subtle); }

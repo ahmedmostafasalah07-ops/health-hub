@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#071B22">
     <title>Health Hub</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%2315A9B5'/><g fill='%23FFFFFF' fill-opacity='0.22' stroke='%23B8F5F9' stroke-opacity='0.35' stroke-width='0.9'><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(15 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(60 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(105 32 32)'/><ellipse cx='32' cy='32' rx='24' ry='17' transform='rotate(150 32 32)'/></g><text x='32' y='26' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='10.5' fill='%23FFFFFF'>Health</text><text x='32' y='44' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='21' fill='%23FFFFFF'>Hub</text></svg>">
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body data-bg="auth">
 
@@ -27,7 +27,10 @@
                 </svg>
                 <h1>Health Hub</h1>
             </div>
-            <button type="button" id="auth-lang-btn" class="lang-btn" aria-label="Change language">&#127760; EN &#9662;</button>
+            <div class="topbar-right-group">
+                <button type="button" id="auth-theme-btn" class="lang-btn" aria-label="Theme settings">&#127912;</button>
+                <button type="button" id="auth-lang-btn" class="lang-btn" aria-label="Change language">&#127760; EN &#9662;</button>
+            </div>
         </div>
     </header>
 
@@ -160,6 +163,7 @@
             </div>
             <div class="topbar-right-group">
                 <span id="mobile-role-badge" class="badge role-pill"></span>
+                <button type="button" id="mobile-theme-btn" class="lang-btn lang-btn-sm" aria-label="Theme settings">&#127912;</button>
                 <button type="button" id="mobile-lang-btn" class="lang-btn lang-btn-sm" aria-label="Change language">&#127760; EN</button>
             </div>
         </div>
@@ -198,10 +202,11 @@
 
         <!-- MAIN PORTALS -->
         <main id="app-main" class="app-content" hidden>
-            <!-- Desktop Top-Right Bar (Role Badge + Language Button for ALL portals) -->
+            <!-- Desktop Top-Right Bar (Role Badge + Theme + Language for ALL portals) -->
             <div id="desktop-topbar" class="desktop-topbar">
                 <div class="topbar-right-group">
                     <span id="desktop-role-badge" class="badge role-pill"></span>
+                    <button type="button" id="desktop-theme-btn" class="lang-btn" aria-label="Theme settings">&#127912;</button>
                     <button type="button" id="desktop-lang-btn" class="lang-btn" aria-label="Change language">&#127760; EN &#9662;</button>
                 </div>
             </div>
@@ -569,6 +574,21 @@
     <!-- FLOATING LANGUAGE PICKER MENU -->
     <div id="lang-menu" class="row-menu lang-menu" hidden></div>
 
+    <!-- FLOATING THEME & APPEARANCE POPOVER -->
+    <div id="theme-menu" class="row-menu theme-menu" hidden>
+        <div class="theme-menu-label" data-i18n="themeModeLabel">Appearance Mode</div>
+        <div class="mode-tabs theme-mode-tabs">
+            <button type="button" id="tm-mode-dark" class="active" data-i18n="darkMode">&#127769; Dark</button>
+            <button type="button" id="tm-mode-light" data-i18n="lightMode">&#9728;&#65039; Light</button>
+        </div>
+        <div class="theme-menu-label" data-i18n="themeColorLabel">Theme Color</div>
+        <div id="tm-swatches" class="theme-swatches"></div>
+        <div class="theme-custom-row">
+            <label for="tm-custom-color" class="muted" style="margin:0;font-size:12px;" data-i18n="customColorLabel">Custom Color</label>
+            <input type="color" id="tm-custom-color" value="#15A9B5" class="color-input">
+        </div>
+    </div>
+
     <!-- ADD / EDIT PATIENT MODAL -->
     <div id="patient-modal" class="modal-backdrop" hidden>
         <div class="modal-card">
@@ -806,6 +826,20 @@
                     </div>
                 </div>
 
+                <!-- Appearance & Theme Slot -->
+                <div id="pm-theme-card" class="form-group-card">
+                    <div class="form-group-title" data-i18n="appearanceTitle">Appearance &amp; Theme</div>
+                    <div class="mode-tabs theme-mode-tabs">
+                        <button type="button" id="pm-mode-dark" class="active" data-i18n="darkMode">&#127769; Dark</button>
+                        <button type="button" id="pm-mode-light" data-i18n="lightMode">&#9728;&#65039; Light</button>
+                    </div>
+                    <div id="pm-swatches" class="theme-swatches"></div>
+                    <div class="theme-custom-row">
+                        <label for="pm-custom-color" class="muted" style="margin:0;font-size:12px;" data-i18n="customColorLabel">Custom Color</label>
+                        <input type="color" id="pm-custom-color" value="#15A9B5" class="color-input">
+                    </div>
+                </div>
+
                 <!-- Languages Slot (Add / Remove & Switch Languages) -->
                 <div id="pm-languages-card" class="form-group-card">
                     <div class="form-group-title" data-i18n="languagesTitle">Languages</div>
@@ -912,6 +946,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=9"></script>
+    <script src="script.js?v=10"></script>
 </body>
 </html>

@@ -141,7 +141,10 @@ const I18N = {
         liveBmiLabel: "Live BMI Preview:", liveBmiInvalid: "Enter valid weight & height (cm)",
         openInMaps: "🗺️ Open in Google Maps", openInMapsShort: "🗺️ Open Google Maps ↗",
         healthyWeightRange: "Healthy weight range for your height",
-        completedPct: "% Completed"
+        completedPct: "% Completed",
+        themeModeLabel: "Appearance Mode", darkMode: "🌙 Dark", lightMode: "☀️ Light",
+        themeColorLabel: "Theme Color", customColorLabel: "Custom Color",
+        appearanceTitle: "Appearance & Theme"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -221,7 +224,10 @@ const I18N = {
         liveBmiLabel: "معاينة مؤشر كتلة الجسم:", liveBmiInvalid: "أدخل وزناً وطولاً صحيحين (سم)",
         openInMaps: "🗺️ فتح في خرائط جوجل", openInMapsShort: "🗺️ خرائط جوجل ↗",
         healthyWeightRange: "نطاق الوزن الصحي لطولك",
-        completedPct: "% مكتمل"
+        completedPct: "% مكتمل",
+        themeModeLabel: "وضع المظهر", darkMode: "🌙 داكن", lightMode: "☀️ فاتح",
+        themeColorLabel: "لون السمة", customColorLabel: "لون مخصص",
+        appearanceTitle: "المظهر والألوان"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -535,6 +541,163 @@ if (pmAddLangBtn) {
     });
 }
 
+/* ---------------- MULTI-THEME ENGINE (LIGHT/DARK + CUSTOM COLORS) ---------------- */
+
+const THEME_PRESETS = [
+    { name: "Health Teal", hex: "#15A9B5" },
+    { name: "Ocean Blue", hex: "#2563EB" },
+    { name: "Emerald", hex: "#10B981" },
+    { name: "Royal Purple", hex: "#8B5CF6" },
+    { name: "Warm Amber", hex: "#F59E0B" },
+    { name: "Coral Rose", hex: "#FF5C6C" }
+];
+
+let currentThemeMode = localStorage.getItem("healthhub-mode") === "light" ? "light" : "dark";
+let currentThemeColor = /^#[0-9a-fA-F]{6}$/.test(localStorage.getItem("healthhub-accent") || "")
+    ? localStorage.getItem("healthhub-accent")
+    : "#15A9B5";
+
+function hexToRgb(hex) {
+    const clean = hex.replace("#", "");
+    return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+    };
+}
+
+function mixWithWhite(hex, amount) {
+    const rgb = hexToRgb(hex);
+    const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * amount));
+    const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * amount));
+    const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * amount));
+    return "#" + [r, g, b].map(function (v) { return v.toString(16).padStart(2, "0"); }).join("");
+}
+
+function renderSwatchGroup(containerId) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = "";
+    THEME_PRESETS.forEach(function (preset) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "theme-swatch" + (preset.hex.toLowerCase() === currentThemeColor.toLowerCase() ? " active" : "");
+        btn.style.background = preset.hex;
+        btn.title = preset.name;
+        btn.setAttribute("aria-label", preset.name);
+        btn.textContent = preset.hex.toLowerCase() === currentThemeColor.toLowerCase() ? "✓" : "";
+        btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            setThemeColor(preset.hex);
+        });
+        box.appendChild(btn);
+    });
+}
+
+function applyTheme() {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", currentThemeMode);
+
+    const rgb = hexToRgb(currentThemeColor);
+    const hoverHex = mixWithWhite(currentThemeColor, 0.16);
+    const lightTint = mixWithWhite(currentThemeColor, 0.45);
+
+    root.style.setProperty("--accent", currentThemeColor);
+    root.style.setProperty("--accent-hover", hoverHex);
+    root.style.setProperty("--accent-rgb", rgb.r + ", " + rgb.g + ", " + rgb.b);
+    root.style.setProperty("--accent-pill-text", currentThemeMode === "light" ? currentThemeColor : lightTint);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", currentThemeMode === "light" ? "#ECF6F8" : "#071B22");
+
+    const isLight = currentThemeMode === "light";
+    ["tm-mode-dark", "pm-mode-dark"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", !isLight);
+    });
+    ["tm-mode-light", "pm-mode-light"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", isLight);
+    });
+    ["tm-custom-color", "pm-custom-color"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.value = currentThemeColor;
+    });
+
+    renderSwatchGroup("tm-swatches");
+    renderSwatchGroup("pm-swatches");
+}
+
+function setThemeMode(mode) {
+    currentThemeMode = mode === "light" ? "light" : "dark";
+    localStorage.setItem("healthhub-mode", currentThemeMode);
+    applyTheme();
+}
+
+function setThemeColor(hex) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+    currentThemeColor = hex;
+    localStorage.setItem("healthhub-accent", currentThemeColor);
+    applyTheme();
+}
+
+const themeMenuEl = document.getElementById("theme-menu");
+
+function closeThemeMenu() {
+    if (themeMenuEl) themeMenuEl.hidden = true;
+}
+
+function openThemeMenu(anchorBtn) {
+    if (!themeMenuEl) return;
+    closeRowMenu();
+    closeLangMenu();
+    themeMenuEl.hidden = false;
+
+    const rect = anchorBtn.getBoundingClientRect();
+    const menuW = themeMenuEl.offsetWidth || 235;
+    const menuH = themeMenuEl.offsetHeight || 220;
+
+    let left = document.documentElement.dir === "rtl" ? rect.left : rect.right - menuW;
+    if (left < 10) left = 10;
+    if (left + menuW > window.innerWidth - 10) left = window.innerWidth - menuW - 10;
+
+    let top = rect.bottom + 6;
+    if (top + menuH > window.innerHeight - 10) {
+        top = Math.max(10, rect.top - menuH - 6);
+    }
+
+    themeMenuEl.style.left = left + "px";
+    themeMenuEl.style.top = top + "px";
+}
+
+if (themeMenuEl) {
+    themeMenuEl.addEventListener("click", function (ev) { ev.stopPropagation(); });
+}
+
+["auth-theme-btn", "desktop-theme-btn", "mobile-theme-btn"].forEach(function (id) {
+    const btn = document.getElementById(id);
+    if (btn) {
+        btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (themeMenuEl && !themeMenuEl.hidden) closeThemeMenu();
+            else openThemeMenu(btn);
+        });
+    }
+});
+
+["tm-mode-dark", "pm-mode-dark"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", function () { setThemeMode("dark"); });
+});
+["tm-mode-light", "pm-mode-light"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", function () { setThemeMode("light"); });
+});
+["tm-custom-color", "pm-custom-color"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", function () { setThemeColor(this.value); });
+});
+
 /* ---------------- HELPERS ---------------- */
 
 function heightToCm(h) {
@@ -746,9 +909,9 @@ function openRowMenu(anchorBtn, actions) {
     rowMenuEl.style.top = top + "px";
 }
 
-document.addEventListener("click", function () { closeRowMenu(); closeLangMenu(); });
-window.addEventListener("scroll", function () { closeRowMenu(); closeLangMenu(); }, true);
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeRowMenu(); closeLangMenu(); } });
+document.addEventListener("click", function () { closeRowMenu(); closeLangMenu(); closeThemeMenu(); });
+window.addEventListener("scroll", function () { closeRowMenu(); closeLangMenu(); closeThemeMenu(); }, true);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeRowMenu(); closeLangMenu(); closeThemeMenu(); } });
 
 function addRow(tbody, cells, actions) {
     const tr = document.createElement("tr");
@@ -1433,13 +1596,13 @@ function applyPortalView() {
         ]);
     } else {
         const adminTabs = [
-            { icon: "🧑‍🤝‍🧑", label: t("navPatients"), sectionId: "patients", bg: "patients" },
-            { icon: "🩺", label: t("navDoctors"), sectionId: "doctors", bg: "doctors" },
-            { icon: "📅", label: t("navAppointments"), sectionId: "appointments", bg: "appointments" },
-            { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "locations" }
+            { icon: "🧑‍🤝‍🧑", label: t("navPatients"), sectionId: "patients", bg: "admin" },
+            { icon: "🩺", label: t("navDoctors"), sectionId: "doctors", bg: "admin" },
+            { icon: "📅", label: t("navAppointments"), sectionId: "appointments", bg: "admin" },
+            { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "admin" }
         ];
         if (currentProfile.is_primary_admin && document.getElementById("admin-approvals")) {
-            adminTabs.push({ icon: "🛡️", label: t("navAdminApprovals"), sectionId: "admin-approvals", bg: "doctors" });
+            adminTabs.push({ icon: "🛡️", label: t("navAdminApprovals"), sectionId: "admin-approvals", bg: "admin" });
         }
         buildNav(adminTabs);
     }
@@ -3879,6 +4042,7 @@ document.getElementById("pending-logout-btn").addEventListener("click", async fu
 
 /* ---------------- STARTUP ---------------- */
 
+applyTheme();
 applyLanguage(false);
 
 db.auth.onAuthStateChange(function (_event, session) {
