@@ -58,7 +58,9 @@ html[data-theme="light"] {
 
 html {
     -webkit-text-size-adjust: 100%;
-    overflow-x: hidden;
+    text-size-adjust: 100%;
+    height: auto;
+    overflow-y: auto;
 }
 
 body {
@@ -69,7 +71,9 @@ body {
     background: var(--bg);
     color: var(--text);
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     -webkit-font-smoothing: antialiased;
 }
 body.drawer-open { overflow: hidden; }
@@ -134,7 +138,12 @@ body[data-bg="admin"]::before {
     padding: 24px 16px 8px;
 }
 
-h1 { margin: 0; letter-spacing: 0.3px; font-size: 24px; }
+h1 {
+    margin: 0;
+    letter-spacing: 0.3px;
+    font-size: clamp(19px, 5vw, 24px);
+    white-space: nowrap;
+}
 
 .brand-row {
     display: flex;
@@ -378,8 +387,10 @@ section {
 .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .auth-card {
+    width: min(450px, calc(100% - 24px));
     max-width: 450px;
-    margin: 26px auto;
+    margin: 22px auto 36px;
+    overflow-wrap: break-word;
 }
 
 .auth-heading {
@@ -485,17 +496,59 @@ form button.auth-switch-btn:hover {
     font-weight: bold;
 }
 
-.stack-form { display: flex; flex-direction: column; gap: 10px; }
-.stack-fields { display: flex; flex-direction: column; gap: 10px; }
+.stack-form {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+}
+.stack-fields {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+}
+.stack-form > *, .stack-fields > * {
+    max-width: 100%;
+    min-width: 0;
+}
+.stack-form input,
+.stack-form select,
+.stack-form textarea,
+.stack-form > button {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
 .auth-actions, .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .profile-actions { justify-content: space-between; margin-top: 8px; }
 .profile-actions-end { justify-content: flex-end; }
-.muted { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.muted { color: var(--muted); font-size: 14px; margin-top: 4px; overflow-wrap: break-word; }
 
-.password-wrap { display: flex; gap: 8px; }
-.password-wrap input { flex: 1; }
+.password-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+}
+.password-wrap input {
+    flex: 1 1 0%;
+    width: 0;
+    min-width: 0;
+}
+.password-wrap button {
+    flex: 0 0 auto;
+    width: auto !important;
+    white-space: nowrap;
+}
 
-form { display: flex; flex-wrap: wrap; gap: 10px; }
+form { display: flex; flex-wrap: wrap; gap: 10px; max-width: 100%; }
+form.stack-form, form.modal-form { flex-wrap: nowrap; }
 input, select, textarea {
     background: var(--surface-strong);
     color: var(--text);
@@ -505,6 +558,8 @@ input, select, textarea {
     padding: 9px 11px;
     font-size: 14px;
     font-family: inherit;
+    max-width: 100%;
+    min-width: 0;
     transition: border-color 0.2s;
 }
 input:focus, select:focus, textarea:focus {
@@ -1206,8 +1261,22 @@ form button.cancel:hover, button.cancel:hover {
     #auth-header .brand-row { justify-content: center; }
 
     .auth-card {
-        margin: 14px 12px 28px;
-        padding: 18px 16px;
+        width: calc(100% - 24px);
+        margin: 14px auto 32px;
+        padding: 18px 14px;
+    }
+
+    .auth-brand-bar {
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+    .auth-brand-bar .brand-logo {
+        width: 32px;
+        height: 32px;
+    }
+    .auth-brand-bar .lang-btn {
+        padding: 5px 10px;
+        font-size: 11px;
     }
 
     .mode-tabs button, .role-picker button {
@@ -1505,7 +1574,7 @@ form button.cancel:hover, button.cancel:hover {
 
     .coord-row { grid-template-columns: 1fr; }
     .password-wrap { gap: 6px; }
-    .password-wrap button { min-width: 72px; }
+    .password-wrap button { min-width: 60px; padding: 8px 10px; }
 }
 
 @media (max-width: 390px) {
@@ -2022,9 +2091,6 @@ html[data-theme="light"] tbody tr:not(.empty-row) td { border-top-color: var(--l
 
 /* Native standalone app feel when launched from Home Screen */
 @media (display-mode: standalone) {
-    html, body {
-        overscroll-behavior-y: contain;
-    }
     button, .sidebar-nav, .mobile-bar {
         user-select: none;
         -webkit-user-select: none;
