@@ -66,6 +66,7 @@ const AVAILABLE_LANGUAGES = [
 const I18N = {
     en: {
         logIn: "Log in", createAccount: "Create account", welcomeBack: "Welcome back! Sign in to open your portal.",
+        dontHaveAccount: "Don't have an account?", alreadyHaveAccount: "Already have an account?",
         email: "Email", password: "Password", passwordMin6: "Password (min 6 characters)", show: "Show", hide: "Hide",
         chooseRole: "Choose your role to create your account:", rolePatient: "Patient", roleDoctor: "Doctor", roleAdmin: "Admin",
         primaryAdmin: "Primary Admin", fullName: "Full Name", age: "Age", weightKg: "Weight (Kg)",
@@ -167,6 +168,7 @@ const I18N = {
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
+        dontHaveAccount: "ليس لديك حساب؟", alreadyHaveAccount: "لديك حساب بالفعل؟",
         email: "البريد الإلكتروني", password: "كلمة المرور", passwordMin6: "كلمة المرور (6 أحرف على الأقل)", show: "إظهار", hide: "إخفاء",
         chooseRole: "اختر دورك لإنشاء حسابك:", rolePatient: "مريض", roleDoctor: "طبيب", roleAdmin: "مشرف",
         primaryAdmin: "المشرف الرئيسي", fullName: "الاسم الكامل", age: "العمر", weightKg: "الوزن (كجم)",
@@ -268,6 +270,7 @@ const I18N = {
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
+        dontHaveAccount: "Vous n'avez pas de compte ?", alreadyHaveAccount: "Vous avez déjà un compte ?",
         email: "E-mail", password: "Mot de passe", passwordMin6: "Mot de passe (min 6 caractères)", show: "Afficher", hide: "Masquer",
         chooseRole: "Choisissez votre rôle :", rolePatient: "Patient", roleDoctor: "Médecin", roleAdmin: "Admin",
         primaryAdmin: "Admin Principal", fullName: "Nom complet", age: "Âge", weightKg: "Poids (Kg)",
@@ -289,6 +292,7 @@ const I18N = {
     },
     es: {
         logIn: "Iniciar sesión", createAccount: "Crear cuenta", welcomeBack: "¡Bienvenido! Inicia sesión para abrir tu portal.",
+        dontHaveAccount: "¿No tienes una cuenta?", alreadyHaveAccount: "¿Ya tienes una cuenta?",
         email: "Correo electrónico", password: "Contraseña", passwordMin6: "Contraseña (mín. 6 caracteres)", show: "Mostrar", hide: "Ocultar",
         chooseRole: "Elige tu rol:", rolePatient: "Paciente", roleDoctor: "Doctor", roleAdmin: "Admin",
         primaryAdmin: "Admin Principal", fullName: "Nombre completo", age: "Edad", weightKg: "Peso (Kg)",
@@ -1172,8 +1176,6 @@ async function sendAdminDecisionEmail(toEmail, adminName, decision) {
 /* ---------------- AUTH TABS & ROLE PICKERS ---------------- */
 
 document.getElementById("tab-login").addEventListener("click", function () {
-    this.classList.add("active");
-    document.getElementById("tab-signup").classList.remove("active");
     setHidden("login-form", false);
     setHidden("signup-form", true);
     showError("auth-error", "");
@@ -1181,8 +1183,6 @@ document.getElementById("tab-login").addEventListener("click", function () {
 });
 
 document.getElementById("tab-signup").addEventListener("click", function () {
-    this.classList.add("active");
-    document.getElementById("tab-login").classList.remove("active");
     setHidden("login-form", true);
     setHidden("signup-form", false);
     showError("auth-error", "");
@@ -1500,7 +1500,6 @@ document.getElementById("profile-btn").addEventListener("click", function () { o
 document.getElementById("pm-close").addEventListener("click", closeProfileModal);
 document.getElementById("pm-tab-view").addEventListener("click", function () { setProfileTab("view"); });
 document.getElementById("pm-tab-edit").addEventListener("click", function () { setProfileTab("edit"); });
-document.getElementById("pm-edit-btn").addEventListener("click", function () { setProfileTab("edit"); });
 document.getElementById("pm-cancel-edit").addEventListener("click", function () { setProfileTab("view"); });
 document.getElementById("pm-p-weight").addEventListener("input", updateLiveBmiPreview);
 document.getElementById("pm-p-height").addEventListener("input", updateLiveBmiPreview);
