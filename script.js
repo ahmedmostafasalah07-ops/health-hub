@@ -1048,6 +1048,31 @@ if (sbToggle) {
 const sbOverlay = document.getElementById("sidebar-overlay");
 if (sbOverlay) sbOverlay.addEventListener("click", closeMobileSidebar);
 
+function goToPortalHome() {
+    if (!currentProfile) return;
+    closeMobileSidebar();
+    closeRowMenu();
+    closeLangMenu();
+    closeThemeMenu();
+    const firstTab = document.querySelector("#app-nav button");
+    if (firstTab) {
+        firstTab.click();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+["mobile-brand-home", "sidebar-brand-home"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", goToPortalHome);
+    el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            goToPortalHome();
+        }
+    });
+});
+
 /* ---------------- EMAIL NOTIFICATIONS (EmailJS) ---------------- */
 
 async function sendWelcomeEmail(toEmail, payload, regData) {
