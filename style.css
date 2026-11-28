@@ -40,42 +40,43 @@ body::before {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
     transition: background-image 0.5s ease-in-out;
+    background-color: #051419;
     background-image:
-        radial-gradient(circle at 82% 14%, rgba(21, 169, 181, 0.28), transparent 48%),
-        linear-gradient(135deg, rgba(5, 22, 28, 0.88), rgba(12, 70, 82, 0.76)),
-        url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=70");
+        radial-gradient(circle at 14% 18%, rgba(21, 169, 181, 0.28), transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(62, 224, 235, 0.20), transparent 46%),
+        radial-gradient(circle at 74% 88%, rgba(14, 118, 134, 0.24), transparent 50%),
+        linear-gradient(145deg, #041217 0%, #08242E 48%, #061820 100%);
 }
 
 body[data-bg="patients"]::before {
     background-image:
-        radial-gradient(circle at 80% 15%, rgba(36, 196, 208, 0.26), transparent 46%),
-        linear-gradient(135deg, rgba(5, 22, 28, 0.86), rgba(14, 82, 92, 0.74)),
-        url("https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=70");
+        radial-gradient(circle at 18% 16%, rgba(36, 196, 208, 0.26), transparent 44%),
+        radial-gradient(circle at 85% 22%, rgba(92, 225, 166, 0.14), transparent 44%),
+        radial-gradient(circle at 68% 90%, rgba(15, 126, 138, 0.24), transparent 50%),
+        linear-gradient(145deg, #041318 0%, #092933 50%, #05181F 100%);
 }
 
 body[data-bg="doctors"]::before {
     background-image:
-        radial-gradient(circle at 80% 15%, rgba(21, 169, 181, 0.28), transparent 46%),
-        linear-gradient(135deg, rgba(6, 24, 31, 0.86), rgba(11, 74, 88, 0.75)),
-        url("https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1200&q=70");
+        radial-gradient(circle at 82% 16%, rgba(21, 169, 181, 0.30), transparent 46%),
+        radial-gradient(circle at 16% 82%, rgba(56, 189, 248, 0.16), transparent 46%),
+        radial-gradient(circle at 52% 48%, rgba(13, 102, 118, 0.18), transparent 54%),
+        linear-gradient(145deg, #05131B 0%, #082534 50%, #05151D 100%);
 }
 
 body[data-bg="appointments"]::before {
     background-image:
-        radial-gradient(circle at 80% 15%, rgba(42, 199, 212, 0.25), transparent 46%),
-        linear-gradient(135deg, rgba(5, 22, 28, 0.86), rgba(13, 76, 86, 0.75)),
-        url("https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1200&q=70");
+        radial-gradient(circle at 20% 20%, rgba(21, 169, 181, 0.25), transparent 44%),
+        radial-gradient(circle at 84% 78%, rgba(42, 199, 212, 0.22), transparent 48%),
+        linear-gradient(145deg, #041419 0%, #082831 52%, #05161D 100%);
 }
 
 body[data-bg="locations"]::before {
     background-image:
-        radial-gradient(circle at 80% 15%, rgba(21, 169, 181, 0.30), transparent 46%),
-        linear-gradient(135deg, rgba(5, 22, 28, 0.85), rgba(10, 68, 82, 0.76)),
-        url("https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=70");
+        radial-gradient(circle at 78% 18%, rgba(42, 199, 212, 0.28), transparent 46%),
+        radial-gradient(circle at 18% 76%, rgba(14, 148, 162, 0.24), transparent 48%),
+        linear-gradient(145deg, #04141A 0%, #072A35 50%, #04151B 100%);
 }
 
 /* Auth / Logged-out Header */
