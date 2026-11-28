@@ -1574,13 +1574,21 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
     showInfo("pm-info", "Profile saved successfully!");
 });
 
+function clearSavedTabs() {
+    ["patient", "doctor", "admin"].forEach(function (r) {
+        localStorage.removeItem("healthhub-last-tab-" + r);
+    });
+}
+
 document.getElementById("pm-logout-btn").addEventListener("click", async function () {
     closeProfileModal();
+    clearSavedTabs();
     await db.auth.signOut();
 });
 
 document.getElementById("pm-edit-logout-btn").addEventListener("click", async function () {
     closeProfileModal();
+    clearSavedTabs();
     await db.auth.signOut();
 });
 
@@ -1598,14 +1606,18 @@ function updateProfileButton() {
 function buildNav(tabs) {
     const nav = document.getElementById("app-nav");
     nav.innerHTML = "";
-    tabs.forEach(function (t, idx) {
+    const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "");
+    const savedSection = viewRole ? localStorage.getItem("healthhub-last-tab-" + viewRole) : "";
+    const initialTab = tabs.find(function (t) { return t.sectionId === savedSection; }) || tabs[0];
+
+    tabs.forEach(function (t) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = (t.icon ? t.icon + "  " : "") + t.label;
         btn.dataset.section = t.sectionId;
         btn.dataset.bg = t.bg;
         btn.dataset.baseLabel = (t.icon ? t.icon + "  " : "") + t.label;
-        if (idx === 0) btn.classList.add("active");
+        if (initialTab && t.sectionId === initialTab.sectionId) btn.classList.add("active");
         btn.addEventListener("click", function () {
             showSection(t.sectionId, t.bg);
             nav.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
@@ -1614,8 +1626,8 @@ function buildNav(tabs) {
         });
         nav.appendChild(btn);
     });
-    if (tabs.length > 0) {
-        showSection(tabs[0].sectionId, tabs[0].bg);
+    if (initialTab) {
+        showSection(initialTab.sectionId, initialTab.bg);
     }
 }
 
@@ -1625,6 +1637,10 @@ function showSection(sectionId, bgKey) {
     const target = document.getElementById(sectionId);
     if (target) target.hidden = false;
     document.body.dataset.bg = bgKey || "auth";
+    const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "");
+    if (viewRole && sectionId) {
+        localStorage.setItem("healthhub-last-tab-" + viewRole, sectionId);
+    }
 }
 
 function applyPortalView() {
