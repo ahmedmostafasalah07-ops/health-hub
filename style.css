@@ -489,6 +489,7 @@ form button.auth-switch-btn:hover {
 .stack-fields { display: flex; flex-direction: column; gap: 10px; }
 .auth-actions, .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .profile-actions { justify-content: space-between; margin-top: 8px; }
+.profile-actions-end { justify-content: flex-end; }
 .muted { color: var(--muted); font-size: 14px; margin-top: 4px; }
 
 .password-wrap { display: flex; gap: 8px; }
