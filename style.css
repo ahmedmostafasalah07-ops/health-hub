@@ -2289,3 +2289,159 @@ html[data-theme="light"] tbody tr:not(.empty-row) td { border-top-color: var(--l
     color: var(--muted);
     font-size: 11px;
 }
+
+/* ---------------- PAYMENT METHODS & CHECKOUT (VISA, INSTAPAY, FAWRY, VODAFONE CASH) ---------------- */
+
+.pay-step-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pay-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.pay-method-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    min-height: 58px;
+}
+
+html[dir="rtl"] .pay-method-tile {
+    text-align: right;
+}
+
+.pay-method-tile:hover {
+    border-color: var(--accent);
+    background: var(--hover-bg);
+}
+
+.pay-method-tile.active {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.16);
+    box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35);
+}
+
+.pay-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.pay-icon-visa { background: rgba(26, 115, 232, 0.22); }
+.pay-icon-instapay { background: rgba(139, 92, 246, 0.24); }
+.pay-icon-fawry { background: rgba(245, 197, 24, 0.22); }
+.pay-icon-vfcash { background: rgba(230, 0, 0, 0.22); }
+
+.pay-tile-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pay-tile-text strong {
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+.pay-tile-text small {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pay-details-box {
+    background: var(--surface-strong);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.pay-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pay-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.pay-copy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px dashed rgba(var(--accent-rgb), 0.45);
+    background: rgba(var(--accent-rgb), 0.08);
+    flex-wrap: wrap;
+}
+
+.pay-copy-row strong {
+    display: block;
+    font-size: 15px;
+    color: var(--text);
+    word-break: break-all;
+}
+
+.pay-submit-row {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+}
+
+.pay-submit-row button {
+    min-height: 44px;
+    padding: 10px 22px;
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .pay-methods-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .pay-method-tile {
+        padding: 10px;
+        gap: 8px;
+    }
+    .pay-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+    .pay-grid-2 {
+        grid-template-columns: 1fr;
+    }
+    .pay-submit-row button {
+        width: 100%;
+    }
+}

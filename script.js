@@ -35,6 +35,18 @@ let locations = [];
 let csContacts = [];
 let notifications = [];
 let adminRequests = [];
+let paymentSettings = {
+    id: 1,
+    instapay_handle: "healthhub@instapay",
+    instapay_phone: "",
+    vodafone_cash_number: "01000000000",
+    fawry_merchant_code: "78842",
+    visa_note: "Visa / Mastercard checkout. Only the last 4 digits are saved for verification.",
+    currency: "EGP"
+};
+let selectedPayMethod = "Visa";
+let generatedFawryCode = "";
+let payTxFilter = "All";
 let doctorFilter = "All";
 let patientSearchQuery = "";
 let doctorSearchQuery = "";
@@ -195,7 +207,45 @@ const I18N = {
         canEditBadge: "Can Edit",
         viewOnlyBadge: "View Only",
         grantEditAction: "Grant Edit Access",
-        revokeEditAction: "Revoke Edit Access"
+        revokeEditAction: "Revoke Edit Access",
+        navPayments: "Payments",
+        colFee: "Fee",
+        colPayment: "Payment",
+        colPayMethod: "Payment Method",
+        colAmount: "Amount",
+        colPayStatus: "Payment Status",
+        colReference: "Reference",
+        consultationFeeLabel: "Consultation Fee (EGP)",
+        step6Payment: "6. Choose Payment Method",
+        payVisaSub: "Debit / Credit Card",
+        payInstaPaySub: "Instant Bank Transfer",
+        payFawrySub: "Fawry Code / Outlet",
+        payVodafoneSub: "Mobile Wallet",
+        cardholderName: "Cardholder Name",
+        cardNumber: "Card Number",
+        cardExpiry: "Expiry (MM/YY)",
+        sendToInstapay: "Send via InstaPay to:",
+        instapayRefLabel: "Your InstaPay Address or Transaction Ref",
+        fawryCodeLabel: "Your Fawry Reference Code:",
+        fawryReceiptLabel: "Fawry Receipt Number (optional — if already paid)",
+        sendToVodafone: "Transfer via Vodafone Cash to:",
+        vodafoneRefLabel: "Your Vodafone Cash Number or Transfer Ref",
+        copyBtn: "Copy",
+        adminPaymentsTitle: "💳 Payments (Admin)",
+        adminPaymentsSub: "Configure Visa, InstaPay, Fawry & Vodafone Cash receiving accounts and verify appointment payments.",
+        clinicPayAccountsTitle: "🏦 Clinic Receiving Accounts",
+        instapayHandleLabel: "InstaPay Address (IPA)",
+        instapayPhoneLabel: "InstaPay Phone (optional)",
+        vodafoneWalletLabel: "Vodafone Cash Wallet Number",
+        fawryMerchantLabel: "Fawry Merchant Code",
+        visaNoteLabel: "Visa Checkout Note",
+        savePayAccountsBtn: "Save Payment Accounts",
+        payTransactionsTitle: "Appointment Payments",
+        payStatusPending: "Pending",
+        payStatusPaid: "Paid",
+        payStatusRefunded: "Refunded",
+        markPaidAction: "✅ Mark Paid",
+        markRefundedAction: "↩️ Mark Refunded"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -325,7 +375,45 @@ const I18N = {
         canEditBadge: "يملك التعديل",
         viewOnlyBadge: "عرض فقط",
         grantEditAction: "منح صلاحية التعديل",
-        revokeEditAction: "سحب صلاحية التعديل"
+        revokeEditAction: "سحب صلاحية التعديل",
+        navPayments: "المدفوعات",
+        colFee: "الكشف",
+        colPayment: "الدفع",
+        colPayMethod: "طريقة الدفع",
+        colAmount: "المبلغ",
+        colPayStatus: "حالة الدفع",
+        colReference: "المرجع",
+        consultationFeeLabel: "سعر الكشف (ج.م)",
+        step6Payment: "6. اختر طريقة الدفع",
+        payVisaSub: "بطاقة بنكية / فيزا",
+        payInstaPaySub: "تحويل فوري إنستاباي",
+        payFawrySub: "كود فوري / منافذ فوري",
+        payVodafoneSub: "محفظة فودافون كاش",
+        cardholderName: "اسم صاحب البطاقة",
+        cardNumber: "رقم البطاقة",
+        cardExpiry: "تاريخ الانتهاء (MM/YY)",
+        sendToInstapay: "التحويل عبر إنستاباي إلى:",
+        instapayRefLabel: "عنوان إنستاباي الخاص بك أو رقم العملية",
+        fawryCodeLabel: "كود الدفع عبر فوري:",
+        fawryReceiptLabel: "رقم إيصال فوري (اختياري إذا تم الدفع)",
+        sendToVodafone: "التحويل عبر فودافون كاش إلى:",
+        vodafoneRefLabel: "رقم محفظتك أو رقم مرجع التحويل",
+        copyBtn: "نسخ",
+        adminPaymentsTitle: "💳 المدفوعات (المشرف)",
+        adminPaymentsSub: "إعداد حسابات فيزا وإنستاباي وفوري وفودافون كاش ومراجعة مدفوعات المواعيد.",
+        clinicPayAccountsTitle: "🏦 حسابات استقبال المدفوعات للعيادة",
+        instapayHandleLabel: "عنوان إنستاباي (IPA)",
+        instapayPhoneLabel: "رقم هاتف إنستاباي (اختياري)",
+        vodafoneWalletLabel: "رقم محفظة فودافون كاش",
+        fawryMerchantLabel: "كود تاجر فوري",
+        visaNoteLabel: "ملاحظة الدفع بالفيزا",
+        savePayAccountsBtn: "حفظ حسابات الدفع",
+        payTransactionsTitle: "مدفوعات المواعيد",
+        payStatusPending: "قيد المراجعة",
+        payStatusPaid: "مدفوع",
+        payStatusRefunded: "مسترد",
+        markPaidAction: "✅ تأكيد الدفع",
+        markRefundedAction: "↩️ استرداد المبلغ"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -543,6 +631,7 @@ function applyLanguage(rerenderApp) {
             renderPatients();
             renderDoctors();
             renderAppointments();
+            renderPaymentsAdmin();
             renderLocations();
             if (currentProfile.is_primary_admin) renderAdminRequests();
         }
@@ -1719,6 +1808,8 @@ function populateProfileEditForm() {
     } else if (isD && myDoctor) {
         document.getElementById("pm-d-age").value = myDoctor.age;
         document.getElementById("pm-d-spec").value = myDoctor.specialty;
+        const feeEl = document.getElementById("pm-d-fee");
+        if (feeEl) feeEl.value = myDoctor.consultation_fee != null ? myDoctor.consultation_fee : 300;
     }
 
     renderProfileLanguageManager();
@@ -1847,6 +1938,7 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
 
     let rpcArgs = { p_name: name, p_age: null, p_weight: null, p_height: null, p_specialty: null };
 
+    let doctorFeeToSave = null;
     if (currentProfile.role === "patient") {
         const age = num("pm-p-age");
         const weight = num("pm-p-weight");
@@ -1860,14 +1952,21 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
     } else if (currentProfile.role === "doctor") {
         const age = num("pm-d-age");
         const spec = document.getElementById("pm-d-spec").value.trim();
+        const feeVal = num("pm-d-fee");
         if (!Number.isInteger(age) || age < 0 || age > 120) return showError("pm-error", "Age must be a whole number between 0 and 120.");
         if (!spec) return showError("pm-error", "Specialty cannot be empty.");
+        if (Number.isNaN(feeVal) || feeVal < 0) return showError("pm-error", "Consultation fee must be 0 or greater.");
         rpcArgs.p_age = age;
         rpcArgs.p_specialty = spec;
+        doctorFeeToSave = feeVal;
     }
 
     const { error } = await db.rpc("update_my_profile", rpcArgs);
     if (error) return showError("pm-error", error.message);
+
+    if (doctorFeeToSave !== null && myDoctor) {
+        await db.rpc("update_my_doctor_fee", { p_fee: doctorFeeToSave });
+    }
 
     currentProfile.full_name = name;
     updateProfileButton();
@@ -1984,6 +2083,7 @@ function applyPortalView() {
             { icon: "🧑‍🤝‍🧑", label: t("navPatients"), sectionId: "patients", bg: "admin" },
             { icon: "🩺", label: t("navDoctors"), sectionId: "doctors", bg: "admin" },
             { icon: "📅", label: t("navAppointments"), sectionId: "appointments", bg: "admin" },
+            { icon: "💳", label: t("navPayments"), sectionId: "payments-sec", bg: "admin" },
             { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "admin" },
             { icon: "📞", label: t("navCustomerService"), sectionId: "customer-service-sec", bg: "admin" }
         ];
@@ -2110,6 +2210,7 @@ function saveOfflineSnapshot() {
             availability: availability,
             locations: locations,
             csContacts: csContacts,
+            paymentSettings: paymentSettings,
             adminRequests: adminRequests,
             savedAt: Date.now()
         }));
@@ -2422,6 +2523,7 @@ function startLiveSync() {
         .on("postgres_changes", { event: "*", schema: "public", table: "doctor_availability" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "clinic_locations" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "customer_service_contacts" }, scheduleLiveRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "payment_settings" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, async function () {
             if (currentUser && navigator.onLine) {
@@ -2490,6 +2592,7 @@ async function loadAll(isSilent) {
         let newLocs = locations;
         let newCs = csContacts;
         let newNotifs = notifications;
+        let newPaySettings = paymentSettings;
         let usedOffline = false;
         let pRes = {}, dRes = {}, aRes = {}, locRes = {}, csRes = {};
 
@@ -2504,7 +2607,8 @@ async function loadAll(isSilent) {
                     db.from("doctor_availability").select("*").order("day_of_week", { ascending: true }),
                     db.from("clinic_locations").select("*").order("created_at", { ascending: true }),
                     db.from("customer_service_contacts").select("*").order("created_at", { ascending: true }),
-                    db.from("notifications").select("*").order("created_at", { ascending: false }).limit(100)
+                    db.from("notifications").select("*").order("created_at", { ascending: false }).limit(100),
+                    db.from("payment_settings").select("*").eq("id", 1).maybeSingle()
                 ]);
                 pRes = results[0];
                 dRes = results[1];
@@ -2513,6 +2617,7 @@ async function loadAll(isSilent) {
                 locRes = results[4];
                 csRes = results[5];
                 const notifRes = results[6];
+                const payRes = results[7];
 
                 if (isNetworkFailure(pRes.error) && isNetworkFailure(dRes.error)) {
                     usedOffline = true;
@@ -2524,6 +2629,9 @@ async function loadAll(isSilent) {
                     newLocs = locRes.data || [];
                     newCs = csRes.data || [];
                     newNotifs = notifRes && !notifRes.error ? (notifRes.data || []) : [];
+                    if (payRes && !payRes.error && payRes.data) {
+                        newPaySettings = payRes.data;
+                    }
                 }
             } catch (_netErr) {
                 usedOffline = true;
@@ -2544,6 +2652,7 @@ async function loadAll(isSilent) {
                 newAv = snap.availability || [];
                 newLocs = snap.locations || [];
                 newCs = snap.csContacts || [];
+                if (snap.paymentSettings) newPaySettings = snap.paymentSettings;
                 adminRequests = snap.adminRequests || [];
             }
             updateOfflineBanner(false);
@@ -2551,7 +2660,7 @@ async function loadAll(isSilent) {
             await loadAdminRequests();
         }
 
-        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, newNotifs, viewRole, actingAsId, canCurrentAdminEdit()]);
+        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, newNotifs, newPaySettings, viewRole, actingAsId, canCurrentAdminEdit()]);
         if (isSilent && newHash === lastDataHash) {
             if (viewRole === "patient" && selectedBookingDate) {
                 const docId = document.getElementById("pb-doctor").value;
@@ -2575,6 +2684,7 @@ async function loadAll(isSilent) {
         locations = newLocs;
         csContacts = newCs;
         notifications = newNotifs;
+        paymentSettings = newPaySettings;
 
         if (!usedOffline) {
             saveOfflineSnapshot();
@@ -2607,6 +2717,7 @@ async function loadAll(isSilent) {
             renderPatients();
             renderDoctors();
             renderAppointments();
+            renderPaymentsAdmin();
             renderLocations();
             if (currentProfile.is_primary_admin && usedOffline) {
                 renderAdminRequests();
@@ -2818,10 +2929,11 @@ function renderPatientDoctorOptions(keepSelection) {
         docSel.add(new Option(selectedBookingLocationId ? "No doctors scheduled at this location yet" : "No doctors available yet", ""));
     } else {
         matchingDoctors.forEach(function (d) {
-            docSel.add(new Option("Dr. " + d.name + " (" + d.specialty + ")", d.id));
+            docSel.add(new Option("Dr. " + d.name + " (" + d.specialty + " · " + formatFee(doctorFee(d)) + ")", d.id));
         });
         if (prevDoc && findById(matchingDoctors, prevDoc)) docSel.value = prevDoc;
     }
+    updatePatientBookingFeeUI();
     renderPatientBookingDates(!!keepSelection);
 }
 
@@ -3072,11 +3184,12 @@ function renderPatientPortal(keepSelection) {
     renderPatientHomeDashboard(myAppts);
     renderPatientLocationPicker(!!keepSelection);
     renderPatientDoctorOptions(!!keepSelection);
+    syncPaymentCheckoutUI();
 
     const body = document.getElementById("pp-appts-body");
     body.innerHTML = "";
     if (myAppts.length === 0) {
-        addRow(body, ["—", "No appointments scheduled yet.", "", "", "", "", "", "", "", ""]);
+        addRow(body, ["—", "No appointments scheduled yet.", "", "", "", "", "", "", "", "", ""]);
     } else {
         myAppts.forEach(function (a) {
             const doc = findById(doctors, a.doctor_id);
@@ -3109,6 +3222,7 @@ function renderPatientPortal(keepSelection) {
                     doc ? doc.specialty : "—",
                     a.reason || "—",
                     { badge: badgeCls, text: st },
+                    formatApptPaymentCell(a),
                     a.report ? a.report : "No report yet"
                 ],
                 actions
@@ -3289,6 +3403,7 @@ document.getElementById("pb-calc-distance").addEventListener("click", function (
 document.getElementById("pb-doctor").addEventListener("change", function () {
     selectedBookingDate = "";
     selectedBookingTime = "";
+    updatePatientBookingFeeUI();
     renderPatientBookingDates(false);
 });
 
@@ -3299,6 +3414,192 @@ document.getElementById("pb-reason").addEventListener("change", function () {
     if (this.value === "Other") otherInput.focus();
     else otherInput.value = "";
 });
+
+/* ---------------- PAYMENT HELPERS & PATIENT CHECKOUT (VISA, INSTAPAY, FAWRY, VODAFONE CASH) ---------------- */
+
+function doctorFee(doc) {
+    if (!doc || doc.consultation_fee == null || doc.consultation_fee === "") return 300;
+    const n = Number(doc.consultation_fee);
+    return Number.isFinite(n) && n >= 0 ? n : 300;
+}
+
+function formatFee(amount) {
+    const cur = (paymentSettings && paymentSettings.currency) || "EGP";
+    const n = Number(amount);
+    return (Number.isFinite(n) ? n : 0) + " " + cur;
+}
+
+function paymentStatusBadgeClass(st) {
+    if (st === "Paid") return "completed";
+    if (st === "Refunded" || st === "Unpaid") return "danger";
+    return "scheduled";
+}
+
+function formatApptPaymentCell(a) {
+    const method = (a && a.payment_method) || "Visa";
+    const amt = a && a.payment_amount != null && Number(a.payment_amount) > 0
+        ? Number(a.payment_amount)
+        : doctorFee(findById(doctors, a && a.doctor_id));
+    const ps = (a && a.payment_status) || "Pending";
+    const refPart = a && a.payment_ref ? " (" + a.payment_ref + ")" : "";
+    return {
+        badge: paymentStatusBadgeClass(ps),
+        text: method + " · " + formatFee(amt) + " · " + ps + refPart
+    };
+}
+
+function generateFawryCode() {
+    const merch = ((paymentSettings && paymentSettings.fawry_merchant_code) || "78842").replace(/\s+/g, "");
+    const rand = Math.floor(100000 + Math.random() * 900000);
+    return "FWR-" + merch + "-" + rand;
+}
+
+function updatePatientBookingFeeUI() {
+    const docSel = document.getElementById("pb-doctor");
+    const doc = docSel ? findById(doctors, docSel.value) : null;
+    const fee = doctorFee(doc);
+    const pill = document.getElementById("pb-fee-pill");
+    if (pill) pill.textContent = formatFee(fee);
+    const submitBtn = document.getElementById("pb-submit");
+    if (submitBtn) {
+        submitBtn.textContent = t("bookAppointmentAction") + " · " + formatFee(fee);
+    }
+}
+
+function syncPaymentCheckoutUI() {
+    const ps = paymentSettings || {};
+    const ipaTarget = document.getElementById("pb-instapay-target");
+    if (ipaTarget) ipaTarget.textContent = ps.instapay_handle || "healthhub@instapay";
+
+    const ipaPhoneRow = document.getElementById("pb-instapay-phone-row");
+    if (ipaPhoneRow) {
+        if (ps.instapay_phone) {
+            ipaPhoneRow.textContent = "Phone: " + ps.instapay_phone;
+            ipaPhoneRow.hidden = false;
+        } else {
+            ipaPhoneRow.hidden = true;
+        }
+    }
+
+    const vfTarget = document.getElementById("pb-vodafone-target");
+    if (vfTarget) vfTarget.textContent = ps.vodafone_cash_number || "01000000000";
+
+    const fawryMerch = document.getElementById("pb-fawry-merchant");
+    if (fawryMerch) fawryMerch.textContent = "Merchant Code: " + (ps.fawry_merchant_code || "78842");
+
+    if (!generatedFawryCode) generatedFawryCode = generateFawryCode();
+    const fawryCodeEl = document.getElementById("pb-fawry-code");
+    if (fawryCodeEl) fawryCodeEl.textContent = generatedFawryCode;
+
+    const visaNoteEl = document.getElementById("pb-visa-note");
+    if (visaNoteEl && ps.visa_note) visaNoteEl.textContent = ps.visa_note;
+
+    updatePatientBookingFeeUI();
+}
+
+function selectPaymentMethod(method) {
+    selectedPayMethod = method || "Visa";
+    document.querySelectorAll("#pb-pay-methods .pay-method-tile").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.pay === selectedPayMethod);
+    });
+    setHidden("pb-pay-visa", selectedPayMethod !== "Visa");
+    setHidden("pb-pay-instapay", selectedPayMethod !== "InstaPay");
+    setHidden("pb-pay-fawry", selectedPayMethod !== "Fawry");
+    setHidden("pb-pay-vodafone", selectedPayMethod !== "Vodafone Cash");
+    if (selectedPayMethod === "Fawry" && !generatedFawryCode) {
+        generatedFawryCode = generateFawryCode();
+    }
+    syncPaymentCheckoutUI();
+}
+
+document.querySelectorAll("#pb-pay-methods .pay-method-tile").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        selectPaymentMethod(btn.dataset.pay);
+    });
+});
+
+// Auto-format Visa card number & MM/YY expiry cleanly on desktop & mobile
+const visaNumInput = document.getElementById("pb-visa-number");
+if (visaNumInput) {
+    visaNumInput.addEventListener("input", function () {
+        const digits = this.value.replace(/\D/g, "").slice(0, 16);
+        this.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+}
+const visaExpInput = document.getElementById("pb-visa-exp");
+if (visaExpInput) {
+    visaExpInput.addEventListener("input", function () {
+        const digits = this.value.replace(/\D/g, "").slice(0, 4);
+        this.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+    });
+}
+
+function wireCopyTarget(btnId, sourceId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+        const src = document.getElementById(sourceId);
+        const val = src ? src.textContent.trim() : "";
+        if (!val) return;
+        const orig = btn.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).catch(function () {});
+        }
+        btn.textContent = "✓ Copied";
+        setTimeout(function () { btn.textContent = orig; }, 1400);
+    });
+}
+wireCopyTarget("pb-copy-instapay", "pb-instapay-target");
+wireCopyTarget("pb-copy-fawry", "pb-fawry-code");
+wireCopyTarget("pb-copy-vodafone", "pb-vodafone-target");
+
+function validateAndBuildPayment(feeAmount) {
+    const method = selectedPayMethod || "Visa";
+    let ref = "";
+
+    if (method === "Visa") {
+        const holder = (document.getElementById("pb-visa-name").value || "").trim();
+        const cardDigits = (document.getElementById("pb-visa-number").value || "").replace(/\D/g, "");
+        const exp = (document.getElementById("pb-visa-exp").value || "").trim();
+        const cvv = (document.getElementById("pb-visa-cvv").value || "").replace(/\D/g, "");
+
+        if (!holder) return { error: "Please enter the Visa cardholder name." };
+        if (cardDigits.length < 13 || cardDigits.length > 19) return { error: "Please enter a valid 16-digit Visa card number." };
+        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)) return { error: "Please enter a valid expiry date (MM/YY)." };
+        if (cvv.length < 3 || cvv.length > 4) return { error: "Please enter a valid 3 or 4 digit CVV." };
+
+        // Security: NEVER save full card number or CVV — only masked last 4 digits!
+        ref = "VISA •••• " + cardDigits.slice(-4);
+    } else if (method === "InstaPay") {
+        const ipaRef = (document.getElementById("pb-instapay-ref").value || "").trim();
+        if (!ipaRef) return { error: "Please enter your InstaPay address or transaction reference." };
+        ref = ipaRef;
+    } else if (method === "Fawry") {
+        const customRef = (document.getElementById("pb-fawry-ref").value || "").trim();
+        if (!generatedFawryCode) generatedFawryCode = generateFawryCode();
+        ref = customRef || generatedFawryCode;
+    } else if (method === "Vodafone Cash") {
+        const vfRef = (document.getElementById("pb-vodafone-ref").value || "").trim();
+        if (!vfRef) return { error: "Please enter your Vodafone Cash wallet number or transfer reference." };
+        ref = vfRef;
+    }
+
+    return {
+        payment_method: method,
+        payment_amount: feeAmount,
+        payment_status: "Pending",
+        payment_ref: ref
+    };
+}
+
+function clearPatientPaymentInputs() {
+    ["pb-visa-name", "pb-visa-number", "pb-visa-exp", "pb-visa-cvv", "pb-instapay-ref", "pb-fawry-ref", "pb-vodafone-ref"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+    generatedFawryCode = generateFawryCode();
+    syncPaymentCheckoutUI();
+}
 
 document.getElementById("pp-book-form").addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -3317,6 +3618,11 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
     if (!selectedBookingDate) return showError("pb-error", "Please choose an available day.");
     if (!selectedBookingTime) return showError("pb-error", "Please click an available time slot.");
 
+    const docObj = findById(doctors, doctorId);
+    const feeAmount = doctorFee(docObj);
+    const payCheck = validateAndBuildPayment(feeAmount);
+    if (payCheck.error) return showError("pb-error", payCheck.error);
+
     const bookedDate = selectedBookingDate;
     const bookedTime = selectedBookingTime;
     const locIdVal = selectedBookingLocationId ? Number(selectedBookingLocationId) : null;
@@ -3330,7 +3636,11 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
         reason: reason,
         status: "Scheduled",
         report: "",
-        notes: ""
+        notes: "",
+        payment_method: payCheck.payment_method,
+        payment_amount: payCheck.payment_amount,
+        payment_status: payCheck.payment_status,
+        payment_ref: payCheck.payment_ref
     });
 
     if (res.error) return showError("pb-error", res.error.message);
@@ -3339,9 +3649,10 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
         otherEl.value = "";
         otherEl.hidden = true;
     }
+    clearPatientPaymentInputs();
     selectedBookingTime = "";
     const locLabel = locIdVal ? " at " + locationName(locIdVal) : "";
-    showInfo("pb-info", res.offline ? t("savedOfflineMsg") : ("Appointment booked for " + bookedDate + " at " + format12Hour(bookedTime) + locLabel + "!"));
+    showInfo("pb-info", res.offline ? t("savedOfflineMsg") : ("Appointment booked for " + bookedDate + " at " + format12Hour(bookedTime) + locLabel + " (" + payCheck.payment_method + " · " + formatFee(payCheck.payment_amount) + ")!"));
     lastDataHash = "";
     await loadAll();
 });
@@ -3664,7 +3975,7 @@ function renderDoctorPortal() {
     const body = document.getElementById("dp-appts-body");
     body.innerHTML = "";
     if (filtered.length === 0) {
-        addRow(body, ["—", "No appointments found.", "", "", "", "", "", "", "", "", ""]);
+        addRow(body, ["—", "No appointments found.", "", "", "", "", "", "", "", "", "", ""]);
     } else {
         filtered.forEach(function (a) {
             const p = findById(patients, a.patient_id);
@@ -3710,6 +4021,7 @@ function renderDoctorPortal() {
                     vitals,
                     a.reason || "—",
                     { badge: badgeCls, text: st },
+                    formatApptPaymentCell(a),
                     a.report ? a.report : "—",
                     a.notes ? a.notes : "—"
                 ],
@@ -4144,11 +4456,13 @@ function openDoctorModal(d) {
         document.getElementById("d-name").value = editingDoctor.name;
         document.getElementById("d-age").value = editingDoctor.age;
         document.getElementById("d-spec").value = editingDoctor.specialty;
+        document.getElementById("d-fee").value = doctorFee(editingDoctor);
         document.getElementById("d-submit-btn").textContent = "Save Changes";
     } else {
         document.getElementById("dm-doctor-title").textContent = "Add New Doctor";
         document.getElementById("doctor-form").reset();
         document.getElementById("d-id").value = "";
+        document.getElementById("d-fee").value = "300";
         document.getElementById("d-submit-btn").textContent = "Add Doctor";
     }
     setHidden("doctor-modal", false);
@@ -4308,7 +4622,7 @@ function renderDoctors() {
         : doctors;
 
     if (filtered.length === 0) {
-        addRow(body, ["—", doctorSearchQuery ? "No matching doctors found." : "No doctors yet.", "", "", "", ""]);
+        addRow(body, ["—", doctorSearchQuery ? "No matching doctors found." : "No doctors yet.", "", "", "", "", ""]);
         return;
     }
     filtered.forEach(function (d) {
@@ -4322,7 +4636,7 @@ function renderDoctors() {
         }
         addRow(
             body,
-            [d.id, d.name, d.age, d.specialty, doctorScheduleSummary(d.id)],
+            [d.id, d.name, d.age, d.specialty, formatFee(doctorFee(d)), doctorScheduleSummary(d.id)],
             actions
         );
     });
@@ -4349,16 +4663,18 @@ document.getElementById("doctor-form").addEventListener("submit", async function
     const name = document.getElementById("d-name").value.trim();
     const age = num("d-age");
     const spec = document.getElementById("d-spec").value.trim();
+    const fee = num("d-fee");
 
     if (name === "") return showError("d-form-error", "Name cannot be empty.");
     if (!Number.isInteger(age) || age < 0 || age > 120) return showError("d-form-error", "Age must be a whole number between 0 and 120.");
     if (spec === "") return showError("d-form-error", "Specialty cannot be empty.");
+    if (Number.isNaN(fee) || fee < 0) return showError("d-form-error", "Consultation fee must be 0 or greater.");
 
     let result;
     if (editingDoctor) {
-        result = await dbMutate("doctors", "update", { name: name, age: age, specialty: spec }, "id", editingDoctor.id);
+        result = await dbMutate("doctors", "update", { name: name, age: age, specialty: spec, consultation_fee: fee }, "id", editingDoctor.id);
     } else {
-        result = await dbMutate("doctors", "insert", { name: name, age: age, specialty: spec });
+        result = await dbMutate("doctors", "insert", { name: name, age: age, specialty: spec, consultation_fee: fee });
     }
 
     if (result.error) return showError("d-form-error", result.error.message);
@@ -4399,6 +4715,12 @@ async function openApptModal(a) {
         document.getElementById("a-date").value = editingAppt.date;
         document.getElementById("a-reason").value = editingAppt.reason || "";
         document.getElementById("a-status").value = editingAppt.status || "Scheduled";
+        document.getElementById("a-pay-method").value = editingAppt.payment_method || "Visa";
+        document.getElementById("a-pay-amount").value = editingAppt.payment_amount != null && Number(editingAppt.payment_amount) > 0
+            ? editingAppt.payment_amount
+            : doctorFee(findById(doctors, editingAppt.doctor_id));
+        document.getElementById("a-pay-status").value = editingAppt.payment_status || "Pending";
+        document.getElementById("a-pay-ref").value = editingAppt.payment_ref || "";
         document.getElementById("a-report").value = editingAppt.report || "";
         document.getElementById("a-notes").value = editingAppt.notes || "";
         document.getElementById("a-submit-btn").textContent = "Save Changes";
@@ -4407,6 +4729,11 @@ async function openApptModal(a) {
         document.getElementById("am-appt-title").textContent = "Book Appointment";
         document.getElementById("appt-form").reset();
         fillApptSelects();
+        const firstDoc = findById(doctors, document.getElementById("a-doctor").value);
+        document.getElementById("a-pay-method").value = "Visa";
+        document.getElementById("a-pay-amount").value = doctorFee(firstDoc);
+        document.getElementById("a-pay-status").value = "Pending";
+        document.getElementById("a-pay-ref").value = "";
         document.getElementById("a-submit-btn").textContent = "Book Appointment";
         await refreshTimeSlots("a-doctor", "a-date", "a-time", "a-avail-hint", null, "a-location");
     }
@@ -4425,9 +4752,27 @@ document.getElementById("a-cancel").addEventListener("click", closeApptModal);
 
 ["a-doctor", "a-date", "a-location"].forEach(function (id) {
     document.getElementById(id).addEventListener("change", function () {
+        if (id === "a-doctor" && !editingAppt) {
+            const dObj = findById(doctors, document.getElementById("a-doctor").value);
+            if (dObj) document.getElementById("a-pay-amount").value = doctorFee(dObj);
+        }
         refreshTimeSlots("a-doctor", "a-date", "a-time", "a-avail-hint", editingAppt ? hhmm(editingAppt.appt_time) : null, "a-location");
     });
 });
+
+async function markAppointmentPayment(a, newStatus) {
+    if (!a || !canCurrentAdminEdit()) return;
+    const res = await dbMutate("appointments", "update", { payment_status: newStatus }, "id", a.id);
+    if (res.error) {
+        showError("a-error", res.error.message);
+        showError("pay-tx-error", res.error.message);
+        return;
+    }
+    showError("a-error", "");
+    showError("pay-tx-error", "");
+    lastDataHash = "";
+    await loadAll();
+}
 
 function renderAppointments() {
     const canEdit = canCurrentAdminEdit();
@@ -4436,7 +4781,7 @@ function renderAppointments() {
     const body = document.getElementById("a-body");
     body.innerHTML = "";
     if (appointments.length === 0) {
-        addRow(body, ["—", "No appointments yet.", "", "", "", "", "", "", "", "", ""]);
+        addRow(body, ["—", "No appointments yet.", "", "", "", "", "", "", "", "", "", ""]);
         return;
     }
     appointments.forEach(function (a) {
@@ -4447,6 +4792,7 @@ function renderAppointments() {
         const isDone = st === "Completed";
         const isCancelled = st === "Cancelled";
         const badgeCls = isDone ? "completed" : (isCancelled ? "danger" : "scheduled");
+        const payStatus = a.payment_status || "Pending";
         const actions = [];
         if (canEdit) {
             if (!isCancelled) {
@@ -4454,6 +4800,19 @@ function renderAppointments() {
                     label: isDone ? "Report & Notes" : "Complete",
                     className: "success",
                     onClick: function () { openDoctorReport(a); }
+                });
+            }
+            if (payStatus !== "Paid") {
+                actions.push({
+                    label: t("markPaidAction"),
+                    className: "success",
+                    onClick: function () { markAppointmentPayment(a, "Paid"); }
+                });
+            } else {
+                actions.push({
+                    label: t("markRefundedAction"),
+                    className: "danger",
+                    onClick: function () { markAppointmentPayment(a, "Refunded"); }
                 });
             }
             if (st === "Scheduled") {
@@ -4483,6 +4842,7 @@ function renderAppointments() {
                 d ? "Dr. " + d.name : a.doctor_id,
                 a.reason || "—",
                 { badge: badgeCls, text: st },
+                formatApptPaymentCell(a),
                 a.report ? a.report : "—",
                 a.notes ? a.notes : "—"
             ],
@@ -4507,6 +4867,11 @@ document.getElementById("appt-form").addEventListener("submit", async function (
     const apptTime = document.getElementById("a-time").value;
     const reason = document.getElementById("a-reason").value.trim();
     const status = document.getElementById("a-status").value;
+    const payMethod = document.getElementById("a-pay-method").value || "Visa";
+    const payAmountRaw = num("a-pay-amount");
+    const payAmount = Number.isNaN(payAmountRaw) || payAmountRaw < 0 ? doctorFee(findById(doctors, doctorId)) : payAmountRaw;
+    const payStatus = document.getElementById("a-pay-status").value || "Pending";
+    const payRef = document.getElementById("a-pay-ref").value.trim();
     const report = document.getElementById("a-report").value.trim();
     const notes = document.getElementById("a-notes").value.trim();
 
@@ -4530,6 +4895,10 @@ document.getElementById("appt-form").addEventListener("submit", async function (
         appt_time: apptTime,
         reason: reason,
         status: status,
+        payment_method: payMethod,
+        payment_amount: payAmount,
+        payment_status: payStatus,
+        payment_ref: payRef,
         report: report,
         notes: notes
     };
@@ -4564,6 +4933,167 @@ document.getElementById("appt-form").addEventListener("submit", async function (
     lastDataHash = "";
     await loadAll();
 });
+
+/* ---------------- ADMIN: PAYMENTS & CLINIC RECEIVING ACCOUNTS ---------------- */
+
+function renderPaymentsAdmin() {
+    const canEdit = canCurrentAdminEdit();
+    const ps = paymentSettings || {};
+
+    const ipaEl = document.getElementById("ps-instapay-handle");
+    const ipaPhoneEl = document.getElementById("ps-instapay-phone");
+    const vfEl = document.getElementById("ps-vodafone-number");
+    const fawryEl = document.getElementById("ps-fawry-code");
+    const visaNoteEl = document.getElementById("ps-visa-note");
+    const saveBtn = document.getElementById("ps-save-btn");
+
+    if (ipaEl && document.activeElement !== ipaEl) ipaEl.value = ps.instapay_handle || "";
+    if (ipaPhoneEl && document.activeElement !== ipaPhoneEl) ipaPhoneEl.value = ps.instapay_phone || "";
+    if (vfEl && document.activeElement !== vfEl) vfEl.value = ps.vodafone_cash_number || "";
+    if (fawryEl && document.activeElement !== fawryEl) fawryEl.value = ps.fawry_merchant_code || "";
+    if (visaNoteEl && document.activeElement !== visaNoteEl) visaNoteEl.value = ps.visa_note || "";
+
+    [ipaEl, ipaPhoneEl, vfEl, fawryEl, visaNoteEl].forEach(function (el) {
+        if (el) el.disabled = !canEdit;
+    });
+    if (saveBtn) saveBtn.hidden = !canEdit;
+
+    let totalPaid = 0;
+    let totalPending = 0;
+    let paidCount = 0;
+    const methodCounts = { "Visa": 0, "InstaPay": 0, "Fawry": 0, "Vodafone Cash": 0 };
+
+    appointments.forEach(function (a) {
+        const amt = a.payment_amount != null && Number(a.payment_amount) > 0
+            ? Number(a.payment_amount)
+            : doctorFee(findById(doctors, a.doctor_id));
+        const st = a.payment_status || "Pending";
+        const m = a.payment_method || "Visa";
+        if (methodCounts[m] != null) methodCounts[m]++;
+        if (st === "Paid") {
+            totalPaid += amt;
+            paidCount++;
+        } else if (st === "Pending" && (a.status || "Scheduled") !== "Cancelled") {
+            totalPending += amt;
+        }
+    });
+
+    const statsGrid = document.getElementById("pay-stats");
+    if (statsGrid) {
+        statsGrid.innerHTML = "";
+        const topMethod = Object.keys(methodCounts).sort(function (x, y) { return methodCounts[y] - methodCounts[x]; })[0] || "Visa";
+        [
+            ["Collected (Paid)", formatFee(totalPaid)],
+            ["Pending Verification", formatFee(totalPending)],
+            ["Paid Appointments", String(paidCount)],
+            ["Top Method", topMethod + " (" + (methodCounts[topMethod] || 0) + ")"]
+        ].forEach(function (pair) {
+            const card = document.createElement("div");
+            card.className = "report-stat";
+            const label = document.createElement("small");
+            label.textContent = pair[0];
+            const val = document.createElement("strong");
+            val.textContent = pair[1];
+            card.appendChild(label);
+            card.appendChild(val);
+            statsGrid.appendChild(card);
+        });
+    }
+
+    const body = document.getElementById("pay-tx-body");
+    if (!body) return;
+    body.innerHTML = "";
+    const filtered = appointments.filter(function (a) {
+        if (payTxFilter === "All") return true;
+        return (a.payment_status || "Pending") === payTxFilter;
+    });
+
+    if (filtered.length === 0) {
+        addRow(body, ["—", "No payment records found.", "", "", "", "", "", "", ""]);
+        return;
+    }
+
+    filtered.forEach(function (a) {
+        const p = findById(patients, a.patient_id);
+        const d = findById(doctors, a.doctor_id);
+        const amt = a.payment_amount != null && Number(a.payment_amount) > 0
+            ? Number(a.payment_amount)
+            : doctorFee(d);
+        const psVal = a.payment_status || "Pending";
+        const actions = [];
+        if (canEdit) {
+            if (psVal !== "Paid") {
+                actions.push({
+                    label: t("markPaidAction"),
+                    className: "success",
+                    onClick: function () { markAppointmentPayment(a, "Paid"); }
+                });
+            }
+            if (psVal !== "Refunded") {
+                actions.push({
+                    label: t("markRefundedAction"),
+                    className: "danger",
+                    onClick: function () { markAppointmentPayment(a, "Refunded"); }
+                });
+            }
+            actions.push({ label: "Edit", onClick: function () { openApptModal(a); } });
+        }
+        addRow(
+            body,
+            [
+                "#" + a.id,
+                a.date,
+                p ? p.name + " (" + p.id + ")" : a.patient_id,
+                d ? "Dr. " + d.name : a.doctor_id,
+                a.payment_method || "Visa",
+                formatFee(amt),
+                a.payment_ref || "—",
+                { badge: paymentStatusBadgeClass(psVal), text: psVal }
+            ],
+            actions
+        );
+    });
+}
+
+document.querySelectorAll("#pay-tx-filters button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        payTxFilter = btn.dataset.pfilter || "All";
+        document.querySelectorAll("#pay-tx-filters button").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+        });
+        renderPaymentsAdmin();
+    });
+});
+
+const paySettingsForm = document.getElementById("pay-settings-form");
+if (paySettingsForm) {
+    paySettingsForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!canCurrentAdminEdit()) return;
+        showError("ps-error", "");
+        showInfo("ps-info", "");
+
+        const payload = {
+            id: 1,
+            instapay_handle: document.getElementById("ps-instapay-handle").value.trim(),
+            instapay_phone: document.getElementById("ps-instapay-phone").value.trim(),
+            vodafone_cash_number: document.getElementById("ps-vodafone-number").value.trim(),
+            fawry_merchant_code: document.getElementById("ps-fawry-code").value.trim() || "78842",
+            visa_note: document.getElementById("ps-visa-note").value.trim(),
+            currency: "EGP",
+            updated_at: new Date().toISOString()
+        };
+
+        const { error } = await db.from("payment_settings").upsert(payload, { onConflict: "id" });
+        if (error) return showError("ps-error", error.message);
+
+        paymentSettings = payload;
+        syncPaymentCheckoutUI();
+        showInfo("ps-info", "Payment accounts saved and updated for all patients!");
+        lastDataHash = "";
+        await loadAll();
+    });
+}
 
 /* ---------------- ADMIN: CLINIC LOCATIONS (GPS + SEARCH + GOOGLE MAPS) ---------------- */
 

@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=24">
+    <link rel="stylesheet" href="style.css?v=25">
 </head>
 <body data-bg="auth">
 
@@ -350,7 +350,7 @@
                         <div id="pb-times" class="time-grid"></div>
                     </div>
 
-                    <!-- Step 5: Optional Reason & Submit -->
+                    <!-- Step 5: Optional Reason -->
                     <div class="booking-step booking-submit">
                         <select id="pb-reason">
                             <option value="" data-i18n="reasonOptional">Reason (optional)</option>
@@ -363,7 +363,122 @@
                             <option value="Other" data-i18n="reasonOther">Other (write custom)</option>
                         </select>
                         <input id="pb-reason-other" placeholder="Write your reason (optional)" data-i18n-placeholder="writeReasonPlaceholder" hidden>
-                        <button type="submit" id="pb-submit" data-i18n="bookAppointmentAction">Book appointment</button>
+                    </div>
+
+                    <!-- Step 6: Payment Method (Visa, InstaPay, Fawry, Vodafone Cash) -->
+                    <div class="booking-step pay-step-card">
+                        <div class="step-head-row">
+                            <label class="field-label" data-i18n="step6Payment">6. Choose Payment Method</label>
+                            <span id="pb-fee-pill" class="badge completed">300 EGP</span>
+                        </div>
+                        <div id="pb-pay-methods" class="pay-methods-grid">
+                            <button type="button" class="pay-method-tile active" data-pay="Visa">
+                                <span class="pay-icon pay-icon-visa">&#128179;</span>
+                                <span class="pay-tile-text">
+                                    <strong>Visa</strong>
+                                    <small data-i18n="payVisaSub">Debit / Credit Card</small>
+                                </span>
+                            </button>
+                            <button type="button" class="pay-method-tile" data-pay="InstaPay">
+                                <span class="pay-icon pay-icon-instapay">&#9889;</span>
+                                <span class="pay-tile-text">
+                                    <strong>InstaPay</strong>
+                                    <small data-i18n="payInstaPaySub">Instant Bank Transfer</small>
+                                </span>
+                            </button>
+                            <button type="button" class="pay-method-tile" data-pay="Fawry">
+                                <span class="pay-icon pay-icon-fawry">&#127978;</span>
+                                <span class="pay-tile-text">
+                                    <strong>Fawry</strong>
+                                    <small data-i18n="payFawrySub">Fawry Code / Outlet</small>
+                                </span>
+                            </button>
+                            <button type="button" class="pay-method-tile" data-pay="Vodafone Cash">
+                                <span class="pay-icon pay-icon-vfcash">&#128241;</span>
+                                <span class="pay-tile-text">
+                                    <strong>Vodafone Cash</strong>
+                                    <small data-i18n="payVodafoneSub">Mobile Wallet</small>
+                                </span>
+                            </button>
+                        </div>
+
+                        <div id="pb-pay-details" class="pay-details-box">
+                            <!-- Visa Panel -->
+                            <div id="pb-pay-visa" class="pay-panel">
+                                <div class="pay-grid-2">
+                                    <div class="field-item">
+                                        <label class="field-label" for="pb-visa-name" data-i18n="cardholderName">Cardholder Name</label>
+                                        <input id="pb-visa-name" type="text" autocomplete="cc-name" placeholder="Name on card">
+                                    </div>
+                                    <div class="field-item">
+                                        <label class="field-label" for="pb-visa-number" data-i18n="cardNumber">Card Number</label>
+                                        <input id="pb-visa-number" type="text" inputmode="numeric" maxlength="19" autocomplete="cc-number" placeholder="4532 0000 0000 0000">
+                                    </div>
+                                </div>
+                                <div class="pay-grid-2">
+                                    <div class="field-item">
+                                        <label class="field-label" for="pb-visa-exp" data-i18n="cardExpiry">Expiry (MM/YY)</label>
+                                        <input id="pb-visa-exp" type="text" inputmode="numeric" maxlength="5" autocomplete="cc-exp" placeholder="08/28">
+                                    </div>
+                                    <div class="field-item">
+                                        <label class="field-label" for="pb-visa-cvv">CVV</label>
+                                        <input id="pb-visa-cvv" type="password" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="123">
+                                    </div>
+                                </div>
+                                <small id="pb-visa-note" class="muted">Visa / Mastercard checkout. Only the last 4 digits are saved for clinic verification.</small>
+                            </div>
+
+                            <!-- InstaPay Panel -->
+                            <div id="pb-pay-instapay" class="pay-panel" hidden>
+                                <div class="pay-copy-row">
+                                    <div>
+                                        <small class="muted" data-i18n="sendToInstapay">Send via InstaPay to:</small>
+                                        <strong id="pb-instapay-target">healthhub@instapay</strong>
+                                        <div id="pb-instapay-phone-row" class="muted" style="font-size:12px;" hidden></div>
+                                    </div>
+                                    <button type="button" id="pb-copy-instapay" class="cancel small-btn" data-i18n="copyBtn">Copy</button>
+                                </div>
+                                <div class="field-item">
+                                    <label class="field-label" for="pb-instapay-ref" data-i18n="instapayRefLabel">Your InstaPay Address or Transaction Ref</label>
+                                    <input id="pb-instapay-ref" type="text" placeholder="e.g. ahmed@instapay or Ref #849201">
+                                </div>
+                            </div>
+
+                            <!-- Fawry Panel -->
+                            <div id="pb-pay-fawry" class="pay-panel" hidden>
+                                <div class="pay-copy-row">
+                                    <div>
+                                        <small class="muted" data-i18n="fawryCodeLabel">Your Fawry Reference Code:</small>
+                                        <strong id="pb-fawry-code">FWR-78842-000000</strong>
+                                        <div id="pb-fawry-merchant" class="muted" style="font-size:12px;">Merchant Code: 78842</div>
+                                    </div>
+                                    <button type="button" id="pb-copy-fawry" class="cancel small-btn" data-i18n="copyBtn">Copy</button>
+                                </div>
+                                <div class="field-item">
+                                    <label class="field-label" for="pb-fawry-ref" data-i18n="fawryReceiptLabel">Fawry Receipt Number (optional — if already paid)</label>
+                                    <input id="pb-fawry-ref" type="text" placeholder="Leave blank to use generated Fawry code above">
+                                </div>
+                            </div>
+
+                            <!-- Vodafone Cash Panel -->
+                            <div id="pb-pay-vodafone" class="pay-panel" hidden>
+                                <div class="pay-copy-row">
+                                    <div>
+                                        <small class="muted" data-i18n="sendToVodafone">Transfer via Vodafone Cash to:</small>
+                                        <strong id="pb-vodafone-target">01000000000</strong>
+                                    </div>
+                                    <button type="button" id="pb-copy-vodafone" class="cancel small-btn" data-i18n="copyBtn">Copy</button>
+                                </div>
+                                <div class="field-item">
+                                    <label class="field-label" for="pb-vodafone-ref" data-i18n="vodafoneRefLabel">Your Vodafone Cash Number or Transfer Ref</label>
+                                    <input id="pb-vodafone-ref" type="text" inputmode="tel" placeholder="e.g. 010XXXXXXXX or Ref #">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pay-submit-row">
+                            <button type="submit" id="pb-submit" class="accent-btn" data-i18n="bookAppointmentAction">Book appointment</button>
+                        </div>
                     </div>
                 </form>
 
@@ -373,7 +488,7 @@
                 <h3 data-i18n="myApptsReports">My Appointments &amp; Doctor Reports</h3>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colDoctorReport">Doctor's Report</th><th></th></tr></thead>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colPayment">Payment</th><th data-i18n="colDoctorReport">Doctor's Report</th><th></th></tr></thead>
                         <tbody id="pp-appts-body"></tbody>
                     </table>
                 </div>
@@ -462,7 +577,7 @@
                 <p id="dp-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colPatient">Patient</th><th data-i18n="colVitals">Vitals</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colReport">Report</th><th data-i18n="colNotes">Notes</th><th></th></tr></thead>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colPatient">Patient</th><th data-i18n="colVitals">Vitals</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colPayment">Payment</th><th data-i18n="colReport">Report</th><th data-i18n="colNotes">Notes</th><th></th></tr></thead>
                         <tbody id="dp-appts-body"></tbody>
                     </table>
                 </div>
@@ -552,7 +667,7 @@
                 <p id="d-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colSchedule">Schedule &amp; Locations</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colFee">Fee</th><th data-i18n="colSchedule">Schedule &amp; Locations</th><th></th></tr></thead>
                         <tbody id="d-body"></tbody>
                     </table>
                 </div>
@@ -569,8 +684,73 @@
                 <p id="a-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colPatient">Patient</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colReport">Report</th><th data-i18n="colNotes">Notes</th><th></th></tr></thead>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colTime">Time</th><th data-i18n="colLocation">Location</th><th data-i18n="colPatient">Patient</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colReason">Reason</th><th data-i18n="colStatus">Status</th><th data-i18n="colPayment">Payment</th><th data-i18n="colReport">Report</th><th data-i18n="colNotes">Notes</th><th></th></tr></thead>
                         <tbody id="a-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="payments-sec" hidden>
+                <div class="section-head">
+                    <div>
+                        <h2 data-i18n="adminPaymentsTitle">&#128179; Payments (Admin)</h2>
+                        <p class="muted" data-i18n="adminPaymentsSub">Configure Visa, InstaPay, Fawry &amp; Vodafone Cash receiving accounts and verify appointment payments.</p>
+                    </div>
+                </div>
+
+                <div id="pay-stats" class="report-grid"></div>
+
+                <div id="pay-settings-card" class="dash-card" style="margin-bottom:16px;">
+                    <div class="dash-card-head">
+                        <h3 data-i18n="clinicPayAccountsTitle">&#127974; Clinic Receiving Accounts</h3>
+                    </div>
+                    <form id="pay-settings-form" class="modal-form">
+                        <div class="pay-grid-2">
+                            <div class="field-item">
+                                <label class="field-label" for="ps-instapay-handle" data-i18n="instapayHandleLabel">InstaPay Address (IPA)</label>
+                                <input id="ps-instapay-handle" placeholder="e.g. healthhub@instapay">
+                            </div>
+                            <div class="field-item">
+                                <label class="field-label" for="ps-instapay-phone" data-i18n="instapayPhoneLabel">InstaPay Phone (optional)</label>
+                                <input id="ps-instapay-phone" placeholder="e.g. 010XXXXXXXX">
+                            </div>
+                        </div>
+                        <div class="pay-grid-2">
+                            <div class="field-item">
+                                <label class="field-label" for="ps-vodafone-number" data-i18n="vodafoneWalletLabel">Vodafone Cash Wallet Number</label>
+                                <input id="ps-vodafone-number" placeholder="e.g. 010XXXXXXXX">
+                            </div>
+                            <div class="field-item">
+                                <label class="field-label" for="ps-fawry-code" data-i18n="fawryMerchantLabel">Fawry Merchant Code</label>
+                                <input id="ps-fawry-code" placeholder="e.g. 78842">
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="field-label" for="ps-visa-note" data-i18n="visaNoteLabel">Visa Checkout Note</label>
+                            <input id="ps-visa-note" placeholder="Shown under the Visa card form">
+                        </div>
+                        <p id="ps-error" class="error"></p>
+                        <p id="ps-info" class="info"></p>
+                        <div class="auth-actions">
+                            <button type="submit" id="ps-save-btn" class="accent-btn" data-i18n="savePayAccountsBtn">Save Payment Accounts</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section-head" style="margin-bottom:10px;">
+                    <h3 style="margin:0;" data-i18n="payTransactionsTitle">Appointment Payments</h3>
+                    <div class="filter-pills" id="pay-tx-filters">
+                        <button type="button" data-pfilter="All" class="active" data-i18n="filterAll">All</button>
+                        <button type="button" data-pfilter="Pending" data-i18n="payStatusPending">Pending</button>
+                        <button type="button" data-pfilter="Paid" data-i18n="payStatusPaid">Paid</button>
+                        <button type="button" data-pfilter="Refunded" data-i18n="payStatusRefunded">Refunded</button>
+                    </div>
+                </div>
+                <p id="pay-tx-error" class="error"></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colPatient">Patient</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colPayMethod">Method</th><th data-i18n="colAmount">Amount</th><th data-i18n="colReference">Reference</th><th data-i18n="colStatus">Status</th><th></th></tr></thead>
+                        <tbody id="pay-tx-body"></tbody>
                     </table>
                 </div>
             </section>
@@ -698,6 +878,8 @@
                 <input id="d-age" type="number" placeholder="Age" required>
                 <label class="field-label">Specialty</label>
                 <input id="d-spec" placeholder="Specialty (e.g. Cardiology)" required>
+                <label class="field-label" data-i18n="consultationFeeLabel">Consultation Fee (EGP)</label>
+                <input id="d-fee" type="number" min="0" step="10" value="300" placeholder="e.g. 300" required>
                 <p id="d-form-error" class="error"></p>
                 <div class="auth-actions" style="margin-top:8px;">
                     <button type="submit" id="d-submit-btn">Add Doctor</button>
@@ -734,6 +916,36 @@
                     <option value="Completed">Completed</option>
                     <option value="Cancelled">Cancelled</option>
                 </select>
+                <div class="pay-grid-2">
+                    <div class="field-item">
+                        <label class="field-label" data-i18n="colPayMethod">Payment Method</label>
+                        <select id="a-pay-method">
+                            <option value="Visa">Visa</option>
+                            <option value="InstaPay">InstaPay</option>
+                            <option value="Fawry">Fawry</option>
+                            <option value="Vodafone Cash">Vodafone Cash</option>
+                        </select>
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" data-i18n="colAmount">Amount (EGP)</label>
+                        <input id="a-pay-amount" type="number" min="0" step="10" placeholder="300">
+                    </div>
+                </div>
+                <div class="pay-grid-2">
+                    <div class="field-item">
+                        <label class="field-label" data-i18n="colPayStatus">Payment Status</label>
+                        <select id="a-pay-status">
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Refunded">Refunded</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" data-i18n="colReference">Payment Reference</label>
+                        <input id="a-pay-ref" placeholder="Ref / Last 4 / Code">
+                    </div>
+                </div>
                 <label class="field-label">Doctor's Report (optional)</label>
                 <input id="a-report" placeholder="Doctor's report">
                 <label class="field-label">Clinical Notes (optional)</label>
@@ -880,7 +1092,7 @@
 
                 <div id="pm-doctor-fields" class="form-group-card" hidden>
                     <div class="form-group-title" data-i18n="profDetails">Professional Details</div>
-                    <div class="form-grid-2">
+                    <div class="form-grid-3">
                         <div class="field-item">
                             <label class="field-label" for="pm-d-age" data-i18n="ageYrs">Age (yrs)</label>
                             <input id="pm-d-age" type="number" min="0" max="120" placeholder="e.g. 35">
@@ -888,6 +1100,10 @@
                         <div class="field-item">
                             <label class="field-label" for="pm-d-spec" data-i18n="specialty">Specialty</label>
                             <input id="pm-d-spec" placeholder="e.g. Cardiology">
+                        </div>
+                        <div class="field-item">
+                            <label class="field-label" for="pm-d-fee" data-i18n="consultationFeeLabel">Consultation Fee (EGP)</label>
+                            <input id="pm-d-fee" type="number" min="0" step="10" placeholder="e.g. 300">
                         </div>
                     </div>
                 </div>
@@ -1077,6 +1293,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=24"></script>
+    <script src="script.js?v=25"></script>
 </body>
 </html>
