@@ -33,8 +33,11 @@ let appointments = [];
 let availability = [];
 let locations = [];
 let csContacts = [];
+let notifications = [];
 let adminRequests = [];
 let doctorFilter = "All";
+let patientSearchQuery = "";
+let doctorSearchQuery = "";
 
 let signupRole = "patient";
 let setupRole = "patient";
@@ -177,7 +180,22 @@ const I18N = {
         offlineModeMsg: "📡 Offline Mode — showing saved data",
         offlinePendingMsg: "pending sync",
         backOnlineSynced: "✅ Back online — all data synced!",
-        savedOfflineMsg: "Saved offline — will sync automatically when back online!"
+        savedOfflineMsg: "Saved offline — will sync automatically when back online!",
+        passwordRulePlaceholder: "Password (A-Z, a-z, 0-9, symbol)",
+        errStrongPassword: "Password must be 8+ characters using A–Z (uppercase & lowercase), a number (0–9), and a symbol (e.g. !@#$).",
+        errPasswordChars: "Password can only use English letters (A–Z, a–z), numbers (0–9), and symbols (no spaces).",
+        searchPatientsPlaceholder: "Search patients by ID (e.g. P1) or name...",
+        searchDoctorsPlaceholder: "Search doctors by ID (e.g. D1), name, or specialty...",
+        statusCancelled: "Cancelled",
+        cancelApptAction: "❌ Cancel Appointment",
+        notificationsTitle: "🔔 Notifications",
+        markAllRead: "Mark all read",
+        noNotifications: "No notifications yet.",
+        colPermission: "Edit Access",
+        canEditBadge: "Can Edit",
+        viewOnlyBadge: "View Only",
+        grantEditAction: "Grant Edit Access",
+        revokeEditAction: "Revoke Edit Access"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -292,7 +310,22 @@ const I18N = {
         offlineModeMsg: "📡 وضع عدم الاتصال — عرض البيانات المحفوظة",
         offlinePendingMsg: "بانتظار المزامنة",
         backOnlineSynced: "✅ عاد الاتصال — تمت مزامنة جميع البيانات!",
-        savedOfflineMsg: "تم الحفظ بدون إنترنت — ستتم المزامنة تلقائياً عند عودة الاتصال!"
+        savedOfflineMsg: "تم الحفظ بدون إنترنت — ستتم المزامنة تلقائياً عند عودة الاتصال!",
+        passwordRulePlaceholder: "كلمة المرور (A-Z، a-z، أرقام ورموز)",
+        errStrongPassword: "يجب أن تكون كلمة المرور 8 أحرف على الأقل وتحتوي على حرف كبير (A-Z) وحرف صغير (a-z) ورقم (0-9) ورمز مثل (!@#$).",
+        errPasswordChars: "يُسمح فقط بالأحرف الإنجليزية (A-Z, a-z) والأرقام والرموز بدون مسافات.",
+        searchPatientsPlaceholder: "ابحث عن مريض بالرقم (مثل P1) أو الاسم...",
+        searchDoctorsPlaceholder: "ابحث عن طبيب بالرقم (مثل D1) أو الاسم أو التخصص...",
+        statusCancelled: "ملغي",
+        cancelApptAction: "❌ إلغاء الموعد",
+        notificationsTitle: "🔔 الإشعارات",
+        markAllRead: "تحديد الكل كمقروء",
+        noNotifications: "لا توجد إشعارات بعد.",
+        colPermission: "صلاحية التعديل",
+        canEditBadge: "يملك التعديل",
+        viewOnlyBadge: "عرض فقط",
+        grantEditAction: "منح صلاحية التعديل",
+        revokeEditAction: "سحب صلاحية التعديل"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -715,6 +748,183 @@ function closeThemeMenu() {
     if (themeMenuEl) themeMenuEl.hidden = true;
 }
 
+/* ---------------- LIVE NOTIFICATIONS BELL & APPOINTMENT CANCELLATION ---------------- */
+
+const notifMenuEl = document.getElementById("notif-menu");
+
+function closeNotifMenu() {
+    if (notifMenuEl) notifMenuEl.hidden = true;
+}
+
+function renderNotifications() {
+    const unread = notifications.filter(function (n) { return !n.is_read; }).length;
+    ["desktop-notif-count", "mobile-notif-count"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = unread > 99 ? "99+" : String(unread);
+        el.hidden = unread === 0;
+    });
+
+    const list = document.getElementById("notif-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (notifications.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "muted";
+        empty.style.padding = "8px 4px";
+        empty.textContent = t("noNotifications");
+        list.appendChild(empty);
+        return;
+    }
+
+    notifications.slice(0, 20).forEach(function (n) {
+        const item = document.createElement("div");
+        item.className = "notif-item" + (n.is_read ? "" : " unread");
+        const title = document.createElement("strong");
+        title.textContent = n.title || "Notification";
+        const msg = document.createElement("div");
+        msg.textContent = n.message || "";
+        const time = document.createElement("small");
+        time.textContent = n.created_at ? new Date(n.created_at).toLocaleString() : "";
+        item.appendChild(title);
+        item.appendChild(msg);
+        item.appendChild(time);
+        list.appendChild(item);
+    });
+}
+
+function openNotifMenu(anchorBtn) {
+    if (!notifMenuEl) return;
+    closeRowMenu();
+    closeLangMenu();
+    closeThemeMenu();
+    renderNotifications();
+    notifMenuEl.hidden = false;
+
+    const rect = anchorBtn.getBoundingClientRect();
+    const menuW = notifMenuEl.offsetWidth || 320;
+    const menuH = notifMenuEl.offsetHeight || 220;
+
+    let left = document.documentElement.dir === "rtl" ? rect.left : rect.right - menuW;
+    if (left < 10) left = 10;
+    if (left + menuW > window.innerWidth - 10) left = window.innerWidth - menuW - 10;
+
+    let top = rect.bottom + 6;
+    if (top + menuH > window.innerHeight - 10) {
+        top = Math.max(10, rect.top - menuH - 6);
+    }
+    notifMenuEl.style.left = left + "px";
+    notifMenuEl.style.top = top + "px";
+}
+
+if (notifMenuEl) {
+    notifMenuEl.addEventListener("click", function (ev) { ev.stopPropagation(); });
+}
+
+["desktop-notif-btn", "mobile-notif-btn"].forEach(function (id) {
+    const btn = document.getElementById(id);
+    if (btn) {
+        btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (notifMenuEl && !notifMenuEl.hidden) closeNotifMenu();
+            else openNotifMenu(btn);
+        });
+    }
+});
+
+const markAllNotifBtn = document.getElementById("notif-mark-all");
+if (markAllNotifBtn) {
+    markAllNotifBtn.addEventListener("click", async function () {
+        if (!currentUser) return;
+        const unreadIds = notifications.filter(function (n) { return !n.is_read; }).map(function (n) { return n.id; });
+        if (unreadIds.length === 0) return;
+        notifications.forEach(function (n) { n.is_read = true; });
+        renderNotifications();
+        if (navigator.onLine) {
+            await db.from("notifications").update({ is_read: true }).eq("recipient_user_id", currentUser.id).eq("is_read", false);
+        }
+    });
+}
+
+async function sendCancellationEmail(toEmail, otherName, summary) {
+    if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) return;
+    if (!window.emailjs || !toEmail) return;
+    try {
+        window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            to_email: toEmail,
+            user_name: otherName || "Health Hub User",
+            user_role: "Appointment Cancelled",
+            user_id: "CANCELLED",
+            user_details: summary
+        });
+    } catch (err) {
+        console.warn("Cancellation email skipped:", err);
+    }
+}
+
+async function cancelAppointment(a) {
+    if (!a) return;
+    if (!navigator.onLine) {
+        alert("Please reconnect to the internet to cancel an appointment and notify the other party.");
+        return;
+    }
+    const reason = prompt("Cancel appointment #" + a.id + " (" + a.date + " at " + format12Hour(a.appt_time) + ")?\nOptional cancellation reason (or leave blank):");
+    if (reason === null) return;
+
+    const { data, error } = await db.rpc("cancel_appointment", {
+        p_appointment_id: a.id,
+        p_reason: reason.trim()
+    });
+
+    if (error) {
+        alert("Could not cancel: " + error.message);
+        return;
+    }
+
+    if (data && data.other_email) {
+        sendCancellationEmail(data.other_email, data.other_name, data.summary || ("Appointment #" + a.id + " was cancelled."));
+    }
+    lastDataHash = "";
+    await loadAll(false);
+}
+
+/* ---------------- ADMIN EDIT PERMISSION HELPER & PASSWORD RULES ---------------- */
+
+function canCurrentAdminEdit() {
+    if (!currentProfile || currentProfile.role !== "admin") return false;
+    return !!(currentProfile.is_primary_admin || currentProfile.can_edit === true);
+}
+
+function checkPasswordRules(pw) {
+    return {
+        upper: /[A-Z]/.test(pw),
+        lower: /[a-z]/.test(pw),
+        num: /[0-9]/.test(pw),
+        sym: /[^A-Za-z0-9\s]/.test(pw),
+        len: pw.length >= 8,
+        asciiOnly: /^[\x21-\x7E]*$/.test(pw)
+    };
+}
+
+function wirePasswordRuleChecklist(inputId, rulesBoxId) {
+    const input = document.getElementById(inputId);
+    const box = document.getElementById(rulesBoxId);
+    if (!input || !box) return;
+    const update = function () {
+        const r = checkPasswordRules(input.value);
+        box.querySelectorAll("span[data-rule]").forEach(function (el) {
+            const key = el.getAttribute("data-rule");
+            el.classList.toggle("ok", !!r[key]);
+        });
+    };
+    input.addEventListener("input", update);
+    update();
+}
+
+wirePasswordRuleChecklist("login-password", "login-pass-rules");
+wirePasswordRuleChecklist("su-password", "su-pass-rules");
+
 function openThemeMenu(anchorBtn) {
     if (!themeMenuEl) return;
     closeRowMenu();
@@ -977,9 +1187,9 @@ function openRowMenu(anchorBtn, actions) {
     rowMenuEl.style.top = top + "px";
 }
 
-document.addEventListener("click", function () { closeRowMenu(); closeLangMenu(); closeThemeMenu(); });
-window.addEventListener("scroll", function () { closeRowMenu(); closeLangMenu(); closeThemeMenu(); }, true);
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeRowMenu(); closeLangMenu(); closeThemeMenu(); } });
+document.addEventListener("click", function () { closeRowMenu(); closeLangMenu(); closeThemeMenu(); closeNotifMenu(); });
+window.addEventListener("scroll", function () { closeRowMenu(); closeLangMenu(); closeThemeMenu(); closeNotifMenu(); }, true);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeRowMenu(); closeLangMenu(); closeThemeMenu(); closeNotifMenu(); } });
 
 function addRow(tbody, cells, actions) {
     const tr = document.createElement("tr");
@@ -1270,6 +1480,10 @@ document.getElementById("login-form").addEventListener("submit", async function 
 
     const email = document.getElementById("login-email").value.trim();
     const password = document.getElementById("login-password").value;
+    const pr = checkPasswordRules(password);
+    if (!password || !pr.asciiOnly) {
+        return showError("auth-error", t("errPasswordChars"));
+    }
 
     const { error } = await db.auth.signInWithPassword({ email: email, password: password });
     if (error) showError("auth-error", error.message);
@@ -1282,8 +1496,15 @@ document.getElementById("signup-form").addEventListener("submit", async function
 
     const email = document.getElementById("su-email").value.trim();
     const password = document.getElementById("su-password").value;
-    if (!email || password.length < 6) {
-        return showError("auth-error", "Enter a valid email and a password of at least 6 characters.");
+    const pr = checkPasswordRules(password);
+    if (!email) {
+        return showError("auth-error", "Please enter a valid email.");
+    }
+    if (!pr.asciiOnly) {
+        return showError("auth-error", t("errPasswordChars"));
+    }
+    if (!pr.upper || !pr.lower || !pr.num || !pr.sym || !pr.len) {
+        return showError("auth-error", t("errStrongPassword"));
     }
 
     const payload = readRolePayload("su", signupRole);
@@ -1422,7 +1643,13 @@ function updateLiveBmiPreview() {
 }
 
 function localizedRoleLabel(role, isPrimary) {
-    if (role === "admin") return isPrimary ? t("primaryAdmin") : t("roleAdmin");
+    if (role === "admin") {
+        if (isPrimary) return t("primaryAdmin");
+        if (currentProfile && currentProfile.role === "admin" && !canCurrentAdminEdit()) {
+            return t("roleAdmin") + " (" + t("viewOnlyBadge") + ")";
+        }
+        return t("roleAdmin");
+    }
     if (role === "doctor") return t("roleDoctor");
     return t("rolePatient");
 }
@@ -1770,7 +1997,9 @@ async function handleSession(session) {
         availability = [];
         locations = [];
         csContacts = [];
+        notifications = [];
         adminRequests = [];
+        closeNotifMenu();
         closePatientModal();
         closeDoctorModal();
         closeApptModal();
@@ -2151,7 +2380,26 @@ function startLiveSync() {
         .on("postgres_changes", { event: "*", schema: "public", table: "doctor_availability" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "clinic_locations" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "customer_service_contacts" }, scheduleLiveRefresh)
-        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, scheduleLiveRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, scheduleLiveRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, async function () {
+            if (currentUser && navigator.onLine) {
+                const pr = await db.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle();
+                if (pr.data) {
+                    currentProfile = pr.data;
+                    if (currentProfile.role === "admin" && currentProfile.approval_status === "rejected") {
+                        pendingAuthDeniedMsg = t("adminDeniedMsg");
+                        await db.auth.signOut();
+                        return;
+                    }
+                    const badgeText = localizedRoleLabel(currentProfile.role, currentProfile.is_primary_admin);
+                    ["role-badge", "mobile-role-badge", "desktop-role-badge"].forEach(function (id) {
+                        const b = document.getElementById(id);
+                        if (b) b.textContent = badgeText;
+                    });
+                }
+            }
+            scheduleLiveRefresh();
+        })
         .subscribe();
 
     syncInterval = setInterval(function () {
@@ -2199,6 +2447,7 @@ async function loadAll(isSilent) {
         let newAv = availability;
         let newLocs = locations;
         let newCs = csContacts;
+        let newNotifs = notifications;
         let usedOffline = false;
         let pRes = {}, dRes = {}, aRes = {}, locRes = {}, csRes = {};
 
@@ -2212,7 +2461,8 @@ async function loadAll(isSilent) {
                     db.from("appointments").select("*").order("date", { ascending: true }).order("appt_time", { ascending: true }),
                     db.from("doctor_availability").select("*").order("day_of_week", { ascending: true }),
                     db.from("clinic_locations").select("*").order("created_at", { ascending: true }),
-                    db.from("customer_service_contacts").select("*").order("created_at", { ascending: true })
+                    db.from("customer_service_contacts").select("*").order("created_at", { ascending: true }),
+                    db.from("notifications").select("*").order("created_at", { ascending: false }).limit(30)
                 ]);
                 pRes = results[0];
                 dRes = results[1];
@@ -2220,6 +2470,7 @@ async function loadAll(isSilent) {
                 const avRes = results[3];
                 locRes = results[4];
                 csRes = results[5];
+                const notifRes = results[6];
 
                 if (isNetworkFailure(pRes.error) && isNetworkFailure(dRes.error)) {
                     usedOffline = true;
@@ -2230,6 +2481,7 @@ async function loadAll(isSilent) {
                     newAv = avRes.data || [];
                     newLocs = locRes.data || [];
                     newCs = csRes.data || [];
+                    newNotifs = notifRes && !notifRes.error ? (notifRes.data || []) : [];
                 }
             } catch (_netErr) {
                 usedOffline = true;
@@ -2257,7 +2509,7 @@ async function loadAll(isSilent) {
             await loadAdminRequests();
         }
 
-        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, viewRole, actingAsId]);
+        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, newNotifs, viewRole, actingAsId, canCurrentAdminEdit()]);
         if (isSilent && newHash === lastDataHash) {
             if (viewRole === "patient" && selectedBookingDate) {
                 const docId = document.getElementById("pb-doctor").value;
@@ -2280,6 +2532,8 @@ async function loadAll(isSilent) {
         availability = newAv;
         locations = newLocs;
         csContacts = newCs;
+        notifications = newNotifs;
+        renderNotifications();
 
         if (!usedOffline) {
             saveOfflineSnapshot();
@@ -2556,7 +2810,7 @@ function renderPatientHomeDashboard(myAppts) {
     const displayName = myPatient ? myPatient.name : (currentProfile ? currentProfile.full_name : "Patient");
     const idLabel = myPatient ? " (" + myPatient.id + ")" : "";
     const completedList = myAppts.filter(function (a) { return a.status === "Completed"; });
-    const upcomingList = myAppts.filter(function (a) { return (a.status || "Scheduled") !== "Completed"; });
+    const upcomingList = myAppts.filter(function (a) { return (a.status || "Scheduled") === "Scheduled"; });
 
     const hour = new Date().getHours();
     const greeting = hour < 12 ? t("goodMorning") : (hour < 18 ? t("goodAfternoon") : t("goodEvening"));
@@ -2642,9 +2896,9 @@ function renderPatientHomeDashboard(myAppts) {
         wrap.appendChild(line1);
         wrap.appendChild(line2);
 
+        const meta = document.createElement("div");
+        meta.className = "spotlight-meta";
         if (loc) {
-            const meta = document.createElement("div");
-            meta.className = "spotlight-meta";
             const locSpan = document.createElement("span");
             locSpan.textContent = "📍 " + loc.name;
             const mapBtn = document.createElement("button");
@@ -2654,8 +2908,14 @@ function renderPatientHomeDashboard(myAppts) {
             mapBtn.addEventListener("click", function () { openLocationInGoogleMaps(loc); });
             meta.appendChild(locSpan);
             meta.appendChild(mapBtn);
-            wrap.appendChild(meta);
         }
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "danger-btn small-btn";
+        cancelBtn.textContent = t("cancelApptAction");
+        cancelBtn.addEventListener("click", function () { cancelAppointment(next); });
+        meta.appendChild(cancelBtn);
+        wrap.appendChild(meta);
         nextBox.appendChild(wrap);
     }
 
@@ -2780,7 +3040,15 @@ function renderPatientPortal(keepSelection) {
             const doc = findById(doctors, a.doctor_id);
             const loc = findLocation(a.location_id);
             const st = a.status || "Scheduled";
+            const badgeCls = st === "Completed" ? "completed" : (st === "Cancelled" ? "danger" : "scheduled");
             const actions = [];
+            if (st === "Scheduled") {
+                actions.push({
+                    label: t("cancelApptAction"),
+                    className: "danger",
+                    onClick: function () { cancelAppointment(a); }
+                });
+            }
             if (loc) {
                 actions.push({
                     label: "🗺️ Open in Google Maps",
@@ -2798,7 +3066,7 @@ function renderPatientPortal(keepSelection) {
                     doc ? "Dr. " + doc.name : "?",
                     doc ? doc.specialty : "—",
                     a.reason || "—",
-                    { badge: st === "Completed" ? "completed" : "scheduled", text: st },
+                    { badge: badgeCls, text: st },
                     a.report ? a.report : "No report yet"
                 ],
                 actions
@@ -3082,7 +3350,7 @@ function renderDoctorHomeDashboard(myAppts, myPatients) {
 
     const todayIso = toLocalIsoDate(new Date());
     const completedList = myAppts.filter(function (a) { return a.status === "Completed"; });
-    const upcomingList = myAppts.filter(function (a) { return (a.status || "Scheduled") !== "Completed"; });
+    const upcomingList = myAppts.filter(function (a) { return (a.status || "Scheduled") === "Scheduled"; });
     const todayList = upcomingList.filter(function (a) { return a.date === todayIso; });
     const myAvail = myDoctor
         ? availability.filter(function (av) { return av.doctor_id === myDoctor.id; })
@@ -3184,6 +3452,12 @@ function renderDoctorHomeDashboard(myAppts, myPatients) {
             mapBtn.addEventListener("click", function () { openLocationInGoogleMaps(loc); });
             meta.appendChild(mapBtn);
         }
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "danger-btn small-btn";
+        cancelBtn.textContent = t("cancelApptAction");
+        cancelBtn.addEventListener("click", function () { cancelAppointment(next); });
+        meta.appendChild(cancelBtn);
         wrap.appendChild(meta);
         nextBox.appendChild(wrap);
     }
@@ -3319,7 +3593,7 @@ function renderDoctorPortal() {
     renderDoctorHomeDashboard(myAppts, myPatients);
 
     const completedCount = myAppts.filter(function (a) { return a.status === "Completed"; }).length;
-    const scheduledCount = myAppts.length - completedCount;
+    const scheduledCount = myAppts.filter(function (a) { return (a.status || "Scheduled") === "Scheduled"; }).length;
 
     const grid = document.getElementById("dp-stats");
     grid.innerHTML = "";
@@ -3355,18 +3629,28 @@ function renderDoctorPortal() {
             const loc = findLocation(a.location_id);
             const st = a.status || "Scheduled";
             const isDone = st === "Completed";
+            const isCancelled = st === "Cancelled";
+            const badgeCls = isDone ? "completed" : (isCancelled ? "danger" : "scheduled");
             const vitals = p ? p.age + "y · " + p.weight + "Kg · BMI " + bmi(p).toFixed(1) : "—";
-            const actions = [
-                {
+            const actions = [];
+            if (!isCancelled) {
+                actions.push({
                     label: isDone ? "Edit Report & Notes" : "Complete & Notes",
                     className: "success",
                     onClick: function () { openDoctorReport(a); }
-                },
-                {
-                    label: "Patient Details",
-                    onClick: function () { if (p) openHealthReport(p, true); }
-                }
-            ];
+                });
+            }
+            actions.push({
+                label: "Patient Details",
+                onClick: function () { if (p) openHealthReport(p, true); }
+            });
+            if (st === "Scheduled") {
+                actions.push({
+                    label: t("cancelApptAction"),
+                    className: "danger",
+                    onClick: function () { cancelAppointment(a); }
+                });
+            }
             if (loc) {
                 actions.push({
                     label: "🗺️ Open in Google Maps",
@@ -3383,7 +3667,7 @@ function renderDoctorPortal() {
                     p ? p.name + " (" + p.id + ")" : a.patient_id,
                     vitals,
                     a.reason || "—",
-                    { badge: isDone ? "completed" : "scheduled", text: st },
+                    { badge: badgeCls, text: st },
                     a.report ? a.report : "—",
                     a.notes ? a.notes : "—"
                 ],
@@ -3707,20 +3991,50 @@ document.getElementById("open-add-patient-btn").addEventListener("click", functi
 document.getElementById("p-modal-close").addEventListener("click", closePatientModal);
 document.getElementById("p-cancel").addEventListener("click", closePatientModal);
 
+const pSearchInput = document.getElementById("p-search");
+const pSearchClear = document.getElementById("p-search-clear");
+if (pSearchInput) {
+    pSearchInput.addEventListener("input", function () {
+        patientSearchQuery = this.value.trim().toLowerCase();
+        if (pSearchClear) pSearchClear.hidden = patientSearchQuery === "";
+        renderPatients();
+    });
+}
+if (pSearchClear) {
+    pSearchClear.addEventListener("click", function () {
+        patientSearchQuery = "";
+        if (pSearchInput) pSearchInput.value = "";
+        this.hidden = true;
+        renderPatients();
+    });
+}
+
 function renderPatients() {
+    const canEdit = canCurrentAdminEdit();
+    setHidden("open-add-patient-btn", !canEdit);
+
     const body = document.getElementById("p-body");
     body.innerHTML = "";
-    if (patients.length === 0) {
-        addRow(body, ["—", "No patients yet. Click + Add Patient to create one.", "", "", "", "", ""]);
+    const filtered = patientSearchQuery
+        ? patients.filter(function (p) {
+            return String(p.id || "").toLowerCase().includes(patientSearchQuery) ||
+                String(p.name || "").toLowerCase().includes(patientSearchQuery);
+        })
+        : patients;
+
+    if (filtered.length === 0) {
+        addRow(body, ["—", patientSearchQuery ? "No matching patients found." : "No patients yet.", "", "", "", "", ""]);
         return;
     }
-    patients.forEach(function (p) {
+    filtered.forEach(function (p) {
         const actions = [
-            { label: "Health Report", className: "success", onClick: function () { openHealthReport(p, true); } },
-            { label: "Edit", onClick: function () { openPatientModal(p); } }
+            { label: "Health Report", className: "success", onClick: function () { openHealthReport(p, true); } }
         ];
-        if (!isAdminTestRecord(p, "P1")) {
-            actions.push({ label: "Delete", className: "danger", onClick: function () { deletePatient(p); } });
+        if (canEdit) {
+            actions.push({ label: "Edit", onClick: function () { openPatientModal(p); } });
+            if (!isAdminTestRecord(p, "P1")) {
+                actions.push({ label: "Delete", className: "danger", onClick: function () { deletePatient(p); } });
+            }
         }
         addRow(
             body,
@@ -3919,20 +4233,50 @@ document.getElementById("am-form").addEventListener("submit", async function (e)
     renderAvailModalTable();
 });
 
+const dSearchInput = document.getElementById("d-search");
+const dSearchClear = document.getElementById("d-search-clear");
+if (dSearchInput) {
+    dSearchInput.addEventListener("input", function () {
+        doctorSearchQuery = this.value.trim().toLowerCase();
+        if (dSearchClear) dSearchClear.hidden = doctorSearchQuery === "";
+        renderDoctors();
+    });
+}
+if (dSearchClear) {
+    dSearchClear.addEventListener("click", function () {
+        doctorSearchQuery = "";
+        if (dSearchInput) dSearchInput.value = "";
+        this.hidden = true;
+        renderDoctors();
+    });
+}
+
 function renderDoctors() {
+    const canEdit = canCurrentAdminEdit();
+    setHidden("open-add-doctor-btn", !canEdit);
+
     const body = document.getElementById("d-body");
     body.innerHTML = "";
-    if (doctors.length === 0) {
-        addRow(body, ["—", "No doctors yet. Click + Add Doctor to create one.", "", "", "", ""]);
+    const filtered = doctorSearchQuery
+        ? doctors.filter(function (d) {
+            return String(d.id || "").toLowerCase().includes(doctorSearchQuery) ||
+                String(d.name || "").toLowerCase().includes(doctorSearchQuery) ||
+                String(d.specialty || "").toLowerCase().includes(doctorSearchQuery);
+        })
+        : doctors;
+
+    if (filtered.length === 0) {
+        addRow(body, ["—", doctorSearchQuery ? "No matching doctors found." : "No doctors yet.", "", "", "", ""]);
         return;
     }
-    doctors.forEach(function (d) {
-        const actions = [
-            { label: "Availability & Locations", className: "success", onClick: function () { openAvailModal(d); } },
-            { label: "Edit", onClick: function () { openDoctorModal(d); } }
-        ];
-        if (!isAdminTestRecord(d, "D1")) {
-            actions.push({ label: "Delete", className: "danger", onClick: function () { deleteDoctor(d); } });
+    filtered.forEach(function (d) {
+        const actions = [];
+        if (canEdit) {
+            actions.push({ label: "Availability & Locations", className: "success", onClick: function () { openAvailModal(d); } });
+            actions.push({ label: "Edit", onClick: function () { openDoctorModal(d); } });
+            if (!isAdminTestRecord(d, "D1")) {
+                actions.push({ label: "Delete", className: "danger", onClick: function () { deleteDoctor(d); } });
+            }
         }
         addRow(
             body,
@@ -4044,10 +4388,13 @@ document.getElementById("a-cancel").addEventListener("click", closeApptModal);
 });
 
 function renderAppointments() {
+    const canEdit = canCurrentAdminEdit();
+    setHidden("open-add-appt-btn", !canEdit);
+
     const body = document.getElementById("a-body");
     body.innerHTML = "";
     if (appointments.length === 0) {
-        addRow(body, ["—", "No appointments yet. Click + Book Appointment to create one.", "", "", "", "", "", "", "", "", ""]);
+        addRow(body, ["—", "No appointments yet.", "", "", "", "", "", "", "", "", ""]);
         return;
     }
     appointments.forEach(function (a) {
@@ -4056,15 +4403,27 @@ function renderAppointments() {
         const loc = findLocation(a.location_id);
         const st = a.status || "Scheduled";
         const isDone = st === "Completed";
-        const actions = [
-            {
-                label: isDone ? "Report & Notes" : "Complete",
-                className: "success",
-                onClick: function () { openDoctorReport(a); }
-            },
-            { label: "Edit", onClick: function () { openApptModal(a); } },
-            { label: "Delete", className: "danger", onClick: function () { deleteAppt(a); } }
-        ];
+        const isCancelled = st === "Cancelled";
+        const badgeCls = isDone ? "completed" : (isCancelled ? "danger" : "scheduled");
+        const actions = [];
+        if (canEdit) {
+            if (!isCancelled) {
+                actions.push({
+                    label: isDone ? "Report & Notes" : "Complete",
+                    className: "success",
+                    onClick: function () { openDoctorReport(a); }
+                });
+            }
+            if (st === "Scheduled") {
+                actions.push({
+                    label: t("cancelApptAction"),
+                    className: "danger",
+                    onClick: function () { cancelAppointment(a); }
+                });
+            }
+            actions.push({ label: "Edit", onClick: function () { openApptModal(a); } });
+            actions.push({ label: "Delete", className: "danger", onClick: function () { deleteAppt(a); } });
+        }
         if (loc) {
             actions.push({
                 label: "🗺️ Open in Google Maps",
@@ -4081,7 +4440,7 @@ function renderAppointments() {
                 p ? p.name + " (" + p.id + ")" : a.patient_id,
                 d ? "Dr. " + d.name : a.doctor_id,
                 a.reason || "—",
-                { badge: isDone ? "completed" : "scheduled", text: st },
+                { badge: badgeCls, text: st },
                 a.report ? a.report : "—",
                 a.notes ? a.notes : "—"
             ],
@@ -4297,17 +4656,28 @@ document.getElementById("lm-preview-map").addEventListener("click", function () 
 });
 
 function renderLocations() {
+    const canEdit = canCurrentAdminEdit();
+    setHidden("btn-add-current-loc", !canEdit);
+    setHidden("btn-search-add-loc", !canEdit);
+
     const body = document.getElementById("loc-body");
     if (!body) return;
     body.innerHTML = "";
     if (locations.length === 0) {
-        addRow(body, ["No clinic locations yet. Click Add Current Location or Search / Add Location above.", "", "", "", ""]);
+        addRow(body, ["No clinic locations yet.", "", "", "", ""]);
         return;
     }
     locations.forEach(function (loc) {
         const coords = (loc.latitude != null && loc.longitude != null)
             ? Number(loc.latitude).toFixed(5) + ", " + Number(loc.longitude).toFixed(5)
             : "—";
+        const actions = [
+            { label: "🗺️ Open in Google Maps", className: "success", onClick: function () { openLocationInGoogleMaps(loc); } }
+        ];
+        if (canEdit) {
+            actions.push({ label: "Edit", onClick: function () { openLocationModal(loc, false); } });
+            actions.push({ label: "Delete", className: "danger", onClick: function () { deleteLocation(loc); } });
+        }
         addRow(
             body,
             [
@@ -4316,11 +4686,7 @@ function renderLocations() {
                 coords,
                 { mapLoc: loc, text: "🗺️ Open Google Maps ↗" }
             ],
-            [
-                { label: "🗺️ Open in Google Maps", className: "success", onClick: function () { openLocationInGoogleMaps(loc); } },
-                { label: "Edit", onClick: function () { openLocationModal(loc, false); } },
-                { label: "Delete", className: "danger", onClick: function () { deleteLocation(loc); } }
-            ]
+            actions
         );
     });
 }
@@ -4387,7 +4753,7 @@ function renderAdminRequests() {
     }
 
     if (adminRequests.length === 0) {
-        addRow(body, ["No other admin requests yet.", "", "", "", ""]);
+        addRow(body, ["No other admin requests yet.", "", "", "", "", ""]);
         return;
     }
 
@@ -4396,6 +4762,11 @@ function renderAdminRequests() {
             ? "completed"
             : (req.approval_status === "pending" ? "scheduled" : "danger");
         const statusText = req.approval_status.charAt(0).toUpperCase() + req.approval_status.slice(1);
+        const hasEdit = !!req.can_edit;
+        const permBadge = {
+            badge: hasEdit ? "completed" : "scheduled",
+            text: hasEdit ? t("canEditBadge") : t("viewOnlyBadge")
+        };
         const dateStr = req.created_at ? new Date(req.created_at).toLocaleString() : "—";
 
         const actions = [];
@@ -4411,6 +4782,21 @@ function renderAdminRequests() {
                     if (error) return showError("aa-error", error.message);
                     showInfo("aa-info", "Approved " + req.full_name + " (" + req.email + ").");
                     sendAdminDecisionEmail(req.email, req.full_name, "approved");
+                    await loadAdminRequests();
+                }
+            });
+        }
+        if (req.approval_status === "approved") {
+            actions.push({
+                label: hasEdit ? t("revokeEditAction") : t("grantEditAction"),
+                className: hasEdit ? "" : "success",
+                onClick: async function () {
+                    const { error } = await db.rpc("set_admin_edit_access", {
+                        p_target_user_id: req.user_id,
+                        p_can_edit: !hasEdit
+                    });
+                    if (error) return showError("aa-error", error.message);
+                    showInfo("aa-info", (!hasEdit ? "Granted" : "Revoked") + " edit access for " + req.full_name + ".");
                     await loadAdminRequests();
                 }
             });
@@ -4434,7 +4820,7 @@ function renderAdminRequests() {
 
         addRow(
             body,
-            [req.full_name, req.email, { badge: badgeType, text: statusText }, dateStr],
+            [req.full_name, req.email, { badge: badgeType, text: statusText }, permBadge, dateStr],
             actions
         );
     });
@@ -4486,7 +4872,7 @@ function renderCustomerService() {
     if (!grid) return;
 
     const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "");
-    const canManage = !!(currentProfile && currentProfile.role === "admin" && viewRole === "admin");
+    const canManage = !!(viewRole === "admin" && canCurrentAdminEdit());
     setHidden("open-add-cs-btn", !canManage);
 
     grid.innerHTML = "";

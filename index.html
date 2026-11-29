@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=20">
+    <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body data-bg="auth">
 
@@ -53,8 +53,15 @@
             <p class="muted auth-sub" data-i18n="welcomeBack">Welcome back! Sign in to open your portal.</p>
             <input id="login-email" type="email" placeholder="Email" data-i18n-placeholder="email" required>
             <div class="password-wrap">
-                <input id="login-password" type="password" placeholder="Password" data-i18n-placeholder="password" required>
+                <input id="login-password" type="password" placeholder="Password (A-Z, a-z, 0-9, symbol)" data-i18n-placeholder="passwordRulePlaceholder" required>
                 <button type="button" id="toggle-login-pass" class="cancel" data-i18n="show">Show</button>
+            </div>
+            <div id="login-pass-rules" class="pass-rules" aria-live="polite">
+                <span data-rule="upper">A–Z</span>
+                <span data-rule="lower">a–z</span>
+                <span data-rule="num">0–9</span>
+                <span data-rule="sym">!@#</span>
+                <span data-rule="len">8+</span>
             </div>
             <button type="submit" data-i18n="logIn">Log in</button>
             <div class="auth-divider"><span data-i18n="dontHaveAccount">Don't have an account?</span></div>
@@ -73,8 +80,15 @@
 
             <input id="su-email" type="email" placeholder="Email" data-i18n-placeholder="email" required>
             <div class="password-wrap">
-                <input id="su-password" type="password" placeholder="Password (min 6 characters)" data-i18n-placeholder="passwordMin6" required>
+                <input id="su-password" type="password" placeholder="Password (A-Z, a-z, 0-9, symbol)" data-i18n-placeholder="passwordRulePlaceholder" required>
                 <button type="button" id="toggle-su-pass" class="cancel" data-i18n="show">Show</button>
+            </div>
+            <div id="su-pass-rules" class="pass-rules" aria-live="polite">
+                <span data-rule="upper">A–Z</span>
+                <span data-rule="lower">a–z</span>
+                <span data-rule="num">0–9</span>
+                <span data-rule="sym">!@#</span>
+                <span data-rule="len">8+</span>
             </div>
 
             <input id="su-name" placeholder="Full Name" data-i18n-placeholder="fullName" required>
@@ -176,6 +190,7 @@
             </div>
             <div class="topbar-right-group">
                 <span id="mobile-role-badge" class="badge role-pill"></span>
+                <button type="button" id="mobile-notif-btn" class="lang-btn lang-btn-sm notif-btn" aria-label="Notifications">&#128276;<span id="mobile-notif-count" class="notif-dot" hidden>0</span></button>
                 <button type="button" id="mobile-theme-btn" class="lang-btn lang-btn-sm" aria-label="Theme settings">&#127912;</button>
                 <button type="button" id="mobile-lang-btn" class="lang-btn lang-btn-sm" aria-label="Change language">&#127760; EN</button>
             </div>
@@ -216,10 +231,11 @@
 
         <!-- MAIN PORTALS -->
         <main id="app-main" class="app-content" hidden>
-            <!-- Desktop Top-Right Bar (Role Badge + Theme + Language for ALL portals) -->
+            <!-- Desktop Top-Right Bar (Role Badge + Notifications + Theme + Language for ALL portals) -->
             <div id="desktop-topbar" class="desktop-topbar">
                 <div class="topbar-right-group">
                     <span id="desktop-role-badge" class="badge role-pill"></span>
+                    <button type="button" id="desktop-notif-btn" class="lang-btn notif-btn" aria-label="Notifications">&#128276;<span id="desktop-notif-count" class="notif-dot" hidden>0</span></button>
                     <button type="button" id="desktop-theme-btn" class="lang-btn" aria-label="Theme settings">&#127912;</button>
                     <button type="button" id="desktop-lang-btn" class="lang-btn" aria-label="Change language">&#127760; EN &#9662;</button>
                 </div>
@@ -435,6 +451,7 @@
                         <button type="button" data-filter="All" class="active" data-i18n="filterAll">All</button>
                         <button type="button" data-filter="Scheduled" data-i18n="statusScheduled">Scheduled</button>
                         <button type="button" data-filter="Completed" data-i18n="statusCompleted">Completed</button>
+                        <button type="button" data-filter="Cancelled" data-i18n="statusCancelled">Cancelled</button>
                     </div>
                 </div>
                 <div id="dp-stats" class="report-grid"></div>
@@ -503,6 +520,10 @@
                     </div>
                     <button type="button" id="open-add-patient-btn" class="accent-btn" data-i18n="addPatientBtn">+ Add Patient</button>
                 </div>
+                <div class="search-bar-wrap">
+                    <input id="p-search" type="search" placeholder="Search patients by ID (e.g. P1) or name..." data-i18n-placeholder="searchPatientsPlaceholder">
+                    <button type="button" id="p-search-clear" class="cancel small-btn" hidden>&times;</button>
+                </div>
                 <p id="p-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
@@ -519,6 +540,10 @@
                         <p class="muted" data-i18n="adminDoctorsSub">Manage doctors and their clinic locations &amp; hours via the &#8943; menu.</p>
                     </div>
                     <button type="button" id="open-add-doctor-btn" class="accent-btn" data-i18n="addDoctorBtn">+ Add Doctor</button>
+                </div>
+                <div class="search-bar-wrap">
+                    <input id="d-search" type="search" placeholder="Search doctors by ID (e.g. D1), name, or specialty..." data-i18n-placeholder="searchDoctorsPlaceholder">
+                    <button type="button" id="d-search-clear" class="cancel small-btn" hidden>&times;</button>
                 </div>
                 <p id="d-error" class="error"></p>
                 <div class="table-wrap">
@@ -574,7 +599,7 @@
                 <p id="aa-info" class="info"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th data-i18n="colName">Name</th><th data-i18n="colEmail">Email</th><th data-i18n="colStatus">Status</th><th data-i18n="colRequested">Requested</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colName">Name</th><th data-i18n="colEmail">Email</th><th data-i18n="colStatus">Status</th><th data-i18n="colPermission">Edit Access</th><th data-i18n="colRequested">Requested</th><th></th></tr></thead>
                         <tbody id="aa-body"></tbody>
                     </table>
                 </div>
@@ -601,6 +626,15 @@
 
     <!-- FLOATING LANGUAGE PICKER MENU -->
     <div id="lang-menu" class="row-menu lang-menu" hidden></div>
+
+    <!-- FLOATING NOTIFICATIONS POPOVER -->
+    <div id="notif-menu" class="row-menu notif-menu" hidden>
+        <div class="notif-menu-head">
+            <strong data-i18n="notificationsTitle">&#128276; Notifications</strong>
+            <button type="button" id="notif-mark-all" class="cancel small-btn" data-i18n="markAllRead">Mark all read</button>
+        </div>
+        <div id="notif-list" class="notif-list"></div>
+    </div>
 
     <!-- FLOATING THEME & APPEARANCE POPOVER -->
     <div id="theme-menu" class="row-menu theme-menu" hidden>
@@ -694,6 +728,7 @@
                 <select id="a-status">
                     <option value="Scheduled">Scheduled</option>
                     <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
                 </select>
                 <label class="field-label">Doctor's Report (optional)</label>
                 <input id="a-report" placeholder="Doctor's report">
@@ -1038,6 +1073,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=20"></script>
+    <script src="script.js?v=21"></script>
 </body>
 </html>
