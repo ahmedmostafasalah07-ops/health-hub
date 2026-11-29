@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=23">
+    <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body data-bg="auth">
 
@@ -189,7 +189,6 @@
                 <span>Health Hub</span>
             </div>
             <div class="topbar-right-group">
-                <span id="mobile-role-badge" class="badge role-pill"></span>
                 <button type="button" id="mobile-notif-btn" class="lang-btn lang-btn-sm notif-btn" aria-label="Notifications">&#128276;<span id="mobile-notif-count" class="notif-dot" hidden>0</span></button>
                 <button type="button" id="mobile-theme-btn" class="lang-btn lang-btn-sm" aria-label="Theme settings">&#127912;</button>
                 <button type="button" id="mobile-lang-btn" class="lang-btn lang-btn-sm" aria-label="Change language">&#127760; EN</button>
@@ -239,6 +238,11 @@
                     <button type="button" id="desktop-theme-btn" class="lang-btn" aria-label="Theme settings">&#127912;</button>
                     <button type="button" id="desktop-lang-btn" class="lang-btn" aria-label="Change language">&#127760; EN &#9662;</button>
                 </div>
+            </div>
+
+            <!-- Mobile-only Role Status Pill (keeps mobile top bar clean & single-line) -->
+            <div class="mobile-role-strip">
+                <span id="mobile-role-badge" class="badge role-pill mobile-role-chip"></span>
             </div>
 
             <!-- ========== PATIENT PORTAL ========== -->
@@ -1073,6 +1077,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=23"></script>
+    <script src="script.js?v=24"></script>
 </body>
 </html>
