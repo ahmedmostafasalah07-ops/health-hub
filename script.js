@@ -1340,6 +1340,14 @@ document.getElementById("setup-form").addEventListener("submit", async function 
     await loadUserPortal(currentUser);
 });
 
+const setupLogoutBtn = document.getElementById("setup-logout-btn");
+if (setupLogoutBtn) {
+    setupLogoutBtn.addEventListener("click", async function () {
+        clearSavedTabs();
+        await db.auth.signOut();
+    });
+}
+
 /* ---------------- PROFILE MODAL & ADMIN SWITCHER ---------------- */
 
 let pendingSwitchRole = "admin";
@@ -2064,6 +2072,7 @@ async function loadUserPortal(user) {
         currentProfile = null;
         stopPendingApprovalWatch();
         setHidden("auth-header", false);
+        setHidden("auth-section", true);
         setHidden("setup-section", false);
         setHidden("pending-section", true);
         setHidden("app-shell", true);
