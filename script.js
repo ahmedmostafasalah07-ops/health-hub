@@ -756,8 +756,29 @@ function closeNotifMenu() {
     if (notifMenuEl) notifMenuEl.hidden = true;
 }
 
+function getTargetNotifUserId() {
+    if (!currentUser || !currentProfile) return null;
+    const viewRole = activeViewRole || currentProfile.role;
+    if (currentProfile.role === "admin" && viewRole === "patient" && myPatient && myPatient.auth_user_id) {
+        return myPatient.auth_user_id;
+    }
+    if (currentProfile.role === "admin" && viewRole === "doctor" && myDoctor && myDoctor.auth_user_id) {
+        return myDoctor.auth_user_id;
+    }
+    return currentUser.id;
+}
+
+function getVisibleNotifications() {
+    const uid = getTargetNotifUserId();
+    if (!uid) return [];
+    return notifications.filter(function (n) {
+        return !n.recipient_user_id || n.recipient_user_id === uid;
+    });
+}
+
 function renderNotifications() {
-    const unread = notifications.filter(function (n) { return !n.is_read; }).length;
+    const visible = getVisibleNotifications();
+    const unread = visible.filter(function (n) { return !n.is_read; }).length;
     ["desktop-notif-count", "mobile-notif-count"].forEach(function (id) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -768,7 +789,7 @@ function renderNotifications() {
     const list = document.getElementById("notif-list");
     if (!list) return;
     list.innerHTML = "";
-    if (notifications.length === 0) {
+    if (visible.length === 0) {
         const empty = document.createElement("div");
         empty.className = "muted";
         empty.style.padding = "8px 4px";
@@ -777,7 +798,7 @@ function renderNotifications() {
         return;
     }
 
-    notifications.slice(0, 20).forEach(function (n) {
+    visible.slice(0, 20).forEach(function (n) {
         const item = document.createElement("div");
         item.className = "notif-item" + (n.is_read ? "" : " unread");
         const title = document.createElement("strong");
@@ -836,11 +857,13 @@ const markAllNotifBtn = document.getElementById("notif-mark-all");
 if (markAllNotifBtn) {
     markAllNotifBtn.addEventListener("click", async function () {
         if (!currentUser) return;
-        const unreadIds = notifications.filter(function (n) { return !n.is_read; }).map(function (n) { return n.id; });
-        if (unreadIds.length === 0) return;
-        notifications.forEach(function (n) { n.is_read = true; });
+        const targetUid = getTargetNotifUserId();
+        if (!targetUid) return;
+        const visibleUnread = getVisibleNotifications().filter(function (n) { return !n.is_read; });
+        if (visibleUnread.length === 0) return;
+        visibleUnread.forEach(function (n) { n.is_read = true; });
         renderNotifications();
-        if (navigator.onLine) {
+        if (navigator.onLine && targetUid === currentUser.id) {
             await db.from("notifications").update({ is_read: true }).eq("recipient_user_id", currentUser.id).eq("is_read", false);
         }
     });
@@ -863,6 +886,20 @@ async function sendCancellationEmail(toEmail, otherName, summary) {
     }
 }
 
+function dispatchCancellationEmails(data, apptId) {
+    if (!data) return;
+    const summary = data.summary || ("Appointment #" + apptId + " was cancelled.");
+    if (Array.isArray(data.recipients) && data.recipients.length > 0) {
+        data.recipients.forEach(function (r) {
+            if (r && r.email) {
+                sendCancellationEmail(r.email, r.name || "Health Hub User", summary);
+            }
+        });
+    } else if (data.other_email) {
+        sendCancellationEmail(data.other_email, data.other_name, summary);
+    }
+}
+
 async function cancelAppointment(a) {
     if (!a) return;
     if (!navigator.onLine) {
@@ -882,11 +919,16 @@ async function cancelAppointment(a) {
         return;
     }
 
-    if (data && data.other_email) {
-        sendCancellationEmail(data.other_email, data.other_name, data.summary || ("Appointment #" + a.id + " was cancelled."));
-    }
+    dispatchCancellationEmails(data, a.id);
     lastDataHash = "";
     await loadAll(false);
+
+    const notified = data && Array.isArray(data.notified_names) ? data.notified_names : [];
+    if (notified.length > 0) {
+        alert("Appointment #" + a.id + " cancelled.\nNotification sent to: " + notified.join(", ") + ".");
+    } else {
+        alert("Appointment #" + a.id + " cancelled.\nNote: The patient/doctor record was added manually without a linked login account, so no user inbox could be notified.");
+    }
 }
 
 /* ---------------- ADMIN EDIT PERMISSION HELPER & PASSWORD RULES ---------------- */
@@ -2462,7 +2504,7 @@ async function loadAll(isSilent) {
                     db.from("doctor_availability").select("*").order("day_of_week", { ascending: true }),
                     db.from("clinic_locations").select("*").order("created_at", { ascending: true }),
                     db.from("customer_service_contacts").select("*").order("created_at", { ascending: true }),
-                    db.from("notifications").select("*").order("created_at", { ascending: false }).limit(30)
+                    db.from("notifications").select("*").order("created_at", { ascending: false }).limit(100)
                 ]);
                 pRes = results[0];
                 dRes = results[1];
@@ -2533,7 +2575,6 @@ async function loadAll(isSilent) {
         locations = newLocs;
         csContacts = newCs;
         notifications = newNotifs;
-        renderNotifications();
 
         if (!usedOffline) {
             saveOfflineSnapshot();
@@ -2575,6 +2616,7 @@ async function loadAll(isSilent) {
                 renderAvailModalTable();
             }
         }
+        renderNotifications();
         renderCustomerService();
     } finally {
         isLoadingData = false;
@@ -4493,7 +4535,24 @@ document.getElementById("appt-form").addEventListener("submit", async function (
     };
 
     let result;
+    let cancelRpcData = null;
+    const isCancellingViaEdit = !!(
+        editingAppt &&
+        (editingAppt.status || "Scheduled") === "Scheduled" &&
+        status === "Cancelled" &&
+        navigator.onLine
+    );
+
     if (editingAppt) {
+        if (isCancellingViaEdit) {
+            const rpcRes = await db.rpc("cancel_appointment", {
+                p_appointment_id: editingAppt.id,
+                p_reason: notes || ""
+            });
+            if (rpcRes.error) return showError("a-form-error", rpcRes.error.message);
+            cancelRpcData = rpcRes.data;
+            dispatchCancellationEmails(cancelRpcData, editingAppt.id);
+        }
         result = await dbMutate("appointments", "update", rowData, "id", editingAppt.id);
     } else {
         result = await dbMutate("appointments", "insert", rowData);
