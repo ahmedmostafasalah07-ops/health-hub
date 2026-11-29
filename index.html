@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=25">
+    <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body data-bg="auth">
 
@@ -365,12 +365,42 @@
                         <input id="pb-reason-other" placeholder="Write your reason (optional)" data-i18n-placeholder="writeReasonPlaceholder" hidden>
                     </div>
 
-                    <!-- Step 6: Payment Method (Visa, InstaPay, Fawry, Vodafone Cash) -->
+                    <!-- Step 6: Payment Method (Full 100% OR 25% Deposit + Visa, InstaPay, Fawry, Vodafone Cash) -->
                     <div class="booking-step pay-step-card">
                         <div class="step-head-row">
-                            <label class="field-label" data-i18n="step6Payment">6. Choose Payment Method</label>
+                            <label class="field-label" data-i18n="step6Payment">6. Choose Payment Option &amp; Method</label>
                             <span id="pb-fee-pill" class="badge completed">300 EGP</span>
                         </div>
+
+                        <!-- Payment Option: Full (100%) vs 25% Deposit -->
+                        <div id="pb-pay-plan-group" class="pay-plan-grid">
+                            <button type="button" class="pay-plan-btn active" data-plan="Full">
+                                <strong data-i18n="payFullOption">&#128176; Pay Full Amount (100%)</strong>
+                                <small id="pb-plan-full-amt">300 EGP now &middot; 0 EGP remaining</small>
+                            </button>
+                            <button type="button" class="pay-plan-btn" data-plan="Deposit">
+                                <strong data-i18n="payDepositOption">&#128179; Pay 25% Deposit</strong>
+                                <small id="pb-plan-dep-amt">75 EGP now &middot; 225 EGP due later</small>
+                            </button>
+                        </div>
+
+                        <!-- Live Payment Breakdown (Total / Paying Now / Remaining Balance) -->
+                        <div id="pb-pay-breakdown" class="pay-breakdown">
+                            <div class="pay-bk-item">
+                                <small data-i18n="totalFeeLabel">Total Fee</small>
+                                <strong id="pb-bk-total">300 EGP</strong>
+                            </div>
+                            <div class="pay-bk-item">
+                                <small data-i18n="payingNowLabel">Paying Now</small>
+                                <strong id="pb-bk-now">300 EGP</strong>
+                            </div>
+                            <div class="pay-bk-item">
+                                <small data-i18n="remainingBalanceLabel">Remaining Due</small>
+                                <strong id="pb-bk-rem">0 EGP</strong>
+                            </div>
+                        </div>
+                        <small id="pb-rem-reminder" class="pay-rem-note" hidden data-i18n="depositRemReminder">Note: The remaining 75% balance must be paid by the patient (online or at the clinic before/at your visit).</small>
+
                         <div id="pb-pay-methods" class="pay-methods-grid">
                             <button type="button" class="pay-method-tile active" data-pay="Visa">
                                 <span class="pay-icon pay-icon-visa">&#128179;</span>
@@ -504,6 +534,7 @@
                     </div>
                     <div class="hero-actions">
                         <button type="button" id="dh-go-avail" class="accent-btn" data-i18n="manageScheduleBtn">&#128338; Manage Schedule</button>
+                        <button type="button" id="dh-set-fee" class="cancel">&#128176; Set Fee (300 EGP)</button>
                         <button type="button" id="dh-go-edit" class="cancel" data-i18n="editProfileBtn">&#9998; Edit Profile</button>
                     </div>
                 </div>
@@ -742,6 +773,7 @@
                     <div class="filter-pills" id="pay-tx-filters">
                         <button type="button" data-pfilter="All" class="active" data-i18n="filterAll">All</button>
                         <button type="button" data-pfilter="Pending" data-i18n="payStatusPending">Pending</button>
+                        <button type="button" data-pfilter="Deposit Paid" data-i18n="payStatusDepositPaid">Deposit Paid</button>
                         <button type="button" data-pfilter="Paid" data-i18n="payStatusPaid">Paid</button>
                         <button type="button" data-pfilter="Refunded" data-i18n="payStatusRefunded">Refunded</button>
                     </div>
@@ -749,7 +781,7 @@
                 <p id="pay-tx-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colPatient">Patient</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colPayMethod">Method</th><th data-i18n="colAmount">Amount</th><th data-i18n="colReference">Reference</th><th data-i18n="colStatus">Status</th><th></th></tr></thead>
+                        <thead><tr><th>#</th><th data-i18n="colDate">Date</th><th data-i18n="colPatient">Patient</th><th data-i18n="colDoctor">Doctor</th><th data-i18n="colPayPlan">Plan</th><th data-i18n="colPayMethod">Method</th><th data-i18n="colAmountBreakdown">Total / Paid / Due</th><th data-i18n="colReference">Reference</th><th data-i18n="colStatus">Status</th><th></th></tr></thead>
                         <tbody id="pay-tx-body"></tbody>
                     </table>
                 </div>
@@ -918,6 +950,13 @@
                 </select>
                 <div class="pay-grid-2">
                     <div class="field-item">
+                        <label class="field-label" data-i18n="colPayPlan">Payment Option</label>
+                        <select id="a-pay-plan">
+                            <option value="Full">Full (100%)</option>
+                            <option value="Deposit">25% Deposit</option>
+                        </select>
+                    </div>
+                    <div class="field-item">
                         <label class="field-label" data-i18n="colPayMethod">Payment Method</label>
                         <select id="a-pay-method">
                             <option value="Visa">Visa</option>
@@ -926,9 +965,19 @@
                             <option value="Vodafone Cash">Vodafone Cash</option>
                         </select>
                     </div>
+                </div>
+                <div class="pay-grid-3">
                     <div class="field-item">
-                        <label class="field-label" data-i18n="colAmount">Amount (EGP)</label>
-                        <input id="a-pay-amount" type="number" min="0" step="10" placeholder="300">
+                        <label class="field-label" data-i18n="totalFeeLabel">Total Fee (EGP)</label>
+                        <input id="a-total-fee" type="number" min="0" step="10" placeholder="300">
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" data-i18n="paidAmountLabel">Paid So Far</label>
+                        <input id="a-paid-amount" type="number" min="0" step="1" placeholder="0">
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" data-i18n="remainingBalanceLabel">Remaining Due</label>
+                        <input id="a-rem-amount" type="number" min="0" step="1" disabled>
                     </div>
                 </div>
                 <div class="pay-grid-2">
@@ -936,6 +985,7 @@
                         <label class="field-label" data-i18n="colPayStatus">Payment Status</label>
                         <select id="a-pay-status">
                             <option value="Pending">Pending</option>
+                            <option value="Deposit Paid">Deposit Paid</option>
                             <option value="Paid">Paid</option>
                             <option value="Refunded">Refunded</option>
                             <option value="Unpaid">Unpaid</option>
@@ -1293,6 +1343,68 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="script.js?v=25"></script>
+    <!-- PATIENT: PAY REMAINING BALANCE MODAL -->
+    <div id="pay-balance-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="pbm-title" data-i18n="payRemainingTitle">&#128179; Pay Remaining Balance</h2>
+                <button type="button" id="pbm-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <div id="pbm-summary" class="pay-breakdown" style="margin-bottom:12px;"></div>
+            <form id="pay-balance-form" class="modal-form">
+                <label class="field-label" for="pbm-method" data-i18n="colPayMethod">Payment Method</label>
+                <select id="pbm-method">
+                    <option value="Visa">Visa</option>
+                    <option value="InstaPay">InstaPay</option>
+                    <option value="Fawry">Fawry</option>
+                    <option value="Vodafone Cash">Vodafone Cash</option>
+                </select>
+
+                <div id="pbm-target-box" class="pay-copy-row" hidden>
+                    <div>
+                        <small id="pbm-target-label" class="muted"></small>
+                        <strong id="pbm-target-value"></strong>
+                    </div>
+                    <button type="button" id="pbm-copy-btn" class="cancel small-btn" data-i18n="copyBtn">Copy</button>
+                </div>
+
+                <div id="pbm-visa-box" class="pay-panel">
+                    <div class="pay-grid-2">
+                        <div class="field-item">
+                            <label class="field-label" for="pbm-visa-name" data-i18n="cardholderName">Cardholder Name</label>
+                            <input id="pbm-visa-name" type="text" placeholder="Name on card">
+                        </div>
+                        <div class="field-item">
+                            <label class="field-label" for="pbm-visa-number" data-i18n="cardNumber">Card Number</label>
+                            <input id="pbm-visa-number" type="text" inputmode="numeric" maxlength="19" placeholder="4532 0000 0000 0000">
+                        </div>
+                    </div>
+                    <div class="pay-grid-2">
+                        <div class="field-item">
+                            <label class="field-label" for="pbm-visa-exp" data-i18n="cardExpiry">Expiry (MM/YY)</label>
+                            <input id="pbm-visa-exp" type="text" inputmode="numeric" maxlength="5" placeholder="08/28">
+                        </div>
+                        <div class="field-item">
+                            <label class="field-label" for="pbm-visa-cvv">CVV</label>
+                            <input id="pbm-visa-cvv" type="password" inputmode="numeric" maxlength="4" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pbm-ref-box" class="field-item" hidden>
+                    <label class="field-label" for="pbm-ref" id="pbm-ref-label" data-i18n="colReference">Payment Reference</label>
+                    <input id="pbm-ref" type="text" placeholder="Transaction reference / wallet number">
+                </div>
+
+                <p id="pbm-error" class="error"></p>
+                <div class="auth-actions" style="margin-top:8px;">
+                    <button type="submit" id="pbm-submit" class="accent-btn" data-i18n="submitRemainingBtn">Submit Remaining Payment</button>
+                    <button type="button" id="pbm-cancel" class="cancel" data-i18n="cancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js?v=26"></script>
 </body>
 </html>
