@@ -2149,6 +2149,14 @@ html[data-theme="light"] tbody tr:not(.empty-row) td { border-top-color: var(--l
     width: 0;
     min-width: 0;
 }
+.search-bar-wrap input::-webkit-search-decoration,
+.search-bar-wrap input::-webkit-search-cancel-button,
+.search-bar-wrap input::-webkit-search-results-button,
+.search-bar-wrap input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
 @media (max-width: 760px) {
     .search-bar-wrap { max-width: 100%; }
     .filter-pills { grid-template-columns: repeat(2, 1fr); }
