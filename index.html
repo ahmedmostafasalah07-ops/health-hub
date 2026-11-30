@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=28">
+    <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body data-bg="auth">
 
@@ -401,7 +401,7 @@
                                 <strong id="pb-bk-rem">0 EGP</strong>
                             </div>
                         </div>
-                        <small id="pb-rem-reminder" class="pay-rem-note" hidden data-i18n="depositRemReminder">Note: The remaining 75% balance must be paid by the patient (online or at the clinic before/at your visit).</small>
+                        <small id="pb-rem-reminder" class="pay-rem-note" hidden data-i18n="depositRemReminder">25% Deposit is paid online before your appointment. You can pay the remaining 75% after your appointment either in Cash at the clinic or Online!</small>
 
                         <div id="pb-pay-methods" class="pay-methods-grid">
                             <button type="button" class="pay-method-tile active" data-pay="Visa">
@@ -461,6 +461,21 @@
                                 <span class="pay-tile-text">
                                     <strong>Vodafone Cash</strong>
                                     <small data-i18n="payVodafoneSub">Mobile Wallet</small>
+                                </span>
+                            </button>
+                            <button type="button" id="pb-tile-cash" class="pay-method-tile pay-tile-cash" data-pay="Cash">
+                                <span class="pay-logo-badge pay-logo-cash" aria-hidden="true">
+                                    <svg viewBox="0 0 64 40" width="52" height="32">
+                                        <defs><linearGradient id="cash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803D"/><stop offset="100%" stop-color="#22C55E"/></linearGradient></defs>
+                                        <rect width="64" height="40" rx="8" fill="url(#cash-g)"/>
+                                        <rect x="6" y="7" width="52" height="26" rx="4" fill="none" stroke="#DCFCE7" stroke-width="1.8"/>
+                                        <circle cx="32" cy="20" r="7" fill="#DCFCE7" fill-opacity="0.22" stroke="#DCFCE7" stroke-width="1.5"/>
+                                        <text x="32" y="24" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="11.5" fill="#FFFFFF">CASH</text>
+                                    </svg>
+                                </span>
+                                <span class="pay-tile-text">
+                                    <strong data-i18n="payCashTitle">Cash</strong>
+                                    <small data-i18n="payCashSub">Pay at Clinic after visit</small>
                                 </span>
                             </button>
                         </div>
@@ -535,6 +550,14 @@
                                 <div class="field-item">
                                     <label class="field-label" for="pb-vodafone-ref" data-i18n="vodafoneRefLabel">Your Vodafone Cash Number or Transfer Ref</label>
                                     <input id="pb-vodafone-ref" type="text" inputmode="tel" placeholder="e.g. 010XXXXXXXX or Ref #">
+                                </div>
+                            </div>
+
+                            <!-- Cash at Clinic Panel -->
+                            <div id="pb-pay-cash" class="pay-panel" hidden>
+                                <div class="pay-cash-banner">
+                                    <strong data-i18n="payCashHeadline">&#128181; Pay Cash at Clinic After Appointment</strong>
+                                    <p class="muted" style="margin:4px 0 0;font-size:13px;" data-i18n="payCashExplain">No online payment needed right now. After your visit, pay the consultation fee in cash at the clinic reception and the Admin will record the exact amount paid.</p>
                                 </div>
                             </div>
                         </div>
@@ -805,6 +828,7 @@
                     <h3 style="margin:0;" data-i18n="payTransactionsTitle">Appointment Payments</h3>
                     <div class="filter-pills" id="pay-tx-filters">
                         <button type="button" data-pfilter="All" class="active" data-i18n="filterAll">All</button>
+                        <button type="button" data-pfilter="Unpaid" data-i18n="payStatusUnpaid">Unpaid</button>
                         <button type="button" data-pfilter="Pending" data-i18n="payStatusPending">Pending</button>
                         <button type="button" data-pfilter="Deposit Paid" data-i18n="payStatusDepositPaid">Deposit Paid</button>
                         <button type="button" data-pfilter="Paid" data-i18n="payStatusPaid">Paid</button>
@@ -998,6 +1022,7 @@
                             <option value="InstaPay">InstaPay</option>
                             <option value="Fawry">Fawry</option>
                             <option value="Vodafone Cash">Vodafone Cash</option>
+                            <option value="Cash">Cash (At Clinic)</option>
                         </select>
                     </div>
                 </div>
@@ -1491,6 +1516,53 @@
         </div>
     </div>
 
-    <script src="script.js?v=28"></script>
+    <!-- ADMIN: RECORD PAYMENT (CASH / POST-APPOINTMENT COLLECTION) MODAL -->
+    <div id="record-payment-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="rp-title" data-i18n="recordPaymentTitle">&#128181; Record Patient Payment</h2>
+                <button type="button" id="rp-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <p id="rp-subtitle" class="muted" style="margin-top:0;"></p>
+            <div id="rp-summary" class="pay-breakdown" style="margin-bottom:12px;"></div>
+            <form id="record-payment-form" class="modal-form">
+                <label class="field-label" for="rp-paid-toggle" data-i18n="didPatientPayLabel">Payment Received?</label>
+                <select id="rp-paid-toggle">
+                    <option value="yes" data-i18n="patientPaidYes">Yes — Patient Paid</option>
+                    <option value="no" data-i18n="patientPaidNo">No — Mark as Unpaid (0 EGP)</option>
+                </select>
+
+                <div id="rp-amount-fields" class="pay-panel">
+                    <label class="field-label" for="rp-method" data-i18n="colPayMethod">Payment Method Used</label>
+                    <select id="rp-method">
+                        <option value="Cash">Cash (At Clinic)</option>
+                        <option value="Visa">Visa</option>
+                        <option value="InstaPay">InstaPay</option>
+                        <option value="Fawry">Fawry</option>
+                        <option value="Vodafone Cash">Vodafone Cash</option>
+                    </select>
+
+                    <label class="field-label" for="rp-amount" data-i18n="amountPaidNowLabel">Amount Paid Now (EGP)</label>
+                    <input id="rp-amount" type="number" min="0" step="1" placeholder="Enter exact amount paid">
+                    <div class="rp-quick-row">
+                        <button type="button" id="rp-fill-remaining" class="cancel small-btn">Pay Full Remaining</button>
+                        <button type="button" id="rp-fill-deposit" class="cancel small-btn">25% Deposit</button>
+                    </div>
+                    <small id="rp-after-preview" class="muted"></small>
+
+                    <label class="field-label" for="rp-note" data-i18n="paymentNoteLabel">Receipt / Cash Note (optional)</label>
+                    <input id="rp-note" type="text" placeholder="e.g. Paid cash after appointment">
+                </div>
+
+                <p id="rp-error" class="error"></p>
+                <div class="auth-actions" style="margin-top:8px;">
+                    <button type="submit" id="rp-submit" class="accent-btn" data-i18n="savePaymentBtn">Save Payment</button>
+                    <button type="button" id="rp-cancel" class="cancel" data-i18n="cancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js?v=29"></script>
 </body>
 </html>

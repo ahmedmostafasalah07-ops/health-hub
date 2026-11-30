@@ -2366,6 +2366,24 @@ html[dir="rtl"] .pay-method-tile {
     height: 28px;
 }
 
+.pay-tile-cash {
+    grid-column: 1 / -1;
+}
+
+.pay-cash-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(34, 197, 94, 0.10);
+    border: 1px dashed rgba(34, 197, 94, 0.45);
+    color: var(--text);
+}
+
+.rp-quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .pay-icon {
     width: 36px;
     height: 36px;

@@ -48,6 +48,7 @@ let selectedPayMethod = "Visa";
 let selectedPayPlan = "Full";
 let generatedFawryCode = "";
 let payingBalanceAppt = null;
+let recordingPayAppt = null;
 let payTxFilter = "All";
 let doctorFilter = "All";
 let patientSearchQuery = "";
@@ -265,7 +266,20 @@ const I18N = {
         collectRemainingAction: "✅ Collect Remaining",
         payRemainingAction: "💳 Pay Remaining Balance",
         payRemainingTitle: "💳 Pay Remaining Balance",
-        submitRemainingBtn: "Submit Remaining Payment"
+        submitRemainingBtn: "Submit Remaining Payment",
+        payCashTitle: "Cash",
+        payCashSub: "Pay at Clinic after visit",
+        payCashHeadline: "💵 Pay Cash at Clinic After Appointment",
+        payCashExplain: "No online payment needed right now. After your visit, pay the consultation fee in cash at the clinic reception and the Admin will record the exact amount paid.",
+        payStatusUnpaid: "Unpaid",
+        recordPaymentAction: "💵 Record Payment",
+        recordPaymentTitle: "💵 Record Patient Payment",
+        didPatientPayLabel: "Payment Received?",
+        patientPaidYes: "Yes — Patient Paid",
+        patientPaidNo: "No — Mark as Unpaid (0 EGP)",
+        amountPaidNowLabel: "Amount Paid Now (EGP)",
+        paymentNoteLabel: "Receipt / Cash Note (optional)",
+        savePaymentBtn: "Save Payment"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -451,7 +465,20 @@ const I18N = {
         collectRemainingAction: "✅ تحصيل المتبقي",
         payRemainingAction: "💳 سداد المبلغ المتبقي",
         payRemainingTitle: "💳 سداد المبلغ المتبقي",
-        submitRemainingBtn: "إرسال سداد المتبقي"
+        submitRemainingBtn: "إرسال سداد المتبقي",
+        payCashTitle: "كاش (نقدي)",
+        payCashSub: "الدفع في العيادة بعد الكشف",
+        payCashHeadline: "💵 الدفع نقداً في العيادة بعد الموعد",
+        payCashExplain: "لا يلزم الدفع أونلاين الآن. بعد انتهاء الكشف، ادفع قيمة الكشف نقداً في الاستقبال وسيقوم المشرف بتسجيل المبلغ المدفوع.",
+        payStatusUnpaid: "غير مدفوع",
+        recordPaymentAction: "💵 تسجيل الدفع",
+        recordPaymentTitle: "💵 تسجيل دفع المريض",
+        didPatientPayLabel: "هل قام المريض بالدفع؟",
+        patientPaidYes: "نعم — تم الدفع",
+        patientPaidNo: "لا — غير مدفوع (0 ج.م)",
+        amountPaidNowLabel: "المبلغ المدفوع الآن (ج.م)",
+        paymentNoteLabel: "ملاحظة / إيصال الكاش (اختياري)",
+        savePaymentBtn: "حفظ الدفع"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -3592,17 +3619,21 @@ function updatePatientBookingFeeUI() {
     const doc = docSel ? findById(doctors, docSel.value) : null;
     const totalFee = doctorFee(doc);
     const depositAmt = calcDepositAmount(totalFee);
-    const payNow = selectedPayPlan === "Deposit" ? depositAmt : totalFee;
+    const isCash = selectedPayMethod === "Cash";
+    const payNow = isCash ? 0 : (selectedPayPlan === "Deposit" ? depositAmt : totalFee);
     const remAfterNow = roundMoney(Math.max(0, totalFee - payNow));
+
+    // Deposit must be paid online BEFORE appointment; remaining 75% can be Cash or Online after appointment
+    setHidden("pb-tile-cash", selectedPayPlan === "Deposit");
 
     const pill = document.getElementById("pb-fee-pill");
     if (pill) pill.textContent = formatFee(totalFee);
 
     const fullSub = document.getElementById("pb-plan-full-amt");
-    if (fullSub) fullSub.textContent = formatFee(totalFee) + " now · " + formatFee(0) + " remaining";
+    if (fullSub) fullSub.textContent = formatFee(totalFee) + " (Online or Cash at clinic)";
 
     const depSub = document.getElementById("pb-plan-dep-amt");
-    if (depSub) depSub.textContent = formatFee(depositAmt) + " now · " + formatFee(roundMoney(totalFee - depositAmt)) + " remaining";
+    if (depSub) depSub.textContent = formatFee(depositAmt) + " online now · " + formatFee(roundMoney(totalFee - depositAmt)) + " Cash/Online after";
 
     const bkTotal = document.getElementById("pb-bk-total");
     if (bkTotal) bkTotal.textContent = formatFee(totalFee);
@@ -3620,9 +3651,13 @@ function updatePatientBookingFeeUI() {
 
     const submitBtn = document.getElementById("pb-submit");
     if (submitBtn) {
-        submitBtn.textContent = selectedPayPlan === "Deposit"
-            ? t("bookAppointmentAction") + " · " + formatFee(payNow) + " (25% Deposit)"
-            : t("bookAppointmentAction") + " · " + formatFee(payNow);
+        if (isCash) {
+            submitBtn.textContent = t("bookAppointmentAction") + " · Cash at Clinic (" + formatFee(totalFee) + ")";
+        } else if (selectedPayPlan === "Deposit") {
+            submitBtn.textContent = t("bookAppointmentAction") + " · " + formatFee(payNow) + " (25% Deposit)";
+        } else {
+            submitBtn.textContent = t("bookAppointmentAction") + " · " + formatFee(payNow);
+        }
     }
 }
 
@@ -3631,6 +3666,10 @@ function selectPaymentPlan(plan) {
     document.querySelectorAll("#pb-pay-plan-group .pay-plan-btn").forEach(function (btn) {
         btn.classList.toggle("active", btn.dataset.plan === selectedPayPlan);
     });
+    if (selectedPayPlan === "Deposit" && selectedPayMethod === "Cash") {
+        selectPaymentMethod("Visa");
+        return;
+    }
     updatePatientBookingFeeUI();
 }
 
@@ -3673,6 +3712,9 @@ function syncPaymentCheckoutUI() {
 
 function selectPaymentMethod(method) {
     selectedPayMethod = method || "Visa";
+    if (selectedPayPlan === "Deposit" && selectedPayMethod === "Cash") {
+        selectedPayMethod = "Visa";
+    }
     document.querySelectorAll("#pb-pay-methods .pay-method-tile").forEach(function (btn) {
         btn.classList.toggle("active", btn.dataset.pay === selectedPayMethod);
     });
@@ -3680,6 +3722,7 @@ function selectPaymentMethod(method) {
     setHidden("pb-pay-instapay", selectedPayMethod !== "InstaPay");
     setHidden("pb-pay-fawry", selectedPayMethod !== "Fawry");
     setHidden("pb-pay-vodafone", selectedPayMethod !== "Vodafone Cash");
+    setHidden("pb-pay-cash", selectedPayMethod !== "Cash");
     if (selectedPayMethod === "Fawry" && !generatedFawryCode) {
         generatedFawryCode = generateFawryCode();
     }
@@ -3761,6 +3804,20 @@ function validateAndBuildPayment(totalFee) {
         const vfRef = (document.getElementById("pb-vodafone-ref").value || "").trim();
         if (!vfRef) return { error: "Please enter your Vodafone Cash wallet number or transfer reference." };
         ref = vfRef;
+    } else if (method === "Cash") {
+        if (plan === "Deposit") {
+            return { error: "25% Deposit must be paid online before the appointment (Visa, InstaPay, Fawry, or Vodafone Cash)." };
+        }
+        return {
+            payment_method: "Cash",
+            payment_plan: "Full",
+            total_fee: roundMoney(totalFee),
+            payment_amount: 0,
+            paid_amount: 0,
+            remaining_amount: roundMoney(totalFee),
+            payment_status: "Unpaid",
+            payment_ref: "Cash at clinic"
+        };
     }
 
     return {
@@ -3976,9 +4033,11 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
     clearPatientPaymentInputs();
     selectedBookingTime = "";
     const locLabel = locIdVal ? " at " + locationName(locIdVal) : "";
-    const remNote = payCheck.payment_plan === "Deposit"
-        ? " — 25% Deposit: " + formatFee(payCheck.payment_amount) + ", Remaining: " + formatFee(roundMoney(payCheck.total_fee - payCheck.payment_amount))
-        : " — " + formatFee(payCheck.payment_amount);
+    const remNote = payCheck.payment_method === "Cash"
+        ? " — Cash at Clinic (" + formatFee(payCheck.total_fee) + " due after visit)"
+        : (payCheck.payment_plan === "Deposit"
+            ? " — 25% Deposit: " + formatFee(payCheck.payment_amount) + ", Remaining: " + formatFee(roundMoney(payCheck.total_fee - payCheck.payment_amount)) + " (Cash or Online after visit)"
+            : " — " + formatFee(payCheck.payment_amount));
     showInfo("pb-info", res.offline ? t("savedOfflineMsg") : ("Appointment booked for " + bookedDate + " at " + format12Hour(bookedTime) + locLabel + " (" + payCheck.payment_method + remNote + ")!"));
     lastDataHash = "";
     await loadAll();
@@ -5227,6 +5286,13 @@ function renderAppointments() {
                     onClick: function () { openDoctorReport(a); }
                 });
             }
+            if (st !== "Cancelled") {
+                actions.push({
+                    label: t("recordPaymentAction"),
+                    className: "success",
+                    onClick: function () { openRecordPaymentModal(a); }
+                });
+            }
             if (payPlan === "Deposit" && payStatus === "Pending" && getApptPaidAmount(a) === 0) {
                 actions.push({
                     label: t("confirmDepositAction") + " (" + formatFee(calcDepositAmount(total)) + ")",
@@ -5404,7 +5470,7 @@ function renderPaymentsAdmin() {
     let totalCollected = 0;
     let totalRemaining = 0;
     let pendingCount = 0;
-    const methodCounts = { "Visa": 0, "InstaPay": 0, "Fawry": 0, "Vodafone Cash": 0 };
+    const methodCounts = { "Visa": 0, "InstaPay": 0, "Fawry": 0, "Vodafone Cash": 0, "Cash": 0 };
 
     appointments.forEach(function (a) {
         const st = a.payment_status || "Pending";
@@ -5462,6 +5528,13 @@ function renderPaymentsAdmin() {
         const psVal = a.payment_status || "Pending";
         const actions = [];
         if (canEdit) {
+            if ((a.status || "Scheduled") !== "Cancelled") {
+                actions.push({
+                    label: t("recordPaymentAction"),
+                    className: "success",
+                    onClick: function () { openRecordPaymentModal(a); }
+                });
+            }
             if (plan === "Deposit" && psVal === "Pending" && paid === 0) {
                 actions.push({
                     label: t("confirmDepositAction") + " (" + formatFee(calcDepositAmount(total)) + ")",
@@ -5512,6 +5585,161 @@ document.querySelectorAll("#pay-tx-filters button").forEach(function (btn) {
         renderPaymentsAdmin();
     });
 });
+
+/* ---------------- ADMIN: RECORD POST-APPOINTMENT PAYMENT (CASH OR ONLINE) ---------------- */
+
+function updateRecordPaymentPreview() {
+    if (!recordingPayAppt) return;
+    const toggle = (document.getElementById("rp-paid-toggle") && document.getElementById("rp-paid-toggle").value) || "yes";
+    setHidden("rp-amount-fields", toggle !== "yes");
+    const preview = document.getElementById("rp-after-preview");
+    if (!preview) return;
+
+    const total = getApptTotalFee(recordingPayAppt);
+    const alreadyPaid = getApptPaidAmount(recordingPayAppt);
+    const addNow = Math.max(0, Number(document.getElementById("rp-amount").value) || 0);
+    const newPaid = roundMoney(Math.min(total, alreadyPaid + addNow));
+    const newRem = roundMoney(Math.max(0, total - newPaid));
+    const newSt = newRem === 0 ? "Paid" : (newPaid > 0 ? "Deposit Paid" : "Unpaid");
+    preview.textContent = "After saving → Total Paid: " + formatFee(newPaid) + " · Remaining: " + formatFee(newRem) + " · Status: " + newSt;
+}
+
+function openRecordPaymentModal(a) {
+    if (!a || !canCurrentAdminEdit()) return;
+    recordingPayAppt = a;
+    showError("rp-error", "");
+
+    const p = findById(patients, a.patient_id);
+    const d = findById(doctors, a.doctor_id);
+    const total = getApptTotalFee(a);
+    const alreadyPaid = getApptPaidAmount(a);
+    const rem = getApptRemaining(a);
+
+    document.getElementById("rp-title").textContent = t("recordPaymentTitle") + " · #" + a.id;
+    document.getElementById("rp-subtitle").textContent =
+        (p ? p.name + " (" + p.id + ")" : a.patient_id) + " · " +
+        (d ? "Dr. " + d.name : a.doctor_id) + " · " + a.date + " " + format12Hour(a.appt_time);
+
+    const sumBox = document.getElementById("rp-summary");
+    if (sumBox) {
+        sumBox.innerHTML = "";
+        [
+            [t("totalFeeLabel"), formatFee(total), false],
+            [t("paidAmountLabel"), formatFee(alreadyPaid), false],
+            [t("remainingBalanceLabel"), formatFee(rem), rem > 0]
+        ].forEach(function (row) {
+            const item = document.createElement("div");
+            item.className = "pay-bk-item";
+            const sm = document.createElement("small");
+            sm.textContent = row[0];
+            const st = document.createElement("strong");
+            st.textContent = row[1];
+            if (row[2]) st.className = "due-highlight";
+            item.appendChild(sm);
+            item.appendChild(st);
+            sumBox.appendChild(item);
+        });
+    }
+
+    document.getElementById("rp-paid-toggle").value = "yes";
+    document.getElementById("rp-method").value = "Cash";
+    document.getElementById("rp-amount").value = rem > 0 ? rem : 0;
+    document.getElementById("rp-note").value = "";
+
+    const fillRemBtn = document.getElementById("rp-fill-remaining");
+    if (fillRemBtn) fillRemBtn.textContent = "Full Remaining (" + formatFee(rem) + ")";
+    const fillDepBtn = document.getElementById("rp-fill-deposit");
+    if (fillDepBtn) fillDepBtn.textContent = "25% Deposit (" + formatFee(calcDepositAmount(total)) + ")";
+
+    updateRecordPaymentPreview();
+    setHidden("record-payment-modal", false);
+}
+
+function closeRecordPaymentModal() {
+    recordingPayAppt = null;
+    setHidden("record-payment-modal", true);
+}
+
+const rpCloseBtn = document.getElementById("rp-close");
+if (rpCloseBtn) rpCloseBtn.addEventListener("click", closeRecordPaymentModal);
+const rpCancelBtn = document.getElementById("rp-cancel");
+if (rpCancelBtn) rpCancelBtn.addEventListener("click", closeRecordPaymentModal);
+const rpToggleEl = document.getElementById("rp-paid-toggle");
+if (rpToggleEl) rpToggleEl.addEventListener("change", updateRecordPaymentPreview);
+const rpAmtEl = document.getElementById("rp-amount");
+if (rpAmtEl) rpAmtEl.addEventListener("input", updateRecordPaymentPreview);
+
+const rpFillRem = document.getElementById("rp-fill-remaining");
+if (rpFillRem) {
+    rpFillRem.addEventListener("click", function () {
+        if (!recordingPayAppt) return;
+        document.getElementById("rp-amount").value = getApptRemaining(recordingPayAppt);
+        updateRecordPaymentPreview();
+    });
+}
+const rpFillDep = document.getElementById("rp-fill-deposit");
+if (rpFillDep) {
+    rpFillDep.addEventListener("click", function () {
+        if (!recordingPayAppt) return;
+        document.getElementById("rp-amount").value = calcDepositAmount(getApptTotalFee(recordingPayAppt));
+        updateRecordPaymentPreview();
+    });
+}
+
+const recordPaymentForm = document.getElementById("record-payment-form");
+if (recordPaymentForm) {
+    recordPaymentForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!recordingPayAppt || !canCurrentAdminEdit()) return;
+        showError("rp-error", "");
+
+        const a = recordingPayAppt;
+        const total = getApptTotalFee(a);
+        const alreadyPaid = getApptPaidAmount(a);
+        const toggle = document.getElementById("rp-paid-toggle").value;
+
+        let updateObj;
+        if (toggle === "no") {
+            updateObj = {
+                total_fee: total,
+                paid_amount: 0,
+                remaining_amount: total,
+                payment_status: "Unpaid"
+            };
+        } else {
+            const method = document.getElementById("rp-method").value || "Cash";
+            const addNow = num("rp-amount");
+            const note = document.getElementById("rp-note").value.trim();
+            if (Number.isNaN(addNow) || addNow <= 0) {
+                return showError("rp-error", "Please enter how much the patient paid (greater than 0), or choose 'No — Mark as Unpaid'.");
+            }
+            const newPaid = roundMoney(Math.min(total, alreadyPaid + addNow));
+            const newRem = roundMoney(Math.max(0, total - newPaid));
+            const newStatus = newRem === 0 ? "Paid" : "Deposit Paid";
+            const logEntry = "Collected " + formatFee(addNow) + " (" + method + ")" + (note ? ": " + note : "");
+            const combinedRef = a.payment_ref && a.payment_ref !== "Cash at clinic"
+                ? a.payment_ref + " | " + logEntry
+                : logEntry;
+
+            updateObj = {
+                payment_method: method,
+                total_fee: total,
+                payment_amount: roundMoney(addNow),
+                paid_amount: newPaid,
+                remaining_amount: newRem,
+                payment_status: newStatus,
+                payment_ref: combinedRef
+            };
+        }
+
+        const res = await dbMutate("appointments", "update", updateObj, "id", a.id);
+        if (res.error) return showError("rp-error", res.error.message);
+
+        closeRecordPaymentModal();
+        lastDataHash = "";
+        await loadAll();
+    });
+}
 
 const paySettingsForm = document.getElementById("pay-settings-form");
 if (paySettingsForm) {
