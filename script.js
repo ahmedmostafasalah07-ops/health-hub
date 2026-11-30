@@ -286,7 +286,9 @@ const I18N = {
         patientPaidNo: "No — Mark as Unpaid (0 EGP)",
         amountPaidNowLabel: "Amount Paid Now (EGP)",
         paymentNoteLabel: "Receipt / Cash Note (optional)",
-        savePaymentBtn: "Save Payment"
+        savePaymentBtn: "Save Payment",
+        cancelledRefundedBadge: "Cancelled · Refunded",
+        cancelledRefundedSummary: "Cancelled — Money Refunded"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -491,7 +493,9 @@ const I18N = {
         patientPaidNo: "لا — غير مدفوع (0 ج.م)",
         amountPaidNowLabel: "المبلغ المدفوع الآن (ج.م)",
         paymentNoteLabel: "ملاحظة / إيصال الكاش (اختياري)",
-        savePaymentBtn: "حفظ الدفع"
+        savePaymentBtn: "حفظ الدفع",
+        cancelledRefundedBadge: "ملغي · تم الاسترداد",
+        cancelledRefundedSummary: "تم الإلغاء واسترداد المبلغ"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -3582,8 +3586,8 @@ function getApptTotalFee(a) {
 function getApptPaidAmount(a) {
     const total = getApptTotalFee(a);
     const ps = (a && a.payment_status) || "Pending";
+    if ((a && a.status) === "Cancelled" || ps === "Refunded") return 0;
     if (ps === "Paid") return total;
-    if (ps === "Refunded") return 0;
     if (a && a.paid_amount != null && Number(a.paid_amount) > 0) return roundMoney(a.paid_amount);
     if (ps === "Deposit Paid") return calcDepositAmount(total);
     return 0;
@@ -3611,7 +3615,14 @@ function formatApptPaymentCell(a) {
     const total = getApptTotalFee(a);
     const paid = getApptPaidAmount(a);
     const rem = getApptRemaining(a);
-    const ps = (a && a.payment_status) || "Pending";
+    const apptSt = (a && a.status) || "Scheduled";
+    const ps = apptSt === "Cancelled" ? "Refunded" : ((a && a.payment_status) || "Pending");
+    if (apptSt === "Cancelled") {
+        return {
+            badge: "danger",
+            text: method + " · " + t("cancelledRefundedBadge")
+        };
+    }
     const planTag = plan === "Deposit" ? " · 25% Deposit" : "";
     const duePart = rem > 0 ? " · Paid " + formatFee(paid) + " / Due " + formatFee(rem) : " · " + formatFee(total);
     const refPart = a && a.payment_ref ? " (" + a.payment_ref + ")" : "";
@@ -5380,9 +5391,16 @@ document.getElementById("appt-form").addEventListener("submit", async function (
     const paidRaw = num("a-paid-amount");
     const payStatus = document.getElementById("a-pay-status").value || "Pending";
     let paidAmt = Number.isNaN(paidRaw) || paidRaw < 0 ? 0 : roundMoney(paidRaw);
-    if (payStatus === "Paid") paidAmt = totalFee;
-    else if (payStatus === "Refunded") paidAmt = 0;
-    const remAmt = (payStatus === "Refunded" || status === "Cancelled") ? 0 : roundMoney(Math.max(0, totalFee - paidAmt));
+    let finalPayStatus = payStatus;
+    if (status === "Cancelled") {
+        finalPayStatus = "Refunded";
+        paidAmt = 0;
+    } else if (finalPayStatus === "Paid") {
+        paidAmt = totalFee;
+    } else if (finalPayStatus === "Refunded") {
+        paidAmt = 0;
+    }
+    const remAmt = (finalPayStatus === "Refunded" || status === "Cancelled") ? 0 : roundMoney(Math.max(0, totalFee - paidAmt));
     const payNowAmt = payPlan === "Deposit" ? calcDepositAmount(totalFee) : totalFee;
     const payRef = document.getElementById("a-pay-ref").value.trim();
     const report = document.getElementById("a-report").value.trim();
@@ -5414,7 +5432,7 @@ document.getElementById("appt-form").addEventListener("submit", async function (
         payment_amount: payNowAmt,
         paid_amount: paidAmt,
         remaining_amount: remAmt,
-        payment_status: payStatus,
+        payment_status: finalPayStatus,
         payment_ref: payRef,
         report: report,
         notes: notes
@@ -5517,8 +5535,9 @@ function renderPaymentsAdmin() {
     if (!body) return;
     body.innerHTML = "";
     const filtered = appointments.filter(function (a) {
+        const effectivePayStatus = (a.status || "Scheduled") === "Cancelled" ? "Refunded" : (a.payment_status || "Pending");
         if (payTxFilter === "All") return true;
-        return (a.payment_status || "Pending") === payTxFilter;
+        return effectivePayStatus === payTxFilter;
     });
 
     if (filtered.length === 0) {
@@ -5533,39 +5552,43 @@ function renderPaymentsAdmin() {
         const paid = getApptPaidAmount(a);
         const rem = getApptRemaining(a);
         const plan = a.payment_plan || "Full";
-        const psVal = a.payment_status || "Pending";
+        const isCancelled = (a.status || "Scheduled") === "Cancelled";
+        const psVal = isCancelled ? "Refunded" : (a.payment_status || "Pending");
         const actions = [];
         if (canEdit) {
-            if ((a.status || "Scheduled") !== "Cancelled") {
+            if (!isCancelled) {
                 actions.push({
                     label: t("recordPaymentAction"),
                     className: "success",
                     onClick: function () { openRecordPaymentModal(a); }
                 });
-            }
-            if (plan === "Deposit" && psVal === "Pending" && paid === 0) {
-                actions.push({
-                    label: t("confirmDepositAction") + " (" + formatFee(calcDepositAmount(total)) + ")",
-                    className: "success",
-                    onClick: function () { markAppointmentPayment(a, "Deposit Paid"); }
-                });
-            }
-            if (psVal !== "Paid") {
-                actions.push({
-                    label: (psVal === "Deposit Paid" && rem > 0 ? t("collectRemainingAction") + " (" + formatFee(rem) + ")" : t("markPaidAction") + " (" + formatFee(total) + ")"),
-                    className: "success",
-                    onClick: function () { markAppointmentPayment(a, "Paid"); }
-                });
-            }
-            if (psVal !== "Refunded") {
-                actions.push({
-                    label: t("markRefundedAction"),
-                    className: "danger",
-                    onClick: function () { markAppointmentPayment(a, "Refunded"); }
-                });
+                if (plan === "Deposit" && psVal === "Pending" && paid === 0) {
+                    actions.push({
+                        label: t("confirmDepositAction") + " (" + formatFee(calcDepositAmount(total)) + ")",
+                        className: "success",
+                        onClick: function () { markAppointmentPayment(a, "Deposit Paid"); }
+                    });
+                }
+                if (psVal !== "Paid") {
+                    actions.push({
+                        label: (psVal === "Deposit Paid" && rem > 0 ? t("collectRemainingAction") + " (" + formatFee(rem) + ")" : t("markPaidAction") + " (" + formatFee(total) + ")"),
+                        className: "success",
+                        onClick: function () { markAppointmentPayment(a, "Paid"); }
+                    });
+                }
+                if (psVal !== "Refunded") {
+                    actions.push({
+                        label: t("markRefundedAction"),
+                        className: "danger",
+                        onClick: function () { markAppointmentPayment(a, "Refunded"); }
+                    });
+                }
             }
             actions.push({ label: "Edit", onClick: function () { openApptModal(a); } });
         }
+        const breakdownText = isCancelled
+            ? formatFee(total) + " · " + t("cancelledRefundedSummary")
+            : formatFee(total) + " · Paid " + formatFee(paid) + " · Due " + formatFee(rem);
         addRow(
             body,
             [
@@ -5575,9 +5598,9 @@ function renderPaymentsAdmin() {
                 d ? "Dr. " + d.name : a.doctor_id,
                 plan === "Deposit" ? "25% Deposit" : "Full (100%)",
                 a.payment_method || "Visa",
-                formatFee(total) + " · Paid " + formatFee(paid) + " · Due " + formatFee(rem),
+                breakdownText,
                 a.payment_ref || "—",
-                { badge: paymentStatusBadgeClass(psVal), text: psVal }
+                { badge: paymentStatusBadgeClass(psVal), text: isCancelled ? t("cancelledRefundedBadge") : psVal }
             ],
             actions
         );
