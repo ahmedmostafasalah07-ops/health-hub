@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=27">
+    <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body data-bg="auth">
 
@@ -405,28 +405,59 @@
 
                         <div id="pb-pay-methods" class="pay-methods-grid">
                             <button type="button" class="pay-method-tile active" data-pay="Visa">
-                                <span class="pay-icon pay-icon-visa">&#128179;</span>
+                                <span class="pay-logo-badge pay-logo-visa" aria-hidden="true">
+                                    <svg viewBox="0 0 64 40" width="52" height="32">
+                                        <defs><linearGradient id="visa-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1A1F71"/><stop offset="100%" stop-color="#1434CB"/></linearGradient></defs>
+                                        <rect width="64" height="40" rx="8" fill="url(#visa-g)"/>
+                                        <rect x="0" y="34" width="64" height="6" rx="0" fill="#F7B600"/>
+                                        <text x="32" y="25" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="18" letter-spacing="1" fill="#FFFFFF">VISA</text>
+                                    </svg>
+                                </span>
                                 <span class="pay-tile-text">
                                     <strong>Visa</strong>
                                     <small data-i18n="payVisaSub">Debit / Credit Card</small>
                                 </span>
                             </button>
                             <button type="button" class="pay-method-tile" data-pay="InstaPay">
-                                <span class="pay-icon pay-icon-instapay">&#9889;</span>
+                                <span class="pay-logo-badge pay-logo-instapay" aria-hidden="true">
+                                    <svg viewBox="0 0 64 40" width="52" height="32">
+                                        <defs><linearGradient id="ip-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4B1D8F"/><stop offset="100%" stop-color="#7B2CBF"/></linearGradient></defs>
+                                        <rect width="64" height="40" rx="8" fill="url(#ip-g)"/>
+                                        <polygon points="10,12 20,12 16,17 10,17" fill="#FF7A00"/>
+                                        <polygon points="14,19 25,19 21,24 14,24" fill="#FFA62B"/>
+                                        <text x="41" y="24" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11.5" fill="#FFFFFF">INSTA</text>
+                                        <text x="41" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="9.5" fill="#FFA62B">PAY</text>
+                                    </svg>
+                                </span>
                                 <span class="pay-tile-text">
                                     <strong>InstaPay</strong>
                                     <small data-i18n="payInstaPaySub">Instant Bank Transfer</small>
                                 </span>
                             </button>
                             <button type="button" class="pay-method-tile" data-pay="Fawry">
-                                <span class="pay-icon pay-icon-fawry">&#127978;</span>
+                                <span class="pay-logo-badge pay-logo-fawry" aria-hidden="true">
+                                    <svg viewBox="0 0 64 40" width="52" height="32">
+                                        <rect width="64" height="40" rx="8" fill="#FFD200"/>
+                                        <path d="M10 15 Q26 6 54 11 Q34 14 14 21 Z" fill="#0057A8"/>
+                                        <text x="32" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="14" fill="#0057A8">fawry</text>
+                                    </svg>
+                                </span>
                                 <span class="pay-tile-text">
                                     <strong>Fawry</strong>
                                     <small data-i18n="payFawrySub">Fawry Code / Outlet</small>
                                 </span>
                             </button>
                             <button type="button" class="pay-method-tile" data-pay="Vodafone Cash">
-                                <span class="pay-icon pay-icon-vfcash">&#128241;</span>
+                                <span class="pay-logo-badge pay-logo-vfcash" aria-hidden="true">
+                                    <svg viewBox="0 0 64 40" width="52" height="32">
+                                        <rect width="64" height="40" rx="8" fill="#E60000"/>
+                                        <circle cx="20" cy="20" r="11" fill="#FFFFFF"/>
+                                        <circle cx="20" cy="21.5" r="5.2" fill="#E60000"/>
+                                        <path d="M21 10 C25 11.5 26.5 16 24.5 21 C23 18.5 22 15.5 18 14 C18.5 11.5 19.5 10.2 21 10 Z" fill="#E60000"/>
+                                        <text x="45" y="18" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="8.5" fill="#FFFFFF">VF</text>
+                                        <text x="45" y="29" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="9.5" fill="#FFFFFF">CASH</text>
+                                    </svg>
+                                </span>
                                 <span class="pay-tile-text">
                                     <strong>Vodafone Cash</strong>
                                     <small data-i18n="payVodafoneSub">Mobile Wallet</small>
@@ -1361,7 +1392,54 @@
             <div id="pbm-summary" class="pay-breakdown" style="margin-bottom:12px;"></div>
             <form id="pay-balance-form" class="modal-form">
                 <label class="field-label" for="pbm-method" data-i18n="colPayMethod">Payment Method</label>
-                <select id="pbm-method">
+                <div id="pbm-method-grid" class="pay-methods-grid pay-methods-compact">
+                    <button type="button" class="pay-method-tile active" data-pbm-pay="Visa">
+                        <span class="pay-logo-badge" aria-hidden="true">
+                            <svg viewBox="0 0 64 40" width="44" height="28">
+                                <rect width="64" height="40" rx="8" fill="#1434CB"/>
+                                <rect x="0" y="34" width="64" height="6" fill="#F7B600"/>
+                                <text x="32" y="25" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="18" fill="#FFFFFF">VISA</text>
+                            </svg>
+                        </span>
+                        <span class="pay-tile-text"><strong>Visa</strong></span>
+                    </button>
+                    <button type="button" class="pay-method-tile" data-pbm-pay="InstaPay">
+                        <span class="pay-logo-badge" aria-hidden="true">
+                            <svg viewBox="0 0 64 40" width="44" height="28">
+                                <rect width="64" height="40" rx="8" fill="#5B21B6"/>
+                                <polygon points="10,12 20,12 16,17 10,17" fill="#FF7A00"/>
+                                <polygon points="14,19 25,19 21,24 14,24" fill="#FFA62B"/>
+                                <text x="41" y="24" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11.5" fill="#FFFFFF">INSTA</text>
+                                <text x="41" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="9.5" fill="#FFA62B">PAY</text>
+                            </svg>
+                        </span>
+                        <span class="pay-tile-text"><strong>InstaPay</strong></span>
+                    </button>
+                    <button type="button" class="pay-method-tile" data-pbm-pay="Fawry">
+                        <span class="pay-logo-badge" aria-hidden="true">
+                            <svg viewBox="0 0 64 40" width="44" height="28">
+                                <rect width="64" height="40" rx="8" fill="#FFD200"/>
+                                <path d="M10 15 Q26 6 54 11 Q34 14 14 21 Z" fill="#0057A8"/>
+                                <text x="32" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="14" fill="#0057A8">fawry</text>
+                            </svg>
+                        </span>
+                        <span class="pay-tile-text"><strong>Fawry</strong></span>
+                    </button>
+                    <button type="button" class="pay-method-tile" data-pbm-pay="Vodafone Cash">
+                        <span class="pay-logo-badge" aria-hidden="true">
+                            <svg viewBox="0 0 64 40" width="44" height="28">
+                                <rect width="64" height="40" rx="8" fill="#E60000"/>
+                                <circle cx="20" cy="20" r="11" fill="#FFFFFF"/>
+                                <circle cx="20" cy="21.5" r="5.2" fill="#E60000"/>
+                                <path d="M21 10 C25 11.5 26.5 16 24.5 21 C23 18.5 22 15.5 18 14 C18.5 11.5 19.5 10.2 21 10 Z" fill="#E60000"/>
+                                <text x="45" y="18" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="8.5" fill="#FFFFFF">VF</text>
+                                <text x="45" y="29" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="9.5" fill="#FFFFFF">CASH</text>
+                            </svg>
+                        </span>
+                        <span class="pay-tile-text"><strong>Vodafone Cash</strong></span>
+                    </button>
+                </div>
+                <select id="pbm-method" hidden>
                     <option value="Visa">Visa</option>
                     <option value="InstaPay">InstaPay</option>
                     <option value="Fawry">Fawry</option>
@@ -1413,6 +1491,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=27"></script>
+    <script src="script.js?v=28"></script>
 </body>
 </html>

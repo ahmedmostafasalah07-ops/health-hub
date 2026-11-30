@@ -2338,6 +2338,34 @@ html[dir="rtl"] .pay-method-tile {
     box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35);
 }
 
+.pay-logo-badge {
+    width: 52px;
+    height: 32px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.pay-logo-badge svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.pay-methods-compact .pay-method-tile {
+    min-height: 46px;
+    padding: 8px 10px;
+}
+
+.pay-methods-compact .pay-logo-badge {
+    width: 44px;
+    height: 28px;
+}
+
 .pay-icon {
     width: 36px;
     height: 36px;
@@ -2524,6 +2552,10 @@ html[dir="rtl"] .pay-plan-btn {
         width: 32px;
         height: 32px;
         font-size: 16px;
+    }
+    .pay-logo-badge {
+        width: 44px;
+        height: 28px;
     }
     .pay-grid-2,
     .pay-grid-3,

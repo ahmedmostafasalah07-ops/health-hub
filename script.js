@@ -3788,6 +3788,9 @@ function clearPatientPaymentInputs() {
 
 function updatePayBalanceMethodUI() {
     const method = (document.getElementById("pbm-method") && document.getElementById("pbm-method").value) || "Visa";
+    document.querySelectorAll("#pbm-method-grid .pay-method-tile").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.pbmPay === method);
+    });
     const ps = paymentSettings || {};
     setHidden("pbm-visa-box", method !== "Visa");
     setHidden("pbm-ref-box", method === "Visa");
@@ -3862,6 +3865,12 @@ function closePayBalanceModal() {
 
 const pbmMethodSel = document.getElementById("pbm-method");
 if (pbmMethodSel) pbmMethodSel.addEventListener("change", updatePayBalanceMethodUI);
+document.querySelectorAll("#pbm-method-grid .pay-method-tile").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        if (pbmMethodSel) pbmMethodSel.value = btn.dataset.pbmPay || "Visa";
+        updatePayBalanceMethodUI();
+    });
+});
 const pbmCloseBtn = document.getElementById("pbm-close");
 if (pbmCloseBtn) pbmCloseBtn.addEventListener("click", closePayBalanceModal);
 const pbmCancelBtn = document.getElementById("pbm-cancel");
