@@ -46,6 +46,7 @@ let paymentSettings = {
 };
 let selectedPayMethod = "Visa";
 let selectedPayPlan = "Full";
+let selectedRemainingMode = "Cash";
 let generatedFawryCode = "";
 let payingBalanceAppt = null;
 let recordingPayAppt = null;
@@ -253,13 +254,19 @@ const I18N = {
         payStatusRefunded: "Refunded",
         markPaidAction: "✅ Mark Paid",
         markRefundedAction: "↩️ Mark Refunded",
-        payFullOption: "💰 Pay Full Amount (100%)",
-        payDepositOption: "💳 Pay 25% Deposit",
+        payFullOption: "💰 Pay Full Amount Online (100%)",
+        payDepositOption: "💵 25% Deposit + Cash / Online After",
         totalFeeLabel: "Total Fee",
-        payingNowLabel: "Paying Now",
-        remainingBalanceLabel: "Remaining Due",
+        payingNowLabel: "Paying Online Now",
+        remainingBalanceLabel: "Remaining After Visit",
         paidAmountLabel: "Paid So Far",
-        depositRemReminder: "Note: The remaining 75% balance must be paid by the patient (online or at the clinic before/at your visit).",
+        depositRemReminder: "Cash payments require a 25% online deposit before the appointment. Choose how you will pay the remaining 75% after your visit, then pick your online deposit method below:",
+        remCashTitle: "Remaining 75% Cash",
+        remCashSub: "Pay Cash at clinic after visit",
+        remOnlineTitle: "Remaining 75% Online",
+        remOnlineSub: "Visa / InstaPay / Fawry / VF Cash",
+        onlineMethodLabel: "Select Online Payment Method",
+        onlineDepositMethodLabel: "Pay 25% Deposit Online Now Via:",
         colPayPlan: "Plan",
         colAmountBreakdown: "Total / Paid / Due",
         confirmDepositAction: "💵 Confirm 25% Deposit",
@@ -452,13 +459,19 @@ const I18N = {
         payStatusRefunded: "مسترد",
         markPaidAction: "✅ تأكيد الدفع",
         markRefundedAction: "↩️ استرداد المبلغ",
-        payFullOption: "💰 دفع المبلغ بالكامل (100%)",
-        payDepositOption: "💳 دفع عربون 25%",
+        payFullOption: "💰 دفع المبلغ كاملاً أونلاين (100%)",
+        payDepositOption: "💵 عربون 25% + المتبقي كاش أو أونلاين",
         totalFeeLabel: "إجمالي الكشف",
-        payingNowLabel: "الدفع الآن",
-        remainingBalanceLabel: "المبلغ المتبقي",
+        payingNowLabel: "الدفع أونلاين الآن",
+        remainingBalanceLabel: "المتبقي بعد الكشف",
         paidAmountLabel: "المدفوع حتى الآن",
-        depositRemReminder: "ملاحظة: يجب على المريض سداد الـ 75% المتبقية (أونلاين أو في العيادة قبل/عند الزيارة).",
+        depositRemReminder: "الدفع كاش يتطلب سداد عربون 25% أونلاين قبل الموعد. اختر طريقة سداد الـ 75% المتبقية بعد الزيارة، ثم اختر وسيلة دفع العربون أونلاين بالأسفل:",
+        remCashTitle: "المتبقي 75% كاش",
+        remCashSub: "الدفع نقداً في العيادة بعد الزيارة",
+        remOnlineTitle: "المتبقي 75% أونلاين",
+        remOnlineSub: "فيزا / إنستاباي / فوري / فودافون كاش",
+        onlineMethodLabel: "اختر وسيلة الدفع أونلاين",
+        onlineDepositMethodLabel: "ادفع عربون 25% أونلاين الآن عبر:",
         colPayPlan: "خطة الدفع",
         colAmountBreakdown: "الإجمالي / المدفوع / المتبقي",
         confirmDepositAction: "💵 تأكيد عربون 25%",
@@ -3619,21 +3632,18 @@ function updatePatientBookingFeeUI() {
     const doc = docSel ? findById(doctors, docSel.value) : null;
     const totalFee = doctorFee(doc);
     const depositAmt = calcDepositAmount(totalFee);
-    const isCash = selectedPayMethod === "Cash";
-    const payNow = isCash ? 0 : (selectedPayPlan === "Deposit" ? depositAmt : totalFee);
+    const isDeposit = selectedPayPlan === "Deposit";
+    const payNow = isDeposit ? depositAmt : totalFee;
     const remAfterNow = roundMoney(Math.max(0, totalFee - payNow));
-
-    // Deposit must be paid online BEFORE appointment; remaining 75% can be Cash or Online after appointment
-    setHidden("pb-tile-cash", selectedPayPlan === "Deposit");
 
     const pill = document.getElementById("pb-fee-pill");
     if (pill) pill.textContent = formatFee(totalFee);
 
     const fullSub = document.getElementById("pb-plan-full-amt");
-    if (fullSub) fullSub.textContent = formatFee(totalFee) + " (Online or Cash at clinic)";
+    if (fullSub) fullSub.textContent = formatFee(totalFee) + " online now · " + formatFee(0) + " remaining";
 
     const depSub = document.getElementById("pb-plan-dep-amt");
-    if (depSub) depSub.textContent = formatFee(depositAmt) + " online now · " + formatFee(roundMoney(totalFee - depositAmt)) + " Cash/Online after";
+    if (depSub) depSub.textContent = formatFee(depositAmt) + " online deposit now · " + formatFee(roundMoney(totalFee - depositAmt)) + " Cash/Online after";
 
     const bkTotal = document.getElementById("pb-bk-total");
     if (bkTotal) bkTotal.textContent = formatFee(totalFee);
@@ -3647,16 +3657,20 @@ function updatePatientBookingFeeUI() {
         bkRem.classList.toggle("due-highlight", remAfterNow > 0);
     }
 
-    setHidden("pb-rem-reminder", selectedPayPlan !== "Deposit");
+    setHidden("pb-rem-mode-box", !isDeposit);
+
+    const methodLabel = document.getElementById("pb-online-method-label");
+    if (methodLabel) {
+        methodLabel.textContent = isDeposit ? t("onlineDepositMethodLabel") : t("onlineMethodLabel");
+    }
 
     const submitBtn = document.getElementById("pb-submit");
     if (submitBtn) {
-        if (isCash) {
-            submitBtn.textContent = t("bookAppointmentAction") + " · Cash at Clinic (" + formatFee(totalFee) + ")";
-        } else if (selectedPayPlan === "Deposit") {
-            submitBtn.textContent = t("bookAppointmentAction") + " · " + formatFee(payNow) + " (25% Deposit)";
+        if (isDeposit) {
+            const remTag = selectedRemainingMode === "Cash" ? "Cash after" : "Online after";
+            submitBtn.textContent = t("bookAppointmentAction") + " · Pay " + formatFee(payNow) + " Deposit (" + remTag + ")";
         } else {
-            submitBtn.textContent = t("bookAppointmentAction") + " · " + formatFee(payNow);
+            submitBtn.textContent = t("bookAppointmentAction") + " · Pay " + formatFee(payNow);
         }
     }
 }
@@ -3666,12 +3680,18 @@ function selectPaymentPlan(plan) {
     document.querySelectorAll("#pb-pay-plan-group .pay-plan-btn").forEach(function (btn) {
         btn.classList.toggle("active", btn.dataset.plan === selectedPayPlan);
     });
-    if (selectedPayPlan === "Deposit" && selectedPayMethod === "Cash") {
-        selectPaymentMethod("Visa");
-        return;
-    }
     updatePatientBookingFeeUI();
 }
+
+document.querySelectorAll("#pb-rem-mode-group .pay-method-tile").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        selectedRemainingMode = btn.dataset.remMode === "Online" ? "Online" : "Cash";
+        document.querySelectorAll("#pb-rem-mode-group .pay-method-tile").forEach(function (b) {
+            b.classList.toggle("active", b.dataset.remMode === selectedRemainingMode);
+        });
+        updatePatientBookingFeeUI();
+    });
+});
 
 document.querySelectorAll("#pb-pay-plan-group .pay-plan-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -3712,7 +3732,7 @@ function syncPaymentCheckoutUI() {
 
 function selectPaymentMethod(method) {
     selectedPayMethod = method || "Visa";
-    if (selectedPayPlan === "Deposit" && selectedPayMethod === "Cash") {
+    if (selectedPayMethod === "Cash") {
         selectedPayMethod = "Visa";
     }
     document.querySelectorAll("#pb-pay-methods .pay-method-tile").forEach(function (btn) {
@@ -3722,7 +3742,6 @@ function selectPaymentMethod(method) {
     setHidden("pb-pay-instapay", selectedPayMethod !== "InstaPay");
     setHidden("pb-pay-fawry", selectedPayMethod !== "Fawry");
     setHidden("pb-pay-vodafone", selectedPayMethod !== "Vodafone Cash");
-    setHidden("pb-pay-cash", selectedPayMethod !== "Cash");
     if (selectedPayMethod === "Fawry" && !generatedFawryCode) {
         generatedFawryCode = generateFawryCode();
     }
@@ -3804,20 +3823,11 @@ function validateAndBuildPayment(totalFee) {
         const vfRef = (document.getElementById("pb-vodafone-ref").value || "").trim();
         if (!vfRef) return { error: "Please enter your Vodafone Cash wallet number or transfer reference." };
         ref = vfRef;
-    } else if (method === "Cash") {
-        if (plan === "Deposit") {
-            return { error: "25% Deposit must be paid online before the appointment (Visa, InstaPay, Fawry, or Vodafone Cash)." };
-        }
-        return {
-            payment_method: "Cash",
-            payment_plan: "Full",
-            total_fee: roundMoney(totalFee),
-            payment_amount: 0,
-            paid_amount: 0,
-            remaining_amount: roundMoney(totalFee),
-            payment_status: "Unpaid",
-            payment_ref: "Cash at clinic"
-        };
+    }
+
+    if (plan === "Deposit") {
+        const remLabel = selectedRemainingMode === "Cash" ? "Cash at Clinic" : "Online";
+        ref = ref + " | Remaining 75%: " + remLabel;
     }
 
     return {
@@ -4033,11 +4043,9 @@ document.getElementById("pp-book-form").addEventListener("submit", async functio
     clearPatientPaymentInputs();
     selectedBookingTime = "";
     const locLabel = locIdVal ? " at " + locationName(locIdVal) : "";
-    const remNote = payCheck.payment_method === "Cash"
-        ? " — Cash at Clinic (" + formatFee(payCheck.total_fee) + " due after visit)"
-        : (payCheck.payment_plan === "Deposit"
-            ? " — 25% Deposit: " + formatFee(payCheck.payment_amount) + ", Remaining: " + formatFee(roundMoney(payCheck.total_fee - payCheck.payment_amount)) + " (Cash or Online after visit)"
-            : " — " + formatFee(payCheck.payment_amount));
+    const remNote = payCheck.payment_plan === "Deposit"
+        ? " — 25% Online Deposit: " + formatFee(payCheck.payment_amount) + ", Remaining 75%: " + formatFee(roundMoney(payCheck.total_fee - payCheck.payment_amount)) + " (" + (selectedRemainingMode === "Cash" ? "Cash at Clinic" : "Online") + " after visit)"
+        : " — " + formatFee(payCheck.payment_amount);
     showInfo("pb-info", res.offline ? t("savedOfflineMsg") : ("Appointment booked for " + bookedDate + " at " + format12Hour(bookedTime) + locLabel + " (" + payCheck.payment_method + remNote + ")!"));
     lastDataHash = "";
     await loadAll();

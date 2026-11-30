@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=29">
+    <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body data-bg="auth">
 
@@ -374,15 +374,15 @@
                             <span id="pb-fee-pill" class="badge completed">300 EGP</span>
                         </div>
 
-                        <!-- Payment Option: Full (100%) vs 25% Deposit -->
+                        <!-- Payment Option: Full Online (100%) vs 25% Deposit + Cash/Online Remaining -->
                         <div id="pb-pay-plan-group" class="pay-plan-grid">
                             <button type="button" class="pay-plan-btn active" data-plan="Full">
-                                <strong data-i18n="payFullOption">&#128176; Pay Full Amount (100%)</strong>
-                                <small id="pb-plan-full-amt">300 EGP now &middot; 0 EGP remaining</small>
+                                <strong data-i18n="payFullOption">&#128176; Pay Full Amount Online (100%)</strong>
+                                <small id="pb-plan-full-amt">300 EGP online now &middot; 0 EGP remaining</small>
                             </button>
                             <button type="button" class="pay-plan-btn" data-plan="Deposit">
-                                <strong data-i18n="payDepositOption">&#128179; Pay 25% Deposit</strong>
-                                <small id="pb-plan-dep-amt">75 EGP now &middot; 225 EGP due later</small>
+                                <strong data-i18n="payDepositOption">&#128181; 25% Deposit + Cash / Online After</strong>
+                                <small id="pb-plan-dep-amt">75 EGP online deposit now &middot; 225 EGP after visit</small>
                             </button>
                         </div>
 
@@ -393,15 +393,45 @@
                                 <strong id="pb-bk-total">300 EGP</strong>
                             </div>
                             <div class="pay-bk-item">
-                                <small data-i18n="payingNowLabel">Paying Now</small>
+                                <small data-i18n="payingNowLabel">Paying Online Now</small>
                                 <strong id="pb-bk-now">300 EGP</strong>
                             </div>
                             <div class="pay-bk-item">
-                                <small data-i18n="remainingBalanceLabel">Remaining Due</small>
+                                <small data-i18n="remainingBalanceLabel">Remaining After Visit</small>
                                 <strong id="pb-bk-rem">0 EGP</strong>
                             </div>
                         </div>
-                        <small id="pb-rem-reminder" class="pay-rem-note" hidden data-i18n="depositRemReminder">25% Deposit is paid online before your appointment. You can pay the remaining 75% after your appointment either in Cash at the clinic or Online!</small>
+
+                        <!-- Remaining 75% Preference (shown when 25% Deposit / Cash is chosen) -->
+                        <div id="pb-rem-mode-box" class="pay-rem-mode-box" hidden>
+                            <small id="pb-rem-reminder" class="pay-rem-note" data-i18n="depositRemReminder">Cash payments require a 25% online deposit before the appointment. Choose how you will pay the remaining 75% after your visit, then pick your online deposit method below:</small>
+                            <div id="pb-rem-mode-group" class="pay-plan-grid">
+                                <button type="button" class="pay-method-tile active" data-rem-mode="Cash">
+                                    <span class="pay-logo-badge pay-logo-cash" aria-hidden="true">
+                                        <svg viewBox="0 0 64 40" width="52" height="32">
+                                            <defs><linearGradient id="cash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803D"/><stop offset="100%" stop-color="#22C55E"/></linearGradient></defs>
+                                            <rect width="64" height="40" rx="8" fill="url(#cash-g)"/>
+                                            <rect x="6" y="7" width="52" height="26" rx="4" fill="none" stroke="#DCFCE7" stroke-width="1.8"/>
+                                            <circle cx="32" cy="20" r="7" fill="#DCFCE7" fill-opacity="0.22" stroke="#DCFCE7" stroke-width="1.5"/>
+                                            <text x="32" y="24" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="11.5" fill="#FFFFFF">CASH</text>
+                                        </svg>
+                                    </span>
+                                    <span class="pay-tile-text">
+                                        <strong data-i18n="remCashTitle">Remaining 75% Cash</strong>
+                                        <small data-i18n="remCashSub">Pay Cash at clinic after visit</small>
+                                    </span>
+                                </button>
+                                <button type="button" class="pay-method-tile" data-rem-mode="Online">
+                                    <span class="pay-icon pay-icon-visa" aria-hidden="true">&#127760;</span>
+                                    <span class="pay-tile-text">
+                                        <strong data-i18n="remOnlineTitle">Remaining 75% Online</strong>
+                                        <small data-i18n="remOnlineSub">Visa / InstaPay / Fawry / VF Cash</small>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <label id="pb-online-method-label" class="field-label" style="margin:0;" data-i18n="onlineMethodLabel">Select Online Payment Method</label>
 
                         <div id="pb-pay-methods" class="pay-methods-grid">
                             <button type="button" class="pay-method-tile active" data-pay="Visa">
@@ -461,21 +491,6 @@
                                 <span class="pay-tile-text">
                                     <strong>Vodafone Cash</strong>
                                     <small data-i18n="payVodafoneSub">Mobile Wallet</small>
-                                </span>
-                            </button>
-                            <button type="button" id="pb-tile-cash" class="pay-method-tile pay-tile-cash" data-pay="Cash">
-                                <span class="pay-logo-badge pay-logo-cash" aria-hidden="true">
-                                    <svg viewBox="0 0 64 40" width="52" height="32">
-                                        <defs><linearGradient id="cash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#15803D"/><stop offset="100%" stop-color="#22C55E"/></linearGradient></defs>
-                                        <rect width="64" height="40" rx="8" fill="url(#cash-g)"/>
-                                        <rect x="6" y="7" width="52" height="26" rx="4" fill="none" stroke="#DCFCE7" stroke-width="1.8"/>
-                                        <circle cx="32" cy="20" r="7" fill="#DCFCE7" fill-opacity="0.22" stroke="#DCFCE7" stroke-width="1.5"/>
-                                        <text x="32" y="24" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="11.5" fill="#FFFFFF">CASH</text>
-                                    </svg>
-                                </span>
-                                <span class="pay-tile-text">
-                                    <strong data-i18n="payCashTitle">Cash</strong>
-                                    <small data-i18n="payCashSub">Pay at Clinic after visit</small>
                                 </span>
                             </button>
                         </div>
@@ -550,14 +565,6 @@
                                 <div class="field-item">
                                     <label class="field-label" for="pb-vodafone-ref" data-i18n="vodafoneRefLabel">Your Vodafone Cash Number or Transfer Ref</label>
                                     <input id="pb-vodafone-ref" type="text" inputmode="tel" placeholder="e.g. 010XXXXXXXX or Ref #">
-                                </div>
-                            </div>
-
-                            <!-- Cash at Clinic Panel -->
-                            <div id="pb-pay-cash" class="pay-panel" hidden>
-                                <div class="pay-cash-banner">
-                                    <strong data-i18n="payCashHeadline">&#128181; Pay Cash at Clinic After Appointment</strong>
-                                    <p class="muted" style="margin:4px 0 0;font-size:13px;" data-i18n="payCashExplain">No online payment needed right now. After your visit, pay the consultation fee in cash at the clinic reception and the Admin will record the exact amount paid.</p>
                                 </div>
                             </div>
                         </div>
@@ -1563,6 +1570,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=29"></script>
+    <script src="script.js?v=30"></script>
 </body>
 </html>

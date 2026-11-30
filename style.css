@@ -2366,6 +2366,12 @@ html[dir="rtl"] .pay-method-tile {
     height: 28px;
 }
 
+.pay-rem-mode-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
 .pay-tile-cash {
     grid-column: 1 / -1;
 }
