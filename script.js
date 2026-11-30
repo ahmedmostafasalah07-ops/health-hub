@@ -198,7 +198,10 @@ const I18N = {
         passwordRulePlaceholder: "Password (A-Z, a-z, 0-9, symbol)",
         errStrongPassword: "Password must be 8+ characters using A–Z (uppercase & lowercase), a number (0–9), and a symbol (e.g. !@#$).",
         errPasswordChars: "Password can only use English letters (A–Z, a–z), numbers (0–9), and symbols (no spaces).",
-        searchPatientsPlaceholder: "Search patients by ID (e.g. P1) or name...",
+        searchPatientsPlaceholder: "Search patients by ID (e.g. P1), name, or phone...",
+        colPhone: "Phone",
+        phonePlaceholder: "Phone Number (e.g. 010XXXXXXXX)",
+        errPhoneRequired: "Please enter a valid phone number (8–15 digits).",
         searchDoctorsPlaceholder: "Search doctors by ID (e.g. D1), name, or specialty...",
         statusCancelled: "Cancelled",
         cancelApptAction: "❌ Cancel Appointment",
@@ -381,7 +384,10 @@ const I18N = {
         passwordRulePlaceholder: "كلمة المرور (A-Z، a-z، أرقام ورموز)",
         errStrongPassword: "يجب أن تكون كلمة المرور 8 أحرف على الأقل وتحتوي على حرف كبير (A-Z) وحرف صغير (a-z) ورقم (0-9) ورمز مثل (!@#$).",
         errPasswordChars: "يُسمح فقط بالأحرف الإنجليزية (A-Z, a-z) والأرقام والرموز بدون مسافات.",
-        searchPatientsPlaceholder: "ابحث عن مريض بالرقم (مثل P1) أو الاسم...",
+        searchPatientsPlaceholder: "ابحث عن مريض بالرقم (مثل P1) أو الاسم أو رقم الهاتف...",
+        colPhone: "رقم الهاتف",
+        phonePlaceholder: "رقم الهاتف (مثل 010XXXXXXXX)",
+        errPhoneRequired: "يرجى إدخال رقم هاتف صحيح (من 8 إلى 15 رقماً).",
         searchDoctorsPlaceholder: "ابحث عن طبيب بالرقم (مثل D1) أو الاسم أو التخصص...",
         statusCancelled: "ملغي",
         cancelApptAction: "❌ إلغاء الموعد",
@@ -1498,6 +1504,7 @@ async function sendWelcomeEmail(toEmail, payload, regData) {
             "Role: Patient\n" +
             "Patient ID: " + (regData && regData.id ? regData.id : "Assigned") + "\n" +
             "Full Name: " + payload.p_name + "\n" +
+            (payload._phone ? "Phone: " + payload._phone + "\n" : "") +
             "Age: " + payload.p_age + " years\n" +
             "Weight: " + payload.p_weight + " Kg\n" +
             "Height: " + hCm + " cm\n" +
@@ -1605,18 +1612,32 @@ function setupRolePicker(containerId, prefix, onChange) {
 setupRolePicker("signup-roles", "su", function (r) { signupRole = r; });
 setupRolePicker("setup-roles", "st", function (r) { setupRole = r; });
 
+function validPhoneNumber(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return false;
+    if (!/^[+\d\s\-()]+$/.test(s)) return false;
+    const digits = s.replace(/\D/g, "");
+    return digits.length >= 8 && digits.length <= 15;
+}
+
 function readRolePayload(prefix, role) {
     const name = document.getElementById(prefix + "-name").value.trim();
     if (!name) return { error: "Name cannot be empty." };
 
     if (role === "patient") {
+        const phoneEl = document.getElementById(prefix + "-p-phone");
+        const phone = phoneEl ? phoneEl.value.trim() : "";
         const age = num(prefix + "-p-age");
         const weight = num(prefix + "-p-weight");
         const heightCm = num(prefix + "-p-height");
+        if (!validPhoneNumber(phone)) return { error: t("errPhoneRequired") };
         if (!Number.isInteger(age) || age < 0 || age > 120) return { error: "Age must be a whole number between 0 and 120." };
         if (!(weight >= 2 && weight <= 400)) return { error: "Weight must be between 2 and 400 Kg." };
         if (!(heightCm >= 40 && heightCm <= 250)) return { error: t("errHeightCm") };
-        return { p_role: "patient", p_name: name, p_age: age, p_weight: weight, p_height: cmToMeters(heightCm), p_specialty: null, p_staff_code: "" };
+        return {
+            rpcPayload: { p_role: "patient", p_name: name, p_age: age, p_weight: weight, p_height: cmToMeters(heightCm), p_specialty: null, p_staff_code: "" },
+            phone: phone
+        };
     }
 
     if (role === "doctor") {
@@ -1626,12 +1647,18 @@ function readRolePayload(prefix, role) {
         if (!Number.isInteger(age) || age < 0 || age > 120) return { error: "Age must be a whole number between 0 and 120." };
         if (!spec) return { error: "Specialty cannot be empty." };
         if (!code) return { error: "Doctor Access Code is required." };
-        return { p_role: "doctor", p_name: name, p_age: age, p_weight: null, p_height: null, p_specialty: spec, p_staff_code: code };
+        return {
+            rpcPayload: { p_role: "doctor", p_name: name, p_age: age, p_weight: null, p_height: null, p_specialty: spec, p_staff_code: code },
+            phone: ""
+        };
     }
 
     const aCode = document.getElementById(prefix + "-a-code").value.trim();
     if (!aCode) return { error: "Admin Access Code is required." };
-    return { p_role: "admin", p_name: name, p_age: null, p_weight: null, p_height: null, p_specialty: null, p_staff_code: aCode };
+    return {
+        rpcPayload: { p_role: "admin", p_name: name, p_age: null, p_weight: null, p_height: null, p_specialty: null, p_staff_code: aCode },
+        phone: ""
+    };
 }
 
 /* ---------------- AUTH SUBMIT HANDLERS ---------------- */
@@ -1670,8 +1697,10 @@ document.getElementById("signup-form").addEventListener("submit", async function
         return showError("auth-error", t("errStrongPassword"));
     }
 
-    const payload = readRolePayload("su", signupRole);
-    if (payload.error) return showError("auth-error", payload.error);
+    const parsed = readRolePayload("su", signupRole);
+    if (parsed.error) return showError("auth-error", parsed.error);
+    const payload = parsed.rpcPayload;
+    const patientPhone = parsed.phone || "";
 
     isSigningUp = true;
     const { data, error } = await db.auth.signUp({
@@ -1679,7 +1708,7 @@ document.getElementById("signup-form").addEventListener("submit", async function
         password: password,
         options: {
             emailRedirectTo: window.location.origin + window.location.pathname,
-            data: { pending_reg: payload }
+            data: { pending_reg: payload, pending_phone: patientPhone }
         }
     });
 
@@ -1702,8 +1731,12 @@ document.getElementById("signup-form").addEventListener("submit", async function
         return showError("setup-error", reg.error.message + " Try again below.");
     }
 
-    db.auth.updateUser({ data: { pending_reg: null } });
-    sendWelcomeEmail(email, payload, reg.data);
+    if (payload.p_role === "patient" && patientPhone) {
+        await db.rpc("update_my_patient_phone", { p_phone: patientPhone });
+    }
+
+    db.auth.updateUser({ data: { pending_reg: null, pending_phone: null } });
+    sendWelcomeEmail(email, Object.assign({}, payload, { _phone: patientPhone }), reg.data);
     document.getElementById("signup-form").reset();
     await loadUserPortal(data.session.user);
 });
@@ -1712,14 +1745,20 @@ document.getElementById("setup-form").addEventListener("submit", async function 
     e.preventDefault();
     showError("setup-error", "");
 
-    const payload = readRolePayload("st", setupRole);
-    if (payload.error) return showError("setup-error", payload.error);
+    const parsed = readRolePayload("st", setupRole);
+    if (parsed.error) return showError("setup-error", parsed.error);
+    const payload = parsed.rpcPayload;
+    const patientPhone = parsed.phone || "";
 
     const reg = await db.rpc("complete_registration", payload);
     if (reg.error) return showError("setup-error", reg.error.message);
 
-    db.auth.updateUser({ data: { pending_reg: null } });
-    sendWelcomeEmail(currentUser.email, payload, reg.data);
+    if (payload.p_role === "patient" && patientPhone) {
+        await db.rpc("update_my_patient_phone", { p_phone: patientPhone });
+    }
+
+    db.auth.updateUser({ data: { pending_reg: null, pending_phone: null } });
+    sendWelcomeEmail(currentUser.email, Object.assign({}, payload, { _phone: patientPhone }), reg.data);
     document.getElementById("setup-form").reset();
     await loadUserPortal(currentUser);
 });
@@ -1833,6 +1872,8 @@ function populateProfileEditForm() {
     setHidden("pm-doctor-fields", !isD);
 
     if (isP && myPatient) {
+        const pPhoneEl = document.getElementById("pm-p-phone");
+        if (pPhoneEl) pPhoneEl.value = myPatient.phone || "";
         document.getElementById("pm-p-age").value = myPatient.age;
         document.getElementById("pm-p-weight").value = myPatient.weight;
         document.getElementById("pm-p-height").value = heightToCm(myPatient.height);
@@ -1879,6 +1920,7 @@ function openProfileModal(initialTab) {
     if (currentProfile.role === "patient" && myPatient) {
         const b = bmi(myPatient);
         rows.push([t("patientId"), myPatient.id]);
+        rows.push([t("colPhone"), myPatient.phone || "—"]);
         rows.push([t("colAge"), myPatient.age + " " + t("unitYrs")]);
         rows.push([t("colWeight"), myPatient.weight + " " + t("unitKg")]);
         rows.push([t("colHeight"), heightToCm(myPatient.height) + " " + t("unitCm")]);
@@ -1971,16 +2013,20 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
     let rpcArgs = { p_name: name, p_age: null, p_weight: null, p_height: null, p_specialty: null };
 
     let doctorFeeToSave = null;
+    let patientPhoneToSave = null;
     if (currentProfile.role === "patient") {
+        const phone = (document.getElementById("pm-p-phone") && document.getElementById("pm-p-phone").value.trim()) || "";
         const age = num("pm-p-age");
         const weight = num("pm-p-weight");
         const heightCm = num("pm-p-height");
+        if (!validPhoneNumber(phone)) return showError("pm-error", t("errPhoneRequired"));
         if (!Number.isInteger(age) || age < 0 || age > 120) return showError("pm-error", "Age must be a whole number between 0 and 120.");
         if (!(weight >= 2 && weight <= 400)) return showError("pm-error", "Weight must be between 2 and 400 Kg.");
         if (!(heightCm >= 40 && heightCm <= 250)) return showError("pm-error", t("errHeightCm"));
         rpcArgs.p_age = age;
         rpcArgs.p_weight = weight;
         rpcArgs.p_height = cmToMeters(heightCm);
+        patientPhoneToSave = phone;
     } else if (currentProfile.role === "doctor") {
         const age = num("pm-d-age");
         const spec = document.getElementById("pm-d-spec").value.trim();
@@ -1996,6 +2042,9 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
     const { error } = await db.rpc("update_my_profile", rpcArgs);
     if (error) return showError("pm-error", error.message);
 
+    if (patientPhoneToSave !== null && myPatient) {
+        await db.rpc("update_my_patient_phone", { p_phone: patientPhoneToSave });
+    }
     if (doctorFeeToSave !== null && myDoctor) {
         await db.rpc("update_my_doctor_fee", { p_fee: doctorFeeToSave });
     }
@@ -2461,10 +2510,14 @@ async function loadUserPortal(user) {
 
     if (!profile && navigator.onLine && user.user_metadata && user.user_metadata.pending_reg) {
         const pending = user.user_metadata.pending_reg;
+        const pendingPhone = user.user_metadata.pending_phone || "";
         const reg = await db.rpc("complete_registration", pending);
         if (!reg.error) {
-            db.auth.updateUser({ data: { pending_reg: null } });
-            sendWelcomeEmail(user.email, pending, reg.data);
+            if (pending.p_role === "patient" && pendingPhone) {
+                await db.rpc("update_my_patient_phone", { p_phone: pendingPhone });
+            }
+            db.auth.updateUser({ data: { pending_reg: null, pending_phone: null } });
+            sendWelcomeEmail(user.email, Object.assign({}, pending, { _phone: pendingPhone }), reg.data);
             const refetch = await db.from("profiles").select("*").eq("user_id", user.id).maybeSingle();
             profile = refetch.data;
         } else {
@@ -4329,13 +4382,13 @@ function renderDoctorPortal() {
     const pBody = document.getElementById("dp-patients-body");
     pBody.innerHTML = "";
     if (myPatients.length === 0) {
-        addRow(pBody, ["—", "No patients assigned yet.", "", "", "", "", "", ""]);
+        addRow(pBody, ["—", "No patients assigned yet.", "", "", "", "", "", "", ""]);
     } else {
         myPatients.forEach(function (p) {
             const b = bmi(p);
             addRow(
                 pBody,
-                [p.id, p.name, p.age, p.weight + " " + t("unitKg"), heightToCm(p.height) + " " + t("unitCm"), b.toFixed(1), category(b)],
+                [p.id, p.name, p.phone || "—", p.age, p.weight + " " + t("unitKg"), heightToCm(p.height) + " " + t("unitCm"), b.toFixed(1), category(b)],
                 [
                     { label: "Full Report", className: "success", onClick: function () { openHealthReport(p, true); } }
                 ]
@@ -4482,6 +4535,7 @@ function openHealthReport(p, showNotes) {
     const grid = document.createElement("div");
     grid.className = "report-grid";
     [
+        [t("colPhone"), p.phone || "—"],
         [t("colAge"), p.age + " " + t("unitYrs")],
         [t("colWeight"), p.weight + " " + t("unitKg")],
         [t("colHeight"), heightToCm(p.height) + " " + t("unitCm")],
@@ -4618,6 +4672,7 @@ function openPatientModal(p) {
         document.getElementById("pm-patient-title").textContent = "Edit Patient (" + editingPatient.id + ")";
         document.getElementById("p-id").value = editingPatient.id;
         document.getElementById("p-name").value = editingPatient.name;
+        document.getElementById("p-phone").value = editingPatient.phone || "";
         document.getElementById("p-age").value = editingPatient.age;
         document.getElementById("p-weight").value = editingPatient.weight;
         document.getElementById("p-height").value = heightToCm(editingPatient.height);
@@ -4626,6 +4681,7 @@ function openPatientModal(p) {
         document.getElementById("pm-patient-title").textContent = "Add New Patient";
         document.getElementById("patient-form").reset();
         document.getElementById("p-id").value = "";
+        document.getElementById("p-phone").value = "";
         document.getElementById("p-submit-btn").textContent = "Add Patient";
     }
     setHidden("patient-modal", false);
@@ -4668,12 +4724,13 @@ function renderPatients() {
     const filtered = patientSearchQuery
         ? patients.filter(function (p) {
             return String(p.id || "").toLowerCase().includes(patientSearchQuery) ||
-                String(p.name || "").toLowerCase().includes(patientSearchQuery);
+                String(p.name || "").toLowerCase().includes(patientSearchQuery) ||
+                String(p.phone || "").toLowerCase().includes(patientSearchQuery);
         })
         : patients;
 
     if (filtered.length === 0) {
-        addRow(body, ["—", patientSearchQuery ? "No matching patients found." : "No patients yet.", "", "", "", "", ""]);
+        addRow(body, ["—", patientSearchQuery ? "No matching patients found." : "No patients yet.", "", "", "", "", "", ""]);
         return;
     }
     filtered.forEach(function (p) {
@@ -4688,7 +4745,7 @@ function renderPatients() {
         }
         addRow(
             body,
-            [p.id, p.name, p.age, p.weight + " Kg", bmi(p).toFixed(1), category(bmi(p))],
+            [p.id, p.name, p.phone || "—", p.age, p.weight + " Kg", bmi(p).toFixed(1), category(bmi(p))],
             actions
         );
     });
@@ -4713,11 +4770,13 @@ async function deletePatient(p) {
 document.getElementById("patient-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     const name = document.getElementById("p-name").value.trim();
+    const phone = document.getElementById("p-phone").value.trim();
     const age = num("p-age");
     const weight = num("p-weight");
     const heightCm = num("p-height");
 
     if (name === "") return showError("p-form-error", "Name cannot be empty.");
+    if (!validPhoneNumber(phone)) return showError("p-form-error", t("errPhoneRequired"));
     if (!Number.isInteger(age) || age < 0 || age > 120) return showError("p-form-error", "Age must be a whole number between 0 and 120.");
     if (!(weight >= 2 && weight <= 400)) return showError("p-form-error", "Weight must be between 2 and 400 Kg.");
     if (!(heightCm >= 40 && heightCm <= 250)) return showError("p-form-error", t("errHeightCm"));
@@ -4725,9 +4784,9 @@ document.getElementById("patient-form").addEventListener("submit", async functio
 
     let result;
     if (editingPatient) {
-        result = await dbMutate("patients", "update", { name: name, age: age, weight: weight, height: height }, "id", editingPatient.id);
+        result = await dbMutate("patients", "update", { name: name, phone: phone, age: age, weight: weight, height: height }, "id", editingPatient.id);
     } else {
-        result = await dbMutate("patients", "insert", { name: name, age: age, weight: weight, height: height });
+        result = await dbMutate("patients", "insert", { name: name, phone: phone, age: age, weight: weight, height: height });
     }
 
     if (result.error) return showError("p-form-error", result.error.message);

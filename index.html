@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=26">
+    <link rel="stylesheet" href="style.css?v=27">
 </head>
 <body data-bg="auth">
 
@@ -95,6 +95,7 @@
 
             <!-- Patient-specific fields -->
             <div id="su-patient-fields" class="stack-fields">
+                <input id="su-p-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone Number (e.g. 010XXXXXXXX)" data-i18n-placeholder="phonePlaceholder">
                 <input id="su-p-age" type="number" placeholder="Age" data-i18n-placeholder="age">
                 <input id="su-p-weight" type="number" step="0.1" placeholder="Weight (Kg)" data-i18n-placeholder="weightKg">
                 <input id="su-p-height" type="number" step="0.5" min="40" max="250" placeholder="Height (cm) e.g. 175" data-i18n-placeholder="heightCmPlaceholder">
@@ -136,6 +137,7 @@
             <input id="st-name" placeholder="Full Name" data-i18n-placeholder="fullName" required>
 
             <div id="st-patient-fields" class="stack-fields">
+                <input id="st-p-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone Number (e.g. 010XXXXXXXX)" data-i18n-placeholder="phonePlaceholder">
                 <input id="st-p-age" type="number" placeholder="Age" data-i18n-placeholder="age">
                 <input id="st-p-weight" type="number" step="0.1" placeholder="Weight (Kg)" data-i18n-placeholder="weightKg">
                 <input id="st-p-height" type="number" step="0.5" min="40" max="250" placeholder="Height (cm) e.g. 175" data-i18n-placeholder="heightCmPlaceholder">
@@ -619,7 +621,7 @@
                 <p class="muted" data-i18n="myPatientsSub">Click the &#8943; menu to view a patient's complete vitals, BMI, and appointment history.</p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colWeight">Weight</th><th data-i18n="colHeight">Height</th><th data-i18n="colBmi">BMI</th><th data-i18n="colCategory">Category</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colPhone">Phone</th><th data-i18n="colAge">Age</th><th data-i18n="colWeight">Weight</th><th data-i18n="colHeight">Height</th><th data-i18n="colBmi">BMI</th><th data-i18n="colCategory">Category</th><th></th></tr></thead>
                         <tbody id="dp-patients-body"></tbody>
                     </table>
                 </div>
@@ -671,13 +673,13 @@
                     <button type="button" id="open-add-patient-btn" class="accent-btn" data-i18n="addPatientBtn">+ Add Patient</button>
                 </div>
                 <div class="search-bar-wrap">
-                    <input id="p-search" type="text" inputmode="search" autocomplete="off" placeholder="Search patients by ID (e.g. P1) or name..." data-i18n-placeholder="searchPatientsPlaceholder">
+                    <input id="p-search" type="text" inputmode="search" autocomplete="off" placeholder="Search patients by ID (e.g. P1), name, or phone..." data-i18n-placeholder="searchPatientsPlaceholder">
                     <button type="button" id="p-search-clear" class="cancel small-btn" hidden>&times;</button>
                 </div>
                 <p id="p-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colWeight">Weight</th><th data-i18n="colBmi">BMI</th><th data-i18n="colCategory">Category</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colPhone">Phone</th><th data-i18n="colAge">Age</th><th data-i18n="colWeight">Weight</th><th data-i18n="colBmi">BMI</th><th data-i18n="colCategory">Category</th><th></th></tr></thead>
                         <tbody id="p-body"></tbody>
                     </table>
                 </div>
@@ -879,6 +881,8 @@
                 <input id="p-id" placeholder="Auto ID (e.g. P1)" disabled>
                 <label class="field-label" data-i18n="fullName">Full Name</label>
                 <input id="p-name" placeholder="Patient Name" data-i18n-placeholder="patientName" required>
+                <label class="field-label" data-i18n="colPhone">Phone Number</label>
+                <input id="p-phone" type="tel" inputmode="tel" placeholder="Phone Number (e.g. 010XXXXXXXX)" data-i18n-placeholder="phonePlaceholder" required>
                 <label class="field-label" data-i18n="age">Age</label>
                 <input id="p-age" type="number" placeholder="Age" data-i18n-placeholder="age" required>
                 <label class="field-label" data-i18n="weightKg">Weight (Kg)</label>
@@ -1123,6 +1127,10 @@
 
                 <div id="pm-patient-fields" class="form-group-card" hidden>
                     <div class="form-group-title" data-i18n="healthVitals">Health Vitals</div>
+                    <div class="field-item">
+                        <label class="field-label" for="pm-p-phone" data-i18n="colPhone">Phone Number</label>
+                        <input id="pm-p-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone Number (e.g. 010XXXXXXXX)" data-i18n-placeholder="phonePlaceholder">
+                    </div>
                     <div class="form-grid-3">
                         <div class="field-item">
                             <label class="field-label" for="pm-p-age" data-i18n="ageYrs">Age (yrs)</label>
@@ -1405,6 +1413,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=26"></script>
+    <script src="script.js?v=27"></script>
 </body>
 </html>
