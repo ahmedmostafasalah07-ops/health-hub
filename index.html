@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=37">
+    <link rel="stylesheet" href="style.css?v=40">
 </head>
 <body data-bg="auth">
 
@@ -25,7 +25,7 @@
     <header id="auth-header">
         <div class="brand-row auth-brand-bar">
             <div class="brand-identity">
-                <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+                <svg class="brand-logo brand-logo-default" viewBox="0 0 64 64" aria-hidden="true">
                     <rect width="64" height="64" rx="15" fill="#15A9B5"/>
                     <g fill="#FFFFFF" fill-opacity="0.22" stroke="#B8F5F9" stroke-opacity="0.38" stroke-width="0.9">
                         <ellipse cx="32" cy="32" rx="24" ry="17" transform="rotate(15 32 32)"/>
@@ -36,7 +36,8 @@
                     <text x="32" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">Health</text>
                     <text x="32" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="21" fill="#FFFFFF">Hub</text>
                 </svg>
-                <h1>Health Hub</h1>
+                <img class="brand-logo brand-logo-custom" alt="Clinic Logo" hidden>
+                <h1 class="brand-title-text">Health Hub</h1>
             </div>
             <div class="topbar-right-group">
                 <button type="button" id="auth-theme-btn" class="lang-btn" aria-label="Theme settings">&#127912;</button>
@@ -62,6 +63,9 @@
                 <span data-rule="num">0–9</span>
                 <span data-rule="sym">!@#</span>
                 <span data-rule="len">8+</span>
+            </div>
+            <div class="auth-link-row">
+                <button type="button" id="open-forgot-btn" class="text-link-btn" data-i18n="forgotPasswordLink">Forgot password?</button>
             </div>
             <button type="submit" data-i18n="logIn">Log in</button>
             <div class="auth-divider"><span data-i18n="orContinueWith">Or continue with</span></div>
@@ -112,7 +116,7 @@
             <div class="avatar-picker-row">
                 <div id="su-avatar-preview" class="avatar avatar-picker-preview">?</div>
                 <div class="avatar-picker-meta">
-                    <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
+                    <span id="su-avatar-label" class="avatar-picker-label" data-i18n="profilePictureRequired">Profile Picture (Required)</span>
                     <div class="avatar-picker-actions">
                         <button type="button" id="su-avatar-pick" class="cancel small-btn" data-i18n="choosePhotoBtn">Choose Photo</button>
                         <button type="button" id="su-avatar-edit" class="cancel small-btn" hidden data-i18n="editPhotoBtn">Edit Photo</button>
@@ -153,6 +157,9 @@
 
         <p id="auth-error" class="error"></p>
         <p id="auth-info" class="info"></p>
+        <div class="auth-legal-row">
+            <button type="button" id="open-privacy-btn" class="text-link-btn muted" data-i18n="privacyTermsLink">Privacy Policy &amp; Terms</button>
+        </div>
     </section>
 
     <!-- COMPLETE PROFILE (fallback for older accounts) -->
@@ -168,7 +175,7 @@
             <div class="avatar-picker-row">
                 <div id="st-avatar-preview" class="avatar avatar-picker-preview">?</div>
                 <div class="avatar-picker-meta">
-                    <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
+                    <span id="st-avatar-label" class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
                     <div class="avatar-picker-actions">
                         <button type="button" id="st-avatar-pick" class="cancel small-btn" data-i18n="choosePhotoBtn">Choose Photo</button>
                         <button type="button" id="st-avatar-edit" class="cancel small-btn" hidden data-i18n="editPhotoBtn">Edit Photo</button>
@@ -221,7 +228,7 @@
         <div class="mobile-bar">
             <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Toggle Menu">&#9776;</button>
             <div id="mobile-brand-home" class="brand-identity mobile-brand brand-home-link" role="button" tabindex="0" aria-label="Go to Home">
-                <svg class="brand-logo brand-logo-sm" viewBox="0 0 64 64" aria-hidden="true">
+                <svg class="brand-logo brand-logo-sm brand-logo-default" viewBox="0 0 64 64" aria-hidden="true">
                     <rect width="64" height="64" rx="15" fill="#15A9B5"/>
                     <g fill="#FFFFFF" fill-opacity="0.22" stroke="#B8F5F9" stroke-opacity="0.38" stroke-width="0.9">
                         <ellipse cx="32" cy="32" rx="24" ry="17" transform="rotate(15 32 32)"/>
@@ -232,7 +239,8 @@
                     <text x="32" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">Health</text>
                     <text x="32" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="21" fill="#FFFFFF">Hub</text>
                 </svg>
-                <span>Health Hub</span>
+                <img class="brand-logo brand-logo-sm brand-logo-custom" alt="Clinic Logo" hidden>
+                <span class="brand-title-text">Health Hub</span>
             </div>
             <div class="topbar-right-group">
                 <button type="button" id="mobile-notif-btn" class="lang-btn lang-btn-sm notif-btn" aria-label="Notifications">&#128276;<span id="mobile-notif-count" class="notif-dot" hidden>0</span></button>
@@ -247,7 +255,7 @@
         <aside id="app-sidebar" class="sidebar">
             <div class="sidebar-brand">
                 <div id="sidebar-brand-home" class="brand-row brand-home-link" role="button" tabindex="0" aria-label="Go to Home">
-                    <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+                    <svg class="brand-logo brand-logo-default" viewBox="0 0 64 64" aria-hidden="true">
                         <rect width="64" height="64" rx="15" fill="#15A9B5"/>
                         <g fill="#FFFFFF" fill-opacity="0.22" stroke="#B8F5F9" stroke-opacity="0.38" stroke-width="0.9">
                             <ellipse cx="32" cy="32" rx="24" ry="17" transform="rotate(15 32 32)"/>
@@ -258,7 +266,8 @@
                         <text x="32" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10.5" fill="#FFFFFF">Health</text>
                         <text x="32" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="21" fill="#FFFFFF">Hub</text>
                     </svg>
-                    <h1>Health Hub</h1>
+                    <img class="brand-logo brand-logo-custom" alt="Clinic Logo" hidden>
+                    <h1 class="brand-title-text">Health Hub</h1>
                 </div>
                 <span id="role-badge" class="badge role-pill" hidden></span>
             </div>
@@ -382,6 +391,14 @@
                     <div class="booking-step">
                         <label class="field-label" data-i18n="step2Doctor">2. Choose Doctor</label>
                         <select id="pb-doctor"></select>
+                        <div id="pb-doctor-preview-card" class="doctor-preview-card" hidden>
+                            <div id="pb-doctor-avatar" class="avatar avatar-md">D</div>
+                            <div class="doctor-preview-info">
+                                <strong id="pb-doctor-preview-name">Doctor</strong>
+                                <small id="pb-doctor-preview-meta" class="muted">Specialty</small>
+                            </div>
+                            <span id="pb-doctor-preview-fee" class="badge completed">300 EGP</span>
+                        </div>
                     </div>
 
                     <!-- Step 3: Choose Available Day -->
@@ -775,7 +792,10 @@
                         <h2 data-i18n="adminPatientsTitle">Patients (Admin)</h2>
                         <p class="muted" data-i18n="adminPatientsSub">Manage patients. Click &#8943; next to any patient for Health Report, Edit, or Delete.</p>
                     </div>
-                    <button type="button" id="open-add-patient-btn" class="accent-btn" data-i18n="addPatientBtn">+ Add Patient</button>
+                    <div class="head-actions">
+                        <button type="button" id="export-patients-csv" class="cancel" data-i18n="exportCsvBtn">&#128229; Export CSV</button>
+                        <button type="button" id="open-add-patient-btn" class="accent-btn" data-i18n="addPatientBtn">+ Add Patient</button>
+                    </div>
                 </div>
                 <div class="search-bar-wrap">
                     <input id="p-search" type="text" inputmode="search" autocomplete="off" placeholder="Search patients by ID (e.g. P1), name, or phone..." data-i18n-placeholder="searchPatientsPlaceholder">
@@ -817,7 +837,10 @@
                         <h2 data-i18n="adminApptsTitle">Appointments (Admin)</h2>
                         <p class="muted" data-i18n="adminApptsSub">Book, complete, edit, or delete appointments across all clinic locations.</p>
                     </div>
-                    <button type="button" id="open-add-appt-btn" class="accent-btn" data-i18n="bookApptPlusBtn">+ Book Appointment</button>
+                    <div class="head-actions">
+                        <button type="button" id="export-appts-csv" class="cancel" data-i18n="exportCsvBtn">&#128229; Export CSV</button>
+                        <button type="button" id="open-add-appt-btn" class="accent-btn" data-i18n="bookApptPlusBtn">+ Book Appointment</button>
+                    </div>
                 </div>
                 <p id="a-error" class="error"></p>
                 <div class="table-wrap">
@@ -834,9 +857,33 @@
                         <h2 data-i18n="adminPaymentsTitle">&#128179; Payments (Admin)</h2>
                         <p class="muted" data-i18n="adminPaymentsSub">Configure Visa, InstaPay, Fawry &amp; Vodafone Cash receiving accounts and verify appointment payments.</p>
                     </div>
+                    <button type="button" id="export-payments-csv" class="cancel" data-i18n="exportCsvBtn">&#128229; Export CSV</button>
                 </div>
 
                 <div id="pay-stats" class="report-grid"></div>
+
+                <!-- Visual Revenue & Clinic Analytics Charts -->
+                <div id="pay-analytics-grid" class="analytics-grid">
+                    <div class="dash-card analytics-card">
+                        <div class="dash-card-head">
+                            <h3 data-i18n="chartMonthlyRevTitle">&#128200; Monthly Collected Revenue</h3>
+                            <span id="chart-rev-total" class="badge completed">0 EGP</span>
+                        </div>
+                        <div id="chart-monthly-rev" class="bar-chart-vertical"></div>
+                    </div>
+                    <div class="dash-card analytics-card">
+                        <div class="dash-card-head">
+                            <h3 data-i18n="chartTopDoctorsTitle">&#129658; Bookings &amp; Revenue by Doctor</h3>
+                        </div>
+                        <div id="chart-doctors-list" class="hbar-list"></div>
+                    </div>
+                    <div class="dash-card analytics-card">
+                        <div class="dash-card-head">
+                            <h3 data-i18n="chartPayMixTitle">&#128179; Payment Status Breakdown</h3>
+                        </div>
+                        <div id="chart-pay-mix" class="hbar-list"></div>
+                    </div>
+                </div>
 
                 <div id="pay-settings-card" class="dash-card" style="margin-bottom:16px;">
                     <div class="dash-card-head">
@@ -913,6 +960,66 @@
                         <thead><tr><th data-i18n="colBranchName">Branch Name</th><th data-i18n="colAddress">Address</th><th data-i18n="colCoords">Coordinates</th><th data-i18n="colMaps">Google Maps</th><th></th></tr></thead>
                         <tbody id="loc-body"></tbody>
                     </table>
+                </div>
+            </section>
+
+            <section id="clinic-branding-sec" hidden>
+                <div class="section-head">
+                    <div>
+                        <h2 data-i18n="clinicBrandingTitle">&#127912; Clinic Branding (White-Label)</h2>
+                        <p class="muted" data-i18n="clinicBrandingSub">Customize your clinic's name, logo, default brand color, and receipt details across the entire platform.</p>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <form id="clinic-branding-form" class="modal-form">
+                        <div class="avatar-picker-row">
+                            <div id="cb-logo-preview" class="avatar avatar-picker-preview branding-logo-preview">H</div>
+                            <div class="avatar-picker-meta">
+                                <span class="avatar-picker-label" data-i18n="clinicLogoLabel">Clinic Logo (Optional)</span>
+                                <div class="avatar-picker-actions">
+                                    <button type="button" id="cb-logo-pick" class="cancel small-btn" data-i18n="uploadLogoBtn">Upload Logo</button>
+                                    <button type="button" id="cb-logo-reset" class="cancel small-btn" hidden data-i18n="resetLogoBtn">Reset Default Logo</button>
+                                </div>
+                                <input type="file" id="cb-logo-file" accept="image/*" hidden>
+                            </div>
+                        </div>
+
+                        <div class="pay-grid-2">
+                            <div class="field-item">
+                                <label class="field-label" for="cb-name" data-i18n="clinicNameLabel">Clinic Name</label>
+                                <input id="cb-name" placeholder="e.g. Health Hub or HEAL Recovery Clinic" required>
+                            </div>
+                            <div class="field-item">
+                                <label class="field-label" for="cb-color" data-i18n="defaultBrandColorLabel">Default Brand Color</label>
+                                <div class="brand-color-row">
+                                    <input id="cb-color" type="color" value="#15A9B5">
+                                    <span id="cb-color-hex" class="muted">#15A9B5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field-item">
+                            <label class="field-label" for="cb-tagline" data-i18n="clinicTaglineLabel">Clinic Tagline (shown on printed receipts)</label>
+                            <input id="cb-tagline" placeholder="e.g. Modern Clinic Management &amp; Patient Care">
+                        </div>
+
+                        <div class="pay-grid-2">
+                            <div class="field-item">
+                                <label class="field-label" for="cb-phone" data-i18n="clinicPhoneLabel">Clinic Main Phone (optional)</label>
+                                <input id="cb-phone" type="tel" placeholder="e.g. 010XXXXXXXX">
+                            </div>
+                            <div class="field-item">
+                                <label class="field-label" for="cb-address" data-i18n="clinicAddressLabel">Clinic Main Address (optional)</label>
+                                <input id="cb-address" placeholder="e.g. Heliopolis, Cairo">
+                            </div>
+                        </div>
+
+                        <p id="cb-error" class="error"></p>
+                        <p id="cb-info" class="info"></p>
+                        <div class="auth-actions">
+                            <button type="submit" id="cb-save-btn" class="accent-btn" data-i18n="saveBrandingBtn">Save Clinic Branding</button>
+                        </div>
+                    </form>
                 </div>
             </section>
 
@@ -1222,7 +1329,7 @@
                     <div class="avatar-picker-row">
                         <div id="pm-avatar-preview" class="avatar avatar-picker-preview">U</div>
                         <div class="avatar-picker-meta">
-                            <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
+                            <span id="pm-avatar-label" class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
                             <div class="avatar-picker-actions">
                                 <button type="button" id="pm-avatar-pick" class="cancel small-btn" data-i18n="uploadPhotoBtn">Upload Photo</button>
                                 <button type="button" id="pm-avatar-edit" class="cancel small-btn" hidden data-i18n="editPhotoBtn">Edit Photo</button>
@@ -1353,10 +1460,16 @@
                     <option value="Completed">Completed</option>
                     <option value="Scheduled">Scheduled</option>
                 </select>
+                <label class="field-label" data-i18n="diagnosisLabel">Diagnosis (visible to patient &amp; receipt)</label>
+                <input id="dr-diagnosis" placeholder="e.g. Acute Bronchitis, Knee Ligament Strain...">
+                <label class="field-label" data-i18n="prescriptionLabel">Prescription / Rehab Plan (visible to patient &amp; receipt)</label>
+                <textarea id="dr-prescription" rows="3" placeholder="Medications, dosage, therapy sessions, exercises..."></textarea>
+                <label class="field-label" data-i18n="followupDateLabel">Recommended Follow-Up Date (optional)</label>
+                <input id="dr-followup" type="date">
                 <label class="field-label">Doctor's Report (visible to patient)</label>
-                <textarea id="dr-report" rows="4" placeholder="Diagnosis, prescription, follow-up instructions..."></textarea>
+                <textarea id="dr-report" rows="3" placeholder="Summary, findings, patient instructions..."></textarea>
                 <label class="field-label">Clinical Notes (internal notes for doctor &amp; admin)</label>
-                <textarea id="dr-notes" rows="3" placeholder="Private clinical observations, symptoms, reminders..."></textarea>
+                <textarea id="dr-notes" rows="2" placeholder="Private clinical observations, symptoms, reminders..."></textarea>
                 <div class="auth-actions">
                     <button type="submit">Save</button>
                     <button type="button" id="dr-cancel" class="cancel">Cancel</button>
@@ -1668,6 +1781,132 @@
         </div>
     </div>
 
-    <script src="script.js?v=37"></script>
+    <!-- Branded Visit Summary, Prescription & Payment Receipt Modal -->
+    <div id="receipt-modal" class="modal-backdrop" hidden>
+        <div class="modal-card receipt-modal-card">
+            <div class="modal-header">
+                <h2 id="rc-modal-title" data-i18n="visitReceiptTitle">&#128196; Visit Summary &amp; Receipt</h2>
+                <button type="button" id="rc-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <div id="rc-body" class="receipt-sheet"></div>
+            <div class="auth-actions" style="margin-top:12px;">
+                <button type="button" id="rc-print-btn" class="accent-btn" data-i18n="printPdfBtn">&#128424; Print / Save PDF</button>
+                <button type="button" id="rc-wa-btn" class="cancel" hidden data-i18n="whatsappShareBtn">&#128172; WhatsApp</button>
+                <button type="button" id="rc-done-btn" class="cancel" data-i18n="close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" style="max-width:420px;">
+            <div class="modal-header">
+                <h2 data-i18n="forgotPasswordTitle">&#128272; Reset Your Password</h2>
+                <button type="button" id="fg-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <p class="muted" style="margin-top:0;" data-i18n="forgotPasswordSub">Enter your account email and we'll send you a secure link to choose a new password.</p>
+            <form id="forgot-form" class="modal-form">
+                <input id="fg-email" type="email" placeholder="Your account email" data-i18n-placeholder="email" required>
+                <p id="fg-error" class="error"></p>
+                <p id="fg-info" class="info"></p>
+                <div class="auth-actions">
+                    <button type="submit" id="fg-submit" class="accent-btn" data-i18n="sendResetLinkBtn">Send Reset Link</button>
+                    <button type="button" id="fg-cancel" class="cancel" data-i18n="cancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Set New Password Modal (triggered on PASSWORD_RECOVERY link return) -->
+    <div id="reset-password-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" style="max-width:420px;">
+            <div class="modal-header">
+                <h2 data-i18n="setNewPassTitle">&#128273; Set New Password</h2>
+                <button type="button" id="rp-pass-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <form id="reset-pass-form" class="modal-form">
+                <div class="password-wrap">
+                    <input id="rp-new-pass" type="password" placeholder="New password (A-Z, a-z, 0-9, symbol)" data-i18n-placeholder="passwordRulePlaceholder" required>
+                    <button type="button" id="toggle-rp-pass" class="cancel" data-i18n="show">Show</button>
+                </div>
+                <div id="rp-pass-rules" class="pass-rules" aria-live="polite">
+                    <span data-rule="upper">A–Z</span>
+                    <span data-rule="lower">a–z</span>
+                    <span data-rule="num">0–9</span>
+                    <span data-rule="sym">!@#</span>
+                    <span data-rule="len">8+</span>
+                </div>
+                <p id="rp-pass-error" class="error"></p>
+                <p id="rp-pass-info" class="info"></p>
+                <div class="auth-actions">
+                    <button type="submit" id="rp-pass-submit" class="accent-btn" data-i18n="updatePasswordBtn">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Privacy Policy & Terms Modal -->
+    <div id="privacy-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" style="max-width:560px;">
+            <div class="modal-header">
+                <h2 data-i18n="privacyTermsTitle">&#128737; Privacy Policy &amp; Terms</h2>
+                <button type="button" id="pr-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <div class="privacy-body">
+                <p><strong class="brand-title-text">Health Hub</strong> protects your medical and account data with strict role-based security and encrypted connections.</p>
+                <h4>1. Data We Collect</h4>
+                <p>Account name, email address, optional profile picture, patient phone number, health vitals (age, weight, height), appointment schedules, prescriptions, and payment records needed to deliver clinic services.</p>
+                <h4>2. Social Sign-In (Google &amp; Facebook)</h4>
+                <p>When you sign in with Google or Facebook, we only access your basic profile (name, email, and optional profile picture for that active login method). We never post to your account or share your data with third-party advertisers.</p>
+                <h4>3. Medical Privacy &amp; Access Control</h4>
+                <p>Patients can only access their own health records, appointments, and receipts. Doctors only view appointments and patient records related to their clinic care. Administrators manage clinic operations with audited approval controls.</p>
+                <h4>4. Data Removal &amp; Support</h4>
+                <p>You may edit your profile or remove your profile picture anytime from <strong>Account &rarr; Edit Profile</strong>, or contact clinic support via the Customer Service section for account deletion requests.</p>
+            </div>
+            <div class="auth-actions" style="margin-top:10px;">
+                <button type="button" id="pr-ok" class="accent-btn" data-i18n="close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Social Login Profile Picture Consent Modal (Google / Facebook) -->
+    <div id="social-avatar-prompt-modal" class="modal-backdrop" hidden>
+        <div class="modal-card social-prompt-card">
+            <div class="modal-header">
+                <h2 id="sap-title" data-i18n="socialAvatarPromptTitle">Use Your Social Profile Picture?</h2>
+            </div>
+            <div class="social-prompt-body">
+                <div id="sap-preview" class="avatar avatar-xl">U</div>
+                <p id="sap-msg" class="muted" style="text-align:center;margin:0;"></p>
+            </div>
+            <p id="sap-error" class="error"></p>
+            <div class="social-prompt-actions">
+                <button type="button" id="sap-accept-btn" class="accent-btn" data-i18n="useThisPhotoBtn">&#10003; Yes, Use This Photo</button>
+                <button type="button" id="sap-upload-btn" class="cancel" data-i18n="uploadAnotherPhotoBtn">Upload Another Photo</button>
+                <button type="button" id="sap-decline-btn" class="cancel" data-i18n="skipForNowBtn">No, Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Required Profile Picture Modal (for Email & Password accounts missing a photo) -->
+    <div id="required-avatar-modal" class="modal-backdrop" hidden>
+        <div class="modal-card social-prompt-card">
+            <div class="modal-header">
+                <h2 data-i18n="requiredAvatarTitle">&#128247; Profile Picture Required</h2>
+            </div>
+            <div class="social-prompt-body">
+                <div id="req-avatar-preview" class="avatar avatar-xl">U</div>
+                <p class="muted" style="text-align:center;margin:0;" data-i18n="requiredAvatarSub">Email &amp; password accounts require a profile picture. Please upload a photo to continue.</p>
+            </div>
+            <p id="req-avatar-error" class="error"></p>
+            <div class="social-prompt-actions">
+                <button type="button" id="req-avatar-pick" class="accent-btn" data-i18n="uploadPhotoBtn">Upload Photo</button>
+                <button type="button" id="req-avatar-logout" class="danger-btn" data-i18n="logOut">Log out</button>
+                <input type="file" id="req-avatar-file" accept="image/*" hidden>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=40"></script></script>
 </body>
 </html>

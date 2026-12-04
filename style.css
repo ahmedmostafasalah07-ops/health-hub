@@ -2817,3 +2817,388 @@ html[dir="rtl"] .pay-plan-btn {
         margin-bottom: 8px;
     }
 }
+
+/* ---------------- PRO CLINIC SUITE: BRANDING, AVATAR CELLS, CHARTS, RECEIPT & AUTH LINKS ---------------- */
+
+.brand-logo-custom {
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.branding-logo-preview {
+    border-radius: 14px;
+}
+
+.branding-logo-preview .avatar-img {
+    border-radius: 14px;
+}
+
+.brand-color-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-strong);
+}
+
+.brand-color-row input[type="color"] {
+    width: 36px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.auth-link-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -4px;
+}
+
+.auth-legal-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.text-link-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    color: var(--accent-pill-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.text-link-btn:hover {
+    opacity: 0.85;
+}
+
+/* Directory & Table Inline Avatars */
+.table-avatar-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.avatar-sm {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+}
+
+.avatar-md {
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+}
+
+.doctor-preview-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+}
+
+.doctor-preview-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.doctor-preview-info strong {
+    font-size: 14px;
+    color: var(--text);
+}
+
+.doctor-preview-info small {
+    font-size: 12px;
+}
+
+/* Admin Analytics Charts */
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.analytics-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+.bar-chart-vertical {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+    height: 150px;
+    padding-top: 14px;
+}
+
+.vbar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.vbar-val {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.vbar-track {
+    width: 100%;
+    max-width: 30px;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    background: var(--surface-strong);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+}
+
+.vbar-fill {
+    width: 100%;
+    background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+    border-radius: 7px 7px 0 0;
+    min-height: 4px;
+    transition: height 0.35s ease;
+}
+
+.vbar-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.hbar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hbar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hbar-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.hbar-top strong {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hbar-top span {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.hbar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--surface-strong);
+    border: 1px solid var(--line);
+    overflow: hidden;
+}
+
+.hbar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+    transition: width 0.35s ease;
+}
+
+.hbar-fill.paid { background: #10B981; }
+.hbar-fill.deposit { background: #3B82F6; }
+.hbar-fill.pending { background: #F59E0B; }
+.hbar-fill.unpaid { background: #F97316; }
+.hbar-fill.refunded { background: #EF4444; }
+
+/* Printable Visit Summary & Payment Receipt Modal */
+.receipt-modal-card {
+    max-width: 600px;
+}
+
+.receipt-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+}
+
+.receipt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.receipt-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.receipt-brand strong {
+    display: block;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.receipt-brand small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.receipt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.receipt-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.receipt-box small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.receipt-box strong {
+    font-size: 13px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.receipt-rx-block {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.receipt-rx-block h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--accent-pill-text);
+}
+
+.receipt-rx-block p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text);
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.privacy-body {
+    max-height: 55vh;
+    overflow-y: auto;
+    padding-right: 4px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.privacy-body h4 {
+    margin: 12px 0 4px;
+    font-size: 14px;
+    color: var(--accent-pill-text);
+}
+
+.privacy-body p {
+    margin: 0 0 8px;
+    color: var(--muted);
+}
+
+@media (max-width: 960px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .receipt-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Social Avatar Consent & Required Avatar Modals */
+.social-prompt-card {
+    max-width: 400px;
+}
+
+.social-prompt-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 14px;
+}
+
+.avatar-xl {
+    width: 88px;
+    height: 88px;
+    font-size: 32px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.social-prompt-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.social-prompt-actions button {
+    width: 100%;
+    min-height: 42px;
+}

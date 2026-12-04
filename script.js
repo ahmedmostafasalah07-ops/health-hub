@@ -44,6 +44,18 @@ let paymentSettings = {
     visa_note: "Visa / Mastercard checkout. Only the last 4 digits are saved for verification.",
     currency: "EGP"
 };
+let clinicSettings = {
+    id: 1,
+    clinic_name: "Health Hub",
+    clinic_tagline: "Modern Clinic Management & Patient Care",
+    clinic_logo: "",
+    brand_color: "#15A9B5",
+    clinic_phone: "",
+    clinic_address: ""
+};
+let directoryAvatars = {};
+let pendingBrandingLogo = null;
+let viewingReceiptAppt = null;
 let selectedPayMethod = "Visa";
 let selectedPayPlan = "Full";
 let selectedRemainingMode = "Cash";
@@ -307,7 +319,49 @@ const I18N = {
         useGooglePhotoBtn: "Use Google Photo",
         useFacebookPhotoBtn: "Use Facebook Photo",
         useSocialPhotoBtn: "Use Social Photo",
-        errInvalidImage: "Please choose a valid image file (JPG, PNG, or WebP)."
+        errInvalidImage: "Please choose a valid image file (JPG, PNG, or WebP).",
+        forgotPasswordLink: "Forgot password?",
+        privacyTermsLink: "Privacy Policy & Terms",
+        exportCsvBtn: "📥 Export CSV",
+        chartMonthlyRevTitle: "📈 Monthly Collected Revenue",
+        chartTopDoctorsTitle: "🩺 Bookings & Revenue by Doctor",
+        chartPayMixTitle: "💳 Payment Status Breakdown",
+        clinicBrandingTitle: "🎨 Clinic Branding (White-Label)",
+        clinicBrandingSub: "Customize your clinic's name, logo, default brand color, and receipt details across the entire platform.",
+        clinicLogoLabel: "Clinic Logo (Optional)",
+        uploadLogoBtn: "Upload Logo",
+        resetLogoBtn: "Reset Default Logo",
+        clinicNameLabel: "Clinic Name",
+        defaultBrandColorLabel: "Default Brand Color",
+        clinicTaglineLabel: "Clinic Tagline (shown on printed receipts)",
+        clinicPhoneLabel: "Clinic Main Phone (optional)",
+        clinicAddressLabel: "Clinic Main Address (optional)",
+        saveBrandingBtn: "Save Clinic Branding",
+        diagnosisLabel: "Diagnosis (visible to patient & receipt)",
+        prescriptionLabel: "Prescription / Rehab Plan (visible to patient & receipt)",
+        followupDateLabel: "Recommended Follow-Up Date (optional)",
+        visitReceiptTitle: "📄 Visit Summary & Receipt",
+        printPdfBtn: "🖨️ Print / Save PDF",
+        whatsappShareBtn: "💬 WhatsApp",
+        forgotPasswordTitle: "🔐 Reset Your Password",
+        forgotPasswordSub: "Enter your account email and we'll send you a secure link to choose a new password.",
+        sendResetLinkBtn: "Send Reset Link",
+        setNewPassTitle: "🔑 Set New Password",
+        updatePasswordBtn: "Update Password",
+        privacyTermsTitle: "🛡️ Privacy Policy & Terms",
+        navBranding: "Branding",
+        viewReceiptAction: "📄 Receipt & Rx",
+        waConfirmAction: "💬 WhatsApp Confirmation",
+        waReminderAction: "⏰ WhatsApp Reminder",
+        waBalanceAction: "💳 WhatsApp Balance Notice",
+        profilePictureRequired: "Profile Picture (Required)",
+        errProfilePicRequired: "Please upload a profile picture (required for email accounts).",
+        socialAvatarPromptTitle: "Use Your Social Profile Picture?",
+        useThisPhotoBtn: "✓ Yes, Use This Photo",
+        uploadAnotherPhotoBtn: "Upload Another Photo",
+        skipForNowBtn: "No, Skip",
+        requiredAvatarTitle: "📷 Profile Picture Required",
+        requiredAvatarSub: "Email & password accounts require a profile picture. Please upload a photo to continue."
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -533,7 +587,49 @@ const I18N = {
         useGooglePhotoBtn: "استخدام صورة Google",
         useFacebookPhotoBtn: "استخدام صورة Facebook",
         useSocialPhotoBtn: "استخدام صورة الحساب",
-        errInvalidImage: "يرجى اختيار ملف صورة صالح (JPG أو PNG أو WebP)."
+        errInvalidImage: "يرجى اختيار ملف صورة صالح (JPG أو PNG أو WebP).",
+        forgotPasswordLink: "نسيت كلمة المرور؟",
+        privacyTermsLink: "سياسة الخصوصية والشروط",
+        exportCsvBtn: "📥 تصدير Excel (CSV)",
+        chartMonthlyRevTitle: "📈 الإيرادات الشهرية المحصّلة",
+        chartTopDoctorsTitle: "🩺 الحجوزات والإيرادات حسب الطبيب",
+        chartPayMixTitle: "💳 توزيع حالات الدفع",
+        clinicBrandingTitle: "🎨 هوية العيادة (White-Label)",
+        clinicBrandingSub: "خصّص اسم العيادة والشعار واللون الأساسي وبيانات الإيصالات عبر المنصة بالكامل.",
+        clinicLogoLabel: "شعار العيادة (اختياري)",
+        uploadLogoBtn: "رفع الشعار",
+        resetLogoBtn: "استعادة الشعار الافتراضي",
+        clinicNameLabel: "اسم العيادة",
+        defaultBrandColorLabel: "لون العلامة التجارية الافتراضي",
+        clinicTaglineLabel: "شعار العيادة النصي (يظهر في الإيصالات)",
+        clinicPhoneLabel: "هاتف العيادة الرئيسي (اختياري)",
+        clinicAddressLabel: "عنوان العيادة الرئيسي (اختياري)",
+        saveBrandingBtn: "حفظ هوية العيادة",
+        diagnosisLabel: "التشخيص (يظهر للمريض وفي الإيصال)",
+        prescriptionLabel: "الروشتة / خطة العلاج (تظهر للمريض وفي الإيصال)",
+        followupDateLabel: "تاريخ المتابعة المقترح (اختياري)",
+        visitReceiptTitle: "📄 ملخص الزيارة والإيصال",
+        printPdfBtn: "🖨️ طباعة / حفظ PDF",
+        whatsappShareBtn: "💬 واتساب",
+        forgotPasswordTitle: "🔐 إعادة تعيين كلمة المرور",
+        forgotPasswordSub: "أدخل بريدك الإلكتروني وسنرسل لك رابطاً آمناً لتعيين كلمة مرور جديدة.",
+        sendResetLinkBtn: "إرسال رابط التعيين",
+        setNewPassTitle: "🔑 تعيين كلمة مرور جديدة",
+        updatePasswordBtn: "تحديث كلمة المرور",
+        privacyTermsTitle: "🛡️ سياسة الخصوصية والشروط",
+        navBranding: "هوية العيادة",
+        viewReceiptAction: "📄 الإيصال والروشتة",
+        waConfirmAction: "💬 تأكيد عبر واتساب",
+        waReminderAction: "⏰ تذكير عبر واتساب",
+        waBalanceAction: "💳 تذكير بالرصيد المتبقي",
+        profilePictureRequired: "الصورة الشخصية (إجباري)",
+        errProfilePicRequired: "يرجى رفع صورة شخصية (مطلوبة لحسابات البريد الإلكتروني).",
+        socialAvatarPromptTitle: "استخدام صورة حسابك؟",
+        useThisPhotoBtn: "✓ نعم، استخدم هذه الصورة",
+        uploadAnotherPhotoBtn: "رفع صورة أخرى",
+        skipForNowBtn: "لا، تخطي",
+        requiredAvatarTitle: "📷 الصورة الشخصية مطلوبة",
+        requiredAvatarSub: "حسابات البريد الإلكتروني تتطلب صورة شخصية. يرجى رفع صورة للمتابعة."
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -753,6 +849,7 @@ function applyLanguage(rerenderApp) {
             renderAppointments();
             renderPaymentsAdmin();
             renderLocations();
+            renderClinicBrandingAdmin();
             if (currentProfile.is_primary_admin) renderAdminRequests();
         }
         renderCustomerService();
@@ -1472,6 +1569,17 @@ function addRow(tbody, cells, actions) {
             } else {
                 td.textContent = "—";
             }
+        } else if (cell && typeof cell === "object" && cell.avatarCell) {
+            const wrap = document.createElement("span");
+            wrap.className = "table-avatar-cell";
+            const av = document.createElement("span");
+            av.className = "avatar avatar-sm";
+            renderAvatarElement(av, cell.avatarName || cell.text || "U", cell.avatarUrl || "");
+            const txt = document.createElement("span");
+            txt.textContent = cell.text || "";
+            wrap.appendChild(av);
+            wrap.appendChild(txt);
+            td.appendChild(wrap);
         } else {
             td.textContent = cell;
             if (isEmptyRow && (cell === "" || cell === "—")) {
@@ -1838,6 +1946,9 @@ document.getElementById("signup-form").addEventListener("submit", async function
 
     const parsed = readRolePayload("su", signupRole);
     if (parsed.error) return showError("auth-error", parsed.error);
+    if (!pendingSignupAvatar) {
+        return showError("auth-error", t("errProfilePicRequired"));
+    }
     const payload = parsed.rpcPayload;
     const patientPhone = parsed.phone || "";
 
@@ -1897,6 +2008,9 @@ document.getElementById("setup-form").addEventListener("submit", async function 
 
     const parsed = readRolePayload("st", setupRole);
     if (parsed.error) return showError("setup-error", parsed.error);
+    if (isEmailAvatarRequired() && !pendingSetupAvatar) {
+        return showError("setup-error", t("errProfilePicRequired"));
+    }
     const payload = parsed.rpcPayload;
     const patientPhone = parsed.phone || "";
 
@@ -2125,14 +2239,29 @@ function updateSocialPhotoButtons() {
     });
 }
 
+function isEmailAvatarRequired() {
+    const method = activeLoginMethod || getStoredLoginMethod();
+    return method === "email";
+}
+
+function updateAvatarRequirementLabels() {
+    const reqEmail = isEmailAvatarRequired();
+    const stLbl = document.getElementById("st-avatar-label");
+    const pmLbl = document.getElementById("pm-avatar-label");
+    if (stLbl) stLbl.textContent = reqEmail ? t("profilePictureRequired") : t("profilePictureOptional");
+    if (pmLbl) pmLbl.textContent = reqEmail ? t("profilePictureRequired") : t("profilePictureOptional");
+}
+
 function refreshAvatarPickerUi(prefix, avatarUrl, fallbackName) {
     const preview = document.getElementById(prefix + "-avatar-preview");
     const editBtn = document.getElementById(prefix + "-avatar-edit");
     const removeBtn = document.getElementById(prefix + "-avatar-remove");
     renderAvatarElement(preview, fallbackName, avatarUrl);
     if (editBtn) editBtn.hidden = !avatarUrl;
-    if (removeBtn) removeBtn.hidden = !avatarUrl;
+    const hideRemoveForEmail = (prefix === "pm" || prefix === "st") && isEmailAvatarRequired();
+    if (removeBtn) removeBtn.hidden = !avatarUrl || hideRemoveForEmail;
     updateSocialPhotoButtons();
+    updateAvatarRequirementLabels();
 }
 
 function readImageFileAsDataUrl(file) {
@@ -2477,17 +2606,18 @@ function wireAvatarPicker(prefix, getUrl, setUrl, getName, errId, onChange) {
         editBtn.addEventListener("click", function () {
             const cur = getUrl();
             if (!cur) return;
+            const allowRemove = !((prefix === "pm" || prefix === "st") && isEmailAvatarRequired());
             openAvatarEditor({
                 initialUrl: cur,
-                canRemove: true,
+                canRemove: allowRemove,
                 onApply: function (editedUrl) {
                     applyNewUrl(editedUrl);
                     return true;
                 },
-                onRemove: function () {
+                onRemove: allowRemove ? function () {
                     applyNewUrl("");
                     return true;
-                }
+                } : null
             });
         });
     }
@@ -2571,18 +2701,170 @@ if (pmQuickAvatarBtn) {
     pmQuickAvatarBtn.addEventListener("click", function () {
         if (!currentProfile || !currentUser) return;
         const curUrl = pendingProfileAvatar !== null ? pendingProfileAvatar : getEffectiveAvatarUrl(currentProfile);
+        const allowRemove = !isEmailAvatarRequired() && Boolean(curUrl);
         openAvatarEditor({
             initialUrl: curUrl,
-            canRemove: Boolean(curUrl),
+            canRemove: allowRemove,
             onApply: function (editedUrl) {
                 return saveAvatarDirectly(editedUrl);
             },
-            onRemove: function () {
+            onRemove: allowRemove ? function () {
                 return saveAvatarDirectly("");
-            }
+            } : null
         });
     });
 }
+
+/* Post-Login Social Avatar Consent Prompt (Google/Facebook) & Obligatory Avatar Guard (Email) */
+let pendingSocialPromptInfo = null;
+
+function openSocialAvatarPrompt(socialInfo, user) {
+    if (!socialInfo || !socialInfo.url || !user) return;
+    pendingSocialPromptInfo = { info: socialInfo, userId: user.id };
+    const provTitle = socialInfo.provider === "google" ? "Google" : "Facebook";
+    const isAr = currentLang === "ar";
+    const titleEl = document.getElementById("sap-title");
+    const msgEl = document.getElementById("sap-msg");
+    if (titleEl) {
+        titleEl.textContent = isAr
+            ? ("استخدام صورة حساب " + provTitle + "؟")
+            : ("Use Your " + provTitle + " Profile Picture?");
+    }
+    if (msgEl) {
+        msgEl.textContent = isAr
+            ? ("هل ترغب في استخدام صورة حسابك على " + provTitle + " تلقائياً كصورتك الشخصية؟ يمكنك تعديلها أو إزالتها في أي وقت.")
+            : ("Would you like to automatically use your " + provTitle + " profile picture? You can edit or remove it anytime.");
+    }
+    renderAvatarElement(document.getElementById("sap-preview"), (currentProfile && currentProfile.full_name) || "U", socialInfo.url);
+    showError("sap-error", "");
+    setHidden("social-avatar-prompt-modal", false);
+}
+
+function openRequiredEmailAvatarModal(profile, user) {
+    const name = (profile && profile.full_name) || (user && user.email) || "U";
+    renderAvatarElement(document.getElementById("req-avatar-preview"), name, "");
+    showError("req-avatar-error", "");
+    setHidden("required-avatar-modal", false);
+}
+
+function maybeHandlePostLoginAvatarPolicy(user, profile) {
+    if (!user || !profile || !navigator.onLine) return;
+    if (getEffectiveAvatarUrl(profile)) {
+        setHidden("required-avatar-modal", true);
+        setHidden("social-avatar-prompt-modal", true);
+        return;
+    }
+
+    if (isEmailAvatarRequired()) {
+        openRequiredEmailAvatarModal(profile, user);
+        return;
+    }
+
+    const socialInfo = getSocialAvatarInfo(user);
+    if (socialInfo && socialInfo.url) {
+        const askKey = "healthhub-social-pic-asked-" + user.id + "-" + socialInfo.provider;
+        let alreadyAsked = "";
+        try { alreadyAsked = localStorage.getItem(askKey) || ""; } catch (_e) {}
+        if (!alreadyAsked) {
+            openSocialAvatarPrompt(socialInfo, user);
+        }
+    }
+}
+
+(function wireAvatarPolicyModals() {
+    const acceptBtn = document.getElementById("sap-accept-btn");
+    const uploadBtn = document.getElementById("sap-upload-btn");
+    const declineBtn = document.getElementById("sap-decline-btn");
+    const reqPickBtn = document.getElementById("req-avatar-pick");
+    const reqFile = document.getElementById("req-avatar-file");
+    const reqLogout = document.getElementById("req-avatar-logout");
+
+    if (acceptBtn) {
+        acceptBtn.addEventListener("click", async function () {
+            if (!pendingSocialPromptInfo) return;
+            const { info, userId } = pendingSocialPromptInfo;
+            const askKey = "healthhub-social-pic-asked-" + userId + "-" + info.provider;
+            acceptBtn.disabled = true;
+            showError("sap-error", "");
+            try {
+                const ok = await saveAvatarDirectly(info.url);
+                if (ok) {
+                    try { localStorage.setItem(askKey, "accepted"); } catch (_e) {}
+                    pendingSocialPromptInfo = null;
+                    setHidden("social-avatar-prompt-modal", true);
+                } else {
+                    showError("sap-error", "Could not save profile picture. Please try again.");
+                }
+            } finally {
+                acceptBtn.disabled = false;
+            }
+        });
+    }
+
+    if (uploadBtn) {
+        uploadBtn.addEventListener("click", function () {
+            if (pendingSocialPromptInfo) {
+                const { info, userId } = pendingSocialPromptInfo;
+                try { localStorage.setItem("healthhub-social-pic-asked-" + userId + "-" + info.provider, "custom"); } catch (_e) {}
+            }
+            pendingSocialPromptInfo = null;
+            setHidden("social-avatar-prompt-modal", true);
+            openAvatarEditor({
+                initialUrl: "",
+                canRemove: false,
+                onApply: function (editedUrl) {
+                    return saveAvatarDirectly(editedUrl);
+                }
+            });
+        });
+    }
+
+    if (declineBtn) {
+        declineBtn.addEventListener("click", function () {
+            if (pendingSocialPromptInfo) {
+                const { info, userId } = pendingSocialPromptInfo;
+                try {
+                    localStorage.setItem("healthhub-social-pic-asked-" + userId + "-" + info.provider, "declined");
+                    localStorage.setItem("healthhub-avatar-cleared-" + userId, "1");
+                } catch (_e) {}
+            }
+            pendingSocialPromptInfo = null;
+            setHidden("social-avatar-prompt-modal", true);
+        });
+    }
+
+    if (reqPickBtn && reqFile) {
+        reqPickBtn.addEventListener("click", function () { reqFile.click(); });
+        reqFile.addEventListener("change", async function () {
+            const file = reqFile.files && reqFile.files[0];
+            reqFile.value = "";
+            if (!file) return;
+            showError("req-avatar-error", "");
+            try {
+                const rawUrl = await readImageFileAsDataUrl(file);
+                openAvatarEditor({
+                    initialUrl: rawUrl,
+                    canRemove: false,
+                    onApply: async function (editedUrl) {
+                        const ok = await saveAvatarDirectly(editedUrl);
+                        if (ok) setHidden("required-avatar-modal", true);
+                        return ok;
+                    }
+                });
+            } catch (err) {
+                showError("req-avatar-error", (err && err.message) || t("errInvalidImage"));
+            }
+        });
+    }
+
+    if (reqLogout) {
+        reqLogout.addEventListener("click", async function () {
+            setHidden("required-avatar-modal", true);
+            clearSavedTabs();
+            await db.auth.signOut();
+        });
+    }
+})();
 
 /* ---------------- PROFILE MODAL & ADMIN SWITCHER ---------------- */
 
@@ -2825,6 +3107,10 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
 
     const name = document.getElementById("pm-name").value.trim();
     if (!name) return showError("pm-error", "Name cannot be empty.");
+    const effectivePmAvatar = pendingProfileAvatar !== null ? pendingProfileAvatar : getEffectiveAvatarUrl(currentProfile);
+    if (isEmailAvatarRequired() && !effectivePmAvatar) {
+        return showError("pm-error", t("errProfilePicRequired"));
+    }
 
     let rpcArgs = { p_name: name, p_age: null, p_weight: null, p_height: null, p_specialty: null };
 
@@ -2995,6 +3281,7 @@ function applyPortalView() {
             { icon: "📅", label: t("navAppointments"), sectionId: "appointments", bg: "admin" },
             { icon: "💳", label: t("navPayments"), sectionId: "payments-sec", bg: "admin" },
             { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "admin" },
+            { icon: "🎨", label: t("navBranding"), sectionId: "clinic-branding-sec", bg: "admin" },
             { icon: "📞", label: t("navCustomerService"), sectionId: "customer-service-sec", bg: "admin" }
         ];
         if (currentProfile.is_primary_admin && document.getElementById("admin-approvals")) {
@@ -3062,6 +3349,8 @@ async function handleSession(session) {
         closeDoctorReport();
         closeProfileModal();
         closeAvailModal();
+        setHidden("social-avatar-prompt-modal", true);
+        setHidden("required-avatar-modal", true);
         setHidden("auth-header", false);
         setHidden("auth-section", false);
         setHidden("setup-section", true);
@@ -3379,11 +3668,6 @@ async function loadUserPortal(user) {
         if (stNameEl && !stNameEl.value.trim() && metaName) {
             stNameEl.value = metaName;
         }
-        const socialAv = getSocialAvatarInfo(user);
-        const metaAvatar = (socialAv && socialAv.url) || "";
-        if (!pendingSetupAvatar && metaAvatar) {
-            pendingSetupAvatar = metaAvatar;
-        }
         refreshAvatarPickerUi("st", pendingSetupAvatar, (stNameEl && stNameEl.value) || metaName || "?");
         setHidden("auth-header", false);
         setHidden("auth-section", true);
@@ -3394,29 +3678,15 @@ async function loadUserPortal(user) {
         return;
     }
 
-    if (navigator.onLine && user) {
-        if (user.email) {
-            const pendingKey = "healthhub-pending-avatar-" + user.email.toLowerCase();
-            let savedAvatar = "";
-            try { savedAvatar = localStorage.getItem(pendingKey) || ""; } catch (_e) {}
-            if (savedAvatar && !profile.avatar_url) {
-                const avRes = await safeUpdateMyAvatar(savedAvatar);
-                if (avRes && !avRes.error) {
-                    profile.avatar_url = savedAvatar;
-                    try { localStorage.removeItem(pendingKey); } catch (_e) {}
-                }
-            }
-        }
-        // Automatically import Google / Facebook profile photo if user has no photo yet and didn't remove it
-        let userClearedAvatar = false;
-        try { userClearedAvatar = Boolean(localStorage.getItem("healthhub-avatar-cleared-" + user.id)); } catch (_e) {}
-        if (!profile.avatar_url && !userClearedAvatar) {
-            const socialAv = getSocialAvatarInfo(user);
-            if (socialAv && socialAv.url) {
-                const syncRes = await safeUpdateMyAvatar(socialAv.url);
-                if (syncRes && !syncRes.error) {
-                    profile.avatar_url = socialAv.url;
-                }
+    if (navigator.onLine && user && user.email) {
+        const pendingKey = "healthhub-pending-avatar-" + user.email.toLowerCase();
+        let savedAvatar = "";
+        try { savedAvatar = localStorage.getItem(pendingKey) || ""; } catch (_e) {}
+        if (savedAvatar && !profile.avatar_url) {
+            const avRes = await safeUpdateMyAvatar(savedAvatar);
+            if (avRes && !avRes.error) {
+                profile.avatar_url = savedAvatar;
+                try { localStorage.removeItem(pendingKey); } catch (_e) {}
             }
         }
     }
@@ -3468,6 +3738,7 @@ async function loadUserPortal(user) {
     }
     await loadAll();
     if (navigator.onLine) startLiveSync();
+    maybeHandlePostLoginAvatarPolicy(user, currentProfile);
 }
 
 function scheduleLiveRefresh() {
@@ -3493,6 +3764,7 @@ function startLiveSync() {
         .on("postgres_changes", { event: "*", schema: "public", table: "clinic_locations" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "customer_service_contacts" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "payment_settings" }, scheduleLiveRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "clinic_branding" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, async function () {
             if (currentUser && navigator.onLine) {
@@ -3562,6 +3834,8 @@ async function loadAll(isSilent) {
         let newCs = csContacts;
         let newNotifs = notifications;
         let newPaySettings = paymentSettings;
+        let newClinicSettings = clinicSettings;
+        let newDirAvatars = directoryAvatars;
         let usedOffline = false;
         let pRes = {}, dRes = {}, aRes = {}, locRes = {}, csRes = {};
 
@@ -3577,7 +3851,8 @@ async function loadAll(isSilent) {
                     db.from("clinic_locations").select("*").order("created_at", { ascending: true }),
                     db.from("customer_service_contacts").select("*").order("created_at", { ascending: true }),
                     db.from("notifications").select("*").order("created_at", { ascending: false }).limit(100),
-                    db.from("payment_settings").select("*").eq("id", 1).maybeSingle()
+                    db.from("payment_settings").select("*").eq("id", 1).maybeSingle(),
+                    db.from("clinic_branding").select("*").eq("id", 1).maybeSingle()
                 ]);
                 pRes = results[0];
                 dRes = results[1];
@@ -3587,6 +3862,7 @@ async function loadAll(isSilent) {
                 csRes = results[5];
                 const notifRes = results[6];
                 const payRes = results[7];
+                const brandRes = results[8];
 
                 if (isNetworkFailure(pRes.error) && isNetworkFailure(dRes.error)) {
                     usedOffline = true;
@@ -3601,6 +3877,21 @@ async function loadAll(isSilent) {
                     if (payRes && !payRes.error && payRes.data) {
                         newPaySettings = payRes.data;
                     }
+                    if (brandRes && !brandRes.error && brandRes.data) {
+                        newClinicSettings = brandRes.data;
+                    }
+                    try {
+                        const dirAvRes = await db.rpc("get_directory_avatars");
+                        if (dirAvRes && !dirAvRes.error && Array.isArray(dirAvRes.data)) {
+                            const map = {};
+                            dirAvRes.data.forEach(function (row) {
+                                if (row && row.user_id && row.avatar_url) {
+                                    map[row.user_id] = row.avatar_url;
+                                }
+                            });
+                            newDirAvatars = map;
+                        }
+                    } catch (_avErr) {}
                 }
             } catch (_netErr) {
                 usedOffline = true;
@@ -3629,7 +3920,7 @@ async function loadAll(isSilent) {
             await loadAdminRequests();
         }
 
-        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, newNotifs, newPaySettings, viewRole, actingAsId, canCurrentAdminEdit()]);
+        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, newNotifs, newPaySettings, newClinicSettings, newDirAvatars, viewRole, actingAsId, canCurrentAdminEdit()]);
         if (isSilent && newHash === lastDataHash) {
             if (viewRole === "patient" && selectedBookingDate) {
                 const docId = document.getElementById("pb-doctor").value;
@@ -3654,6 +3945,9 @@ async function loadAll(isSilent) {
         csContacts = newCs;
         notifications = newNotifs;
         paymentSettings = newPaySettings;
+        clinicSettings = newClinicSettings;
+        directoryAvatars = newDirAvatars;
+        applyClinicBranding(clinicSettings);
 
         if (!usedOffline) {
             saveOfflineSnapshot();
@@ -3688,6 +3982,7 @@ async function loadAll(isSilent) {
             renderAppointments();
             renderPaymentsAdmin();
             renderLocations();
+            renderClinicBrandingAdmin();
             if (currentProfile.is_primary_admin && usedOffline) {
                 renderAdminRequests();
             }
@@ -4166,7 +4461,13 @@ function renderPatientPortal(keepSelection) {
             const st = a.status || "Scheduled";
             const badgeCls = st === "Completed" ? "completed" : (st === "Cancelled" ? "danger" : "scheduled");
             const remAmt = getApptRemaining(a);
-            const actions = [];
+            const actions = [
+                {
+                    label: t("viewReceiptAction"),
+                    className: "success",
+                    onClick: function () { openReceiptModal(a); }
+                }
+            ];
             if (st !== "Cancelled" && remAmt > 0 && (a.payment_status || "Pending") !== "Paid") {
                 actions.push({
                     label: t("payRemainingAction") + " (" + formatFee(remAmt) + ")",
@@ -4195,12 +4496,12 @@ function renderPatientPortal(keepSelection) {
                     a.date,
                     format12Hour(a.appt_time),
                     loc ? { mapLoc: loc, text: "📍 " + loc.name } : "—",
-                    doc ? "Dr. " + doc.name : "?",
+                    doc ? makeAvatarCell(doc.auth_user_id, doc.name, "Dr. " + doc.name) : "?",
                     doc ? doc.specialty : "—",
                     a.reason || "—",
                     { badge: badgeCls, text: st },
                     formatApptPaymentCell(a),
-                    a.report ? a.report : "No report yet"
+                    a.prescription ? ("Rx: " + a.prescription) : (a.report ? a.report : "No report yet")
                 ],
                 actions
             );
@@ -4481,6 +4782,7 @@ function generateFawryCode() {
 function updatePatientBookingFeeUI() {
     const docSel = document.getElementById("pb-doctor");
     const doc = docSel ? findById(doctors, docSel.value) : null;
+    updateSelectedDoctorPreview(doc);
     const totalFee = doctorFee(doc);
     const depositAmt = calcDepositAmount(totalFee);
     const isDeposit = selectedPayPlan === "Deposit";
@@ -5073,6 +5375,14 @@ function renderDoctorHomeDashboard(myAppts, myPatients) {
         completeBtn.addEventListener("click", function () { openDoctorReport(next); });
         meta.appendChild(completeBtn);
 
+        if (p && p.phone) {
+            const waBtn = document.createElement("button");
+            waBtn.type = "button";
+            waBtn.className = "cancel small-btn";
+            waBtn.textContent = "💬 WhatsApp";
+            waBtn.addEventListener("click", function () { openWhatsAppAppointment(next, "reminder"); });
+            meta.appendChild(waBtn);
+        }
         if (loc) {
             const mapBtn = document.createElement("button");
             mapBtn.type = "button";
@@ -5264,9 +5574,25 @@ function renderDoctorPortal() {
             const actions = [];
             if (!isCancelled) {
                 actions.push({
-                    label: isDone ? "Edit Report & Notes" : "Complete & Notes",
+                    label: isDone ? "Edit Report & Rx" : "Complete & Write Rx",
                     className: "success",
                     onClick: function () { openDoctorReport(a); }
+                });
+            }
+            actions.push({
+                label: t("viewReceiptAction"),
+                className: "success",
+                onClick: function () { openReceiptModal(a); }
+            });
+            if (p && p.phone) {
+                actions.push({
+                    label: t("waConfirmAction"),
+                    className: "success",
+                    onClick: function () { openWhatsAppAppointment(a, "confirm"); }
+                });
+                actions.push({
+                    label: t("waReminderAction"),
+                    onClick: function () { openWhatsAppAppointment(a, "reminder"); }
                 });
             }
             actions.push({
@@ -5293,12 +5619,12 @@ function renderDoctorPortal() {
                     a.date,
                     format12Hour(a.appt_time),
                     loc ? { mapLoc: loc, text: "📍 " + loc.name } : "—",
-                    p ? p.name + " (" + p.id + ")" : a.patient_id,
+                    p ? makeAvatarCell(p.auth_user_id, p.name, p.name + " (" + p.id + ")") : a.patient_id,
                     vitals,
                     a.reason || "—",
                     { badge: badgeCls, text: st },
                     formatApptPaymentCell(a),
-                    a.report ? a.report : "—",
+                    a.prescription ? ("Rx: " + a.prescription) : (a.report ? a.report : "—"),
                     a.notes ? a.notes : "—"
                 ],
                 actions
@@ -5313,12 +5639,20 @@ function renderDoctorPortal() {
     } else {
         myPatients.forEach(function (p) {
             const b = bmi(p);
+            const pActs = [
+                { label: "Full Report", className: "success", onClick: function () { openHealthReport(p, true); } }
+            ];
+            if (p.phone) {
+                pActs.push({
+                    label: "💬 WhatsApp Patient",
+                    className: "success",
+                    onClick: function () { openWhatsAppDirect(p.phone, "Hello " + p.name + ", this is Dr. " + (myDoctor ? myDoctor.name : "") + " from " + getClinicDisplayName() + "."); }
+                });
+            }
             addRow(
                 pBody,
-                [p.id, p.name, p.phone || "—", p.age, p.weight + " " + t("unitKg"), heightToCm(p.height) + " " + t("unitCm"), b.toFixed(1), category(b)],
-                [
-                    { label: "Full Report", className: "success", onClick: function () { openHealthReport(p, true); } }
-                ]
+                [p.id, makeAvatarCell(p.auth_user_id, p.name, p.name), p.phone || "—", p.age, p.weight + " " + t("unitKg"), heightToCm(p.height) + " " + t("unitCm"), b.toFixed(1), category(b)],
+                pActs
             );
         });
     }
@@ -5554,6 +5888,12 @@ function openDoctorReport(a) {
         (loc ? " @ " + loc.name : "") +
         " on " + a.date + " at " + format12Hour(a.appt_time) + " (" + (a.reason || "No reason") + ")";
     document.getElementById("dr-status").value = "Completed";
+    const diagEl = document.getElementById("dr-diagnosis");
+    const rxEl = document.getElementById("dr-prescription");
+    const fuEl = document.getElementById("dr-followup");
+    if (diagEl) diagEl.value = a.diagnosis || "";
+    if (rxEl) rxEl.value = a.prescription || "";
+    if (fuEl) fuEl.value = a.followup_date || "";
     document.getElementById("dr-report").value = a.report || "";
     document.getElementById("dr-notes").value = a.notes || "";
     showError("dr-error", "");
@@ -5573,14 +5913,33 @@ document.getElementById("dr-form").addEventListener("submit", async function (e)
     if (!reportingAppt) return;
 
     const status = document.getElementById("dr-status").value;
+    const diagnosis = (document.getElementById("dr-diagnosis") && document.getElementById("dr-diagnosis").value.trim()) || "";
+    const prescription = (document.getElementById("dr-prescription") && document.getElementById("dr-prescription").value.trim()) || "";
+    const followupDate = (document.getElementById("dr-followup") && document.getElementById("dr-followup").value) || null;
     const report = document.getElementById("dr-report").value.trim();
     const notes = document.getElementById("dr-notes").value.trim();
 
-    if (status === "Completed" && report === "") {
-        return showError("dr-error", "Please write the doctor's report before marking Completed.");
+    if (status === "Completed" && report === "" && diagnosis === "" && prescription === "") {
+        return showError("dr-error", "Please write a diagnosis, prescription, or doctor's report before marking Completed.");
     }
 
-    const res = await dbMutate("appointments", "update", { status: status, report: report, notes: notes }, "id", reportingAppt.id);
+    const fullPayload = {
+        status: status,
+        diagnosis: diagnosis,
+        prescription: prescription,
+        followup_date: followupDate || null,
+        report: report,
+        notes: notes
+    };
+    let res = await dbMutate("appointments", "update", fullPayload, "id", reportingAppt.id);
+    if (res.error && String(res.error.message || "").toLowerCase().includes("column")) {
+        const combinedReport = [
+            diagnosis ? "Diagnosis: " + diagnosis : "",
+            prescription ? "Rx: " + prescription : "",
+            report
+        ].filter(Boolean).join("\n");
+        res = await dbMutate("appointments", "update", { status: status, report: combinedReport, notes: notes }, "id", reportingAppt.id);
+    }
 
     if (res.error) return showError("dr-error", res.error.message);
     closeDoctorReport();
@@ -5664,6 +6023,13 @@ function renderPatients() {
         const actions = [
             { label: "Health Report", className: "success", onClick: function () { openHealthReport(p, true); } }
         ];
+        if (p.phone) {
+            actions.push({
+                label: "💬 WhatsApp Patient",
+                className: "success",
+                onClick: function () { openWhatsAppDirect(p.phone, "Hello " + p.name + ", this is " + getClinicDisplayName() + "."); }
+            });
+        }
         if (canEdit) {
             actions.push({ label: "Edit", onClick: function () { openPatientModal(p); } });
             if (!isAdminTestRecord(p, "P1")) {
@@ -5672,7 +6038,7 @@ function renderPatients() {
         }
         addRow(
             body,
-            [p.id, p.name, p.phone || "—", p.age, p.weight + " Kg", bmi(p).toFixed(1), category(bmi(p))],
+            [p.id, makeAvatarCell(p.auth_user_id, p.name, p.name), p.phone || "—", p.age, p.weight + " Kg", bmi(p).toFixed(1), category(bmi(p))],
             actions
         );
     });
@@ -5918,7 +6284,7 @@ function renderDoctors() {
         }
         addRow(
             body,
-            [d.id, d.name, d.age, d.specialty, formatFee(doctorFee(d)), doctorScheduleSummary(d.id)],
+            [d.id, makeAvatarCell(d.auth_user_id, d.name, d.name), d.age, d.specialty, formatFee(doctorFee(d)), doctorScheduleSummary(d.id)],
             actions
         );
     });
@@ -6182,6 +6548,28 @@ function renderAppointments() {
             actions.push({ label: "Edit", onClick: function () { openApptModal(a); } });
             actions.push({ label: "Delete", className: "danger", onClick: function () { deleteAppt(a); } });
         }
+        actions.push({
+            label: t("viewReceiptAction"),
+            className: "success",
+            onClick: function () { openReceiptModal(a); }
+        });
+        if (p && p.phone) {
+            actions.push({
+                label: t("waConfirmAction"),
+                className: "success",
+                onClick: function () { openWhatsAppAppointment(a, "confirm"); }
+            });
+            actions.push({
+                label: t("waReminderAction"),
+                onClick: function () { openWhatsAppAppointment(a, "reminder"); }
+            });
+            if (!isCancelled && rem > 0) {
+                actions.push({
+                    label: t("waBalanceAction"),
+                    onClick: function () { openWhatsAppAppointment(a, "balance"); }
+                });
+            }
+        }
         if (loc) {
             actions.push({
                 label: "🗺️ Open in Google Maps",
@@ -6195,12 +6583,12 @@ function renderAppointments() {
                 a.date,
                 format12Hour(a.appt_time),
                 loc ? { mapLoc: loc, text: "📍 " + loc.name } : "—",
-                p ? p.name + " (" + p.id + ")" : a.patient_id,
-                d ? "Dr. " + d.name : a.doctor_id,
+                p ? makeAvatarCell(p.auth_user_id, p.name, p.name + " (" + p.id + ")") : a.patient_id,
+                d ? makeAvatarCell(d.auth_user_id, d.name, "Dr. " + d.name) : a.doctor_id,
                 a.reason || "—",
                 { badge: badgeCls, text: st },
                 formatApptPaymentCell(a),
-                a.report ? a.report : "—",
+                a.prescription ? ("Rx: " + a.prescription) : (a.report ? a.report : "—"),
                 a.notes ? a.notes : "—"
             ],
             actions
@@ -6371,6 +6759,8 @@ function renderPaymentsAdmin() {
         });
     }
 
+    renderAdminAnalyticsCharts();
+
     const body = document.getElementById("pay-tx-body");
     if (!body) return;
     body.innerHTML = "";
@@ -6426,6 +6816,18 @@ function renderPaymentsAdmin() {
             }
             actions.push({ label: "Edit", onClick: function () { openApptModal(a); } });
         }
+        actions.push({
+            label: t("viewReceiptAction"),
+            className: "success",
+            onClick: function () { openReceiptModal(a); }
+        });
+        if (p && p.phone && !isCancelled) {
+            actions.push({
+                label: rem > 0 ? t("waBalanceAction") : t("waConfirmAction"),
+                className: "success",
+                onClick: function () { openWhatsAppAppointment(a, rem > 0 ? "balance" : "confirm"); }
+            });
+        }
         const breakdownText = isCancelled
             ? formatFee(total) + " · " + t("cancelledRefundedSummary")
             : formatFee(total) + " · Paid " + formatFee(paid) + " · Due " + formatFee(rem);
@@ -6434,8 +6836,8 @@ function renderPaymentsAdmin() {
             [
                 "#" + a.id,
                 a.date,
-                p ? p.name + " (" + p.id + ")" : a.patient_id,
-                d ? "Dr. " + d.name : a.doctor_id,
+                p ? makeAvatarCell(p.auth_user_id, p.name, p.name + " (" + p.id + ")") : a.patient_id,
+                d ? makeAvatarCell(d.auth_user_id, d.name, "Dr. " + d.name) : a.doctor_id,
                 plan === "Deposit" ? "25% Deposit" : "Full (100%)",
                 a.payment_method || "Visa",
                 breakdownText,
@@ -7228,13 +7630,808 @@ if ("serviceWorker" in navigator) {
     });
 }
 
+/* ---------------- PRO CLINIC SUITE: BRANDING, AVATARS, WHATSAPP, RECEIPTS, ANALYTICS, CSV & AUTH MODALS ---------------- */
+
+function getClinicDisplayName() {
+    return (clinicSettings && clinicSettings.clinic_name && clinicSettings.clinic_name.trim()) || "Health Hub";
+}
+
+function getAvatarForUser(authUserId) {
+    if (!authUserId) return "";
+    if (currentUser && currentUser.id === authUserId && currentProfile && currentProfile.avatar_url) {
+        return currentProfile.avatar_url;
+    }
+    return (directoryAvatars && directoryAvatars[authUserId]) || "";
+}
+
+function makeAvatarCell(authUserId, avatarName, text) {
+    return {
+        avatarCell: true,
+        avatarUrl: getAvatarForUser(authUserId),
+        avatarName: avatarName || text || "U",
+        text: text || ""
+    };
+}
+
+function updateSelectedDoctorPreview(doc) {
+    const card = document.getElementById("pb-doctor-preview-card");
+    if (!card) return;
+    if (!doc) {
+        card.hidden = true;
+        return;
+    }
+    renderAvatarElement(document.getElementById("pb-doctor-avatar"), doc.name, getAvatarForUser(doc.auth_user_id));
+    const nameEl = document.getElementById("pb-doctor-preview-name");
+    const metaEl = document.getElementById("pb-doctor-preview-meta");
+    const feeEl = document.getElementById("pb-doctor-preview-fee");
+    if (nameEl) nameEl.textContent = "Dr. " + doc.name;
+    if (metaEl) metaEl.textContent = (doc.specialty || "General") + (doc.age ? " · " + doc.age + "y" : "");
+    if (feeEl) feeEl.textContent = formatFee(doctorFee(doc));
+    card.hidden = false;
+}
+
+/* White-Label Clinic Branding Engine */
+function applyClinicBranding(settings) {
+    const s = settings || clinicSettings || {};
+    const name = (s.clinic_name && s.clinic_name.trim()) || "Health Hub";
+    const logo = (s.clinic_logo && isSafeAvatarUrl(s.clinic_logo)) ? s.clinic_logo.trim() : "";
+
+    document.title = name;
+    document.querySelectorAll(".brand-title-text").forEach(function (el) {
+        el.textContent = name;
+    });
+    document.querySelectorAll(".brand-logo-default").forEach(function (el) {
+        el.hidden = !!logo;
+    });
+    document.querySelectorAll(".brand-logo-custom").forEach(function (img) {
+        if (logo) {
+            img.src = logo;
+            img.alt = name;
+            img.hidden = false;
+        } else {
+            img.hidden = true;
+            img.removeAttribute("src");
+        }
+    });
+
+    if (s.brand_color && /^#[0-9a-fA-F]{6}$/.test(s.brand_color) && !localStorage.getItem("healthhub-accent")) {
+        currentThemeColor = s.brand_color;
+        applyTheme();
+    }
+
+    try {
+        localStorage.setItem("healthhub-clinic-branding", JSON.stringify({
+            clinic_name: name,
+            clinic_tagline: s.clinic_tagline || "",
+            clinic_logo: logo,
+            brand_color: s.brand_color || "#15A9B5",
+            clinic_phone: s.clinic_phone || "",
+            clinic_address: s.clinic_address || ""
+        }));
+    } catch (_e) {}
+}
+
+async function loadPublicClinicBranding() {
+    try {
+        const cached = JSON.parse(localStorage.getItem("healthhub-clinic-branding") || "null");
+        if (cached && cached.clinic_name) {
+            clinicSettings = Object.assign({}, clinicSettings, cached);
+            applyClinicBranding(clinicSettings);
+        }
+    } catch (_e) {}
+
+    if (!navigator.onLine) return;
+    try {
+        const res = await db.from("clinic_branding").select("*").eq("id", 1).maybeSingle();
+        if (res && !res.error && res.data) {
+            clinicSettings = Object.assign({}, clinicSettings, res.data);
+            applyClinicBranding(clinicSettings);
+        }
+    } catch (_e) {}
+}
+
+function renderClinicBrandingAdmin() {
+    const canEdit = canCurrentAdminEdit();
+    const s = clinicSettings || {};
+    const nameEl = document.getElementById("cb-name");
+    const tagEl = document.getElementById("cb-tagline");
+    const colorEl = document.getElementById("cb-color");
+    const hexEl = document.getElementById("cb-color-hex");
+    const phoneEl = document.getElementById("cb-phone");
+    const addrEl = document.getElementById("cb-address");
+    const saveBtn = document.getElementById("cb-save-btn");
+    const pickBtn = document.getElementById("cb-logo-pick");
+    const resetBtn = document.getElementById("cb-logo-reset");
+
+    const activeLogo = pendingBrandingLogo !== null ? pendingBrandingLogo : (s.clinic_logo || "");
+    renderAvatarElement(document.getElementById("cb-logo-preview"), s.clinic_name || "H", activeLogo);
+    if (resetBtn) resetBtn.hidden = !activeLogo || !canEdit;
+    if (pickBtn) pickBtn.hidden = !canEdit;
+
+    if (nameEl && document.activeElement !== nameEl) nameEl.value = s.clinic_name || "Health Hub";
+    if (tagEl && document.activeElement !== tagEl) tagEl.value = s.clinic_tagline || "";
+    if (colorEl && document.activeElement !== colorEl) colorEl.value = s.brand_color || "#15A9B5";
+    if (hexEl) hexEl.textContent = (colorEl && colorEl.value) || s.brand_color || "#15A9B5";
+    if (phoneEl && document.activeElement !== phoneEl) phoneEl.value = s.clinic_phone || "";
+    if (addrEl && document.activeElement !== addrEl) addrEl.value = s.clinic_address || "";
+
+    [nameEl, tagEl, colorEl, phoneEl, addrEl].forEach(function (el) {
+        if (el) el.disabled = !canEdit;
+    });
+    if (saveBtn) saveBtn.hidden = !canEdit;
+}
+
+(function wireClinicBrandingForm() {
+    const pickBtn = document.getElementById("cb-logo-pick");
+    const resetBtn = document.getElementById("cb-logo-reset");
+    const fileInput = document.getElementById("cb-logo-file");
+    const colorEl = document.getElementById("cb-color");
+    const hexEl = document.getElementById("cb-color-hex");
+    const form = document.getElementById("clinic-branding-form");
+
+    if (colorEl && hexEl) {
+        colorEl.addEventListener("input", function () { hexEl.textContent = colorEl.value; });
+    }
+
+    if (pickBtn && fileInput) {
+        pickBtn.addEventListener("click", function () { fileInput.click(); });
+        fileInput.addEventListener("change", async function () {
+            const file = fileInput.files && fileInput.files[0];
+            fileInput.value = "";
+            if (!file) return;
+            showError("cb-error", "");
+            try {
+                const rawUrl = await readImageFileAsDataUrl(file);
+                const img = new Image();
+                img.onload = function () {
+                    const size = 192;
+                    const canvas = document.createElement("canvas");
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext("2d");
+                    const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                    const sx = Math.floor(((img.naturalWidth || img.width) - side) / 2);
+                    const sy = Math.floor(((img.naturalHeight || img.height) - side) / 2);
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                    pendingBrandingLogo = canvas.toDataURL("image/png");
+                    renderClinicBrandingAdmin();
+                };
+                img.src = rawUrl;
+            } catch (err) {
+                showError("cb-error", (err && err.message) || t("errInvalidImage"));
+            }
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+            pendingBrandingLogo = "";
+            renderClinicBrandingAdmin();
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            showError("cb-error", "");
+            showInfo("cb-info", "");
+            const nameVal = (document.getElementById("cb-name").value || "").trim() || "Health Hub";
+            const tagVal = (document.getElementById("cb-tagline").value || "").trim();
+            const colorVal = (document.getElementById("cb-color").value || "#15A9B5").trim();
+            const phoneVal = (document.getElementById("cb-phone").value || "").trim();
+            const addrVal = (document.getElementById("cb-address").value || "").trim();
+            const logoVal = pendingBrandingLogo !== null ? pendingBrandingLogo : (clinicSettings.clinic_logo || "");
+
+            let res;
+            try {
+                res = await db.rpc("save_clinic_branding", {
+                    p_clinic_name: nameVal,
+                    p_clinic_tagline: tagVal,
+                    p_clinic_logo: logoVal,
+                    p_brand_color: colorVal,
+                    p_clinic_phone: phoneVal,
+                    p_clinic_address: addrVal
+                });
+            } catch (err) {
+                res = { error: err };
+            }
+
+            if (res && res.error) {
+                return showError("cb-error", (res.error.message || "Could not save clinic branding. Make sure supabase_pro_clinic_suite_upgrade.sql was run in Supabase."));
+            }
+
+            clinicSettings = {
+                id: 1,
+                clinic_name: nameVal,
+                clinic_tagline: tagVal,
+                clinic_logo: logoVal,
+                brand_color: colorVal,
+                clinic_phone: phoneVal,
+                clinic_address: addrVal
+            };
+            pendingBrandingLogo = null;
+            applyClinicBranding(clinicSettings);
+            setThemeColor(colorVal);
+            renderClinicBrandingAdmin();
+            showInfo("cb-info", "Clinic branding saved and applied live!");
+        });
+    }
+})();
+
+/* 1-Click WhatsApp Integration (Egypt + International Numbers) */
+function formatWhatsAppNumber(rawPhone) {
+    let digits = String(rawPhone || "").replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    if (digits.length === 11 && digits.startsWith("01")) {
+        digits = "2" + digits;
+    } else if (digits.length === 10 && digits.startsWith("1")) {
+        digits = "20" + digits;
+    }
+    return digits;
+}
+
+function openWhatsAppDirect(rawPhone, messageText) {
+    const waNum = formatWhatsAppNumber(rawPhone);
+    if (!waNum) {
+        alert("No valid patient phone number is saved for this record.");
+        return;
+    }
+    const url = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(messageText || "");
+    window.open(url, "_blank", "noopener");
+}
+
+function openWhatsAppAppointment(a, mode) {
+    const p = findById(patients, a.patient_id);
+    const d = findById(doctors, a.doctor_id);
+    const loc = findLocation(a.location_id);
+    if (!p || !p.phone) {
+        alert("This patient does not have a phone number saved.");
+        return;
+    }
+    const clinicName = getClinicDisplayName();
+    const docName = d ? "Dr. " + d.name : a.doctor_id;
+    const timeStr = format12Hour(a.appt_time);
+    const mapsLink = loc ? googleMapsUrl(loc) : "";
+    const total = getApptTotalFee(a);
+    const paid = getApptPaidAmount(a);
+    const rem = getApptRemaining(a);
+    const isAr = currentLang === "ar";
+
+    let msg = "";
+    if (mode === "balance") {
+        msg = isAr
+            ? "مرحباً " + p.name + "،\nتذكير من *" + clinicName + "* بخصوص موعدك رقم #" + a.id + " مع " + docName + " بتاريخ " + a.date + " الساعة " + timeStr + ".\nالإجمالي: " + formatFee(total) + "\nالمدفوع: " + formatFee(paid) + "\nالمتبقي: *" + formatFee(rem) + "*\nنتشرف بزيارتك!"
+            : "Hello " + p.name + ",\nFriendly payment reminder from *" + clinicName + "* for Appointment #" + a.id + " with " + docName + " on " + a.date + " at " + timeStr + ".\nTotal: " + formatFee(total) + "\nPaid: " + formatFee(paid) + "\nRemaining Due: *" + formatFee(rem) + "*\nThank you!";
+    } else if (mode === "reminder") {
+        msg = isAr
+            ? "مرحباً " + p.name + "،\nتذكير بموعدك القادم في *" + clinicName + "*:\n• الطبيب: " + docName + "\n• التاريخ: " + a.date + "\n• الوقت: " + timeStr + (loc ? "\n• الفرع: " + loc.name : "") + (mapsLink ? "\n• الموقع على الخريطة: " + mapsLink : "") + "\nنراك قريباً!"
+            : "Hello " + p.name + ",\nReminder for your upcoming appointment at *" + clinicName + "*:\n• Doctor: " + docName + "\n• Date: " + a.date + "\n• Time: " + timeStr + (loc ? "\n• Branch: " + loc.name : "") + (mapsLink ? "\n• Location Map: " + mapsLink : "") + "\nSee you soon!";
+    } else {
+        msg = isAr
+            ? "مرحباً " + p.name + "،\nتم تأكيد حجزك في *" + clinicName + "* (#" + a.id + "):\n• الطبيب: " + docName + "\n• التاريخ: " + a.date + "\n• الوقت: " + timeStr + (loc ? "\n• الفرع: " + loc.name : "") + (mapsLink ? "\n• الخريطة: " + mapsLink : "") + "\n• الدفع: " + formatFee(paid) + " مدفوع / " + formatFee(rem) + " متبقي"
+            : "Hello " + p.name + ",\nYour appointment at *" + clinicName + "* (#" + a.id + ") is confirmed:\n• Doctor: " + docName + "\n• Date: " + a.date + "\n• Time: " + timeStr + (loc ? "\n• Branch: " + loc.name : "") + (mapsLink ? "\n• Map: " + mapsLink : "") + "\n• Payment: " + formatFee(paid) + " paid / " + formatFee(rem) + " due";
+    }
+    openWhatsAppDirect(p.phone, msg);
+}
+
+/* Printable Visit Summary, Prescription & Payment Receipt */
+function openReceiptModal(a) {
+    viewingReceiptAppt = a;
+    const p = findById(patients, a.patient_id);
+    const d = findById(doctors, a.doctor_id);
+    const loc = findLocation(a.location_id);
+    const clinicName = getClinicDisplayName();
+    const clinicTag = (clinicSettings && clinicSettings.clinic_tagline) || "";
+    const clinicPhone = (clinicSettings && clinicSettings.clinic_phone) || "";
+    const isCancelled = (a.status || "Scheduled") === "Cancelled";
+    const total = getApptTotalFee(a);
+    const paid = getApptPaidAmount(a);
+    const rem = getApptRemaining(a);
+    const psVal = isCancelled ? "Refunded" : (a.payment_status || "Pending");
+
+    const body = document.getElementById("rc-body");
+    if (!body) return;
+    body.innerHTML = "";
+
+    const head = document.createElement("div");
+    head.className = "receipt-head";
+    const brand = document.createElement("div");
+    brand.className = "receipt-brand";
+    const logoBox = document.createElement("div");
+    logoBox.className = "avatar avatar-md branding-logo-preview";
+    renderAvatarElement(logoBox, clinicName, (clinicSettings && clinicSettings.clinic_logo) || "");
+    const brandTxt = document.createElement("div");
+    const bName = document.createElement("strong");
+    bName.textContent = clinicName;
+    const bSub = document.createElement("small");
+    bSub.textContent = [clinicTag, clinicPhone].filter(Boolean).join(" · ") || "Official Clinic Receipt & Visit Summary";
+    brandTxt.appendChild(bName);
+    brandTxt.appendChild(bSub);
+    brand.appendChild(logoBox);
+    brand.appendChild(brandTxt);
+
+    const badge = document.createElement("span");
+    badge.className = "badge " + paymentStatusBadgeClass(psVal);
+    badge.textContent = "#" + a.id + " · " + (a.status || "Scheduled");
+    head.appendChild(brand);
+    head.appendChild(badge);
+    body.appendChild(head);
+
+    const grid = document.createElement("div");
+    grid.className = "receipt-grid";
+    [
+        ["Patient", p ? (p.name + " (" + p.id + ")" + (p.phone ? "\n" + p.phone : "")) : a.patient_id],
+        ["Doctor", d ? ("Dr. " + d.name + "\n" + (d.specialty || "")) : a.doctor_id],
+        ["Date & Time", a.date + " at " + format12Hour(a.appt_time)],
+        ["Clinic Branch", loc ? (loc.name + (loc.address ? "\n" + loc.address : "")) : ((clinicSettings && clinicSettings.clinic_address) || "Main Clinic")],
+        ["Payment Summary", (a.payment_method || "Visa") + " (" + (a.payment_plan === "Deposit" ? "25% Deposit" : "Full") + ")\nTotal: " + formatFee(total) + " · Paid: " + formatFee(paid) + " · Due: " + formatFee(rem)],
+        ["Payment Status & Ref", (isCancelled ? "Cancelled · Refunded" : psVal) + (a.payment_ref ? "\nRef: " + a.payment_ref : "")]
+    ].forEach(function (pair) {
+        const box = document.createElement("div");
+        box.className = "receipt-box";
+        const sm = document.createElement("small");
+        sm.textContent = pair[0];
+        const st = document.createElement("strong");
+        st.textContent = pair[1];
+        box.appendChild(sm);
+        box.appendChild(st);
+        grid.appendChild(box);
+    });
+    body.appendChild(grid);
+
+    if (a.diagnosis || a.prescription || a.report || a.followup_date) {
+        if (a.diagnosis) {
+            const b = document.createElement("div");
+            b.className = "receipt-rx-block";
+            b.innerHTML = "<h4>🩺 Diagnosis</h4><p></p>";
+            b.querySelector("p").textContent = a.diagnosis;
+            body.appendChild(b);
+        }
+        if (a.prescription) {
+            const b = document.createElement("div");
+            b.className = "receipt-rx-block";
+            b.innerHTML = "<h4>💊 Prescription / Rehab Plan</h4><p></p>";
+            b.querySelector("p").textContent = a.prescription;
+            body.appendChild(b);
+        }
+        if (a.report) {
+            const b = document.createElement("div");
+            b.className = "receipt-rx-block";
+            b.innerHTML = "<h4>📋 Doctor's Report & Instructions</h4><p></p>";
+            b.querySelector("p").textContent = a.report;
+            body.appendChild(b);
+        }
+        if (a.followup_date) {
+            const b = document.createElement("div");
+            b.className = "receipt-rx-block";
+            b.innerHTML = "<h4>📅 Recommended Follow-Up Date</h4><p></p>";
+            b.querySelector("p").textContent = a.followup_date;
+            body.appendChild(b);
+        }
+    }
+
+    const waBtn = document.getElementById("rc-wa-btn");
+    if (waBtn) {
+        const isStaff = currentProfile && (currentProfile.role === "admin" || currentProfile.role === "doctor");
+        waBtn.hidden = !(isStaff && p && p.phone);
+    }
+
+    setHidden("receipt-modal", false);
+}
+
+function escapePrintHtml(str) {
+    return String(str || "")
+        .split("&").join("&amp;")
+        .split("<").join("&lt;")
+        .split(">").join("&gt;")
+        .split('"').join("&quot;");
+}
+
+function printVisitReceipt(a) {
+    if (!a) return;
+    const p = findById(patients, a.patient_id);
+    const d = findById(doctors, a.doctor_id);
+    const loc = findLocation(a.location_id);
+    const clinicName = getClinicDisplayName();
+    const clinicTag = (clinicSettings && clinicSettings.clinic_tagline) || "";
+    const clinicPhone = (clinicSettings && clinicSettings.clinic_phone) || "";
+    const clinicAddr = (loc && (loc.name + (loc.address ? " — " + loc.address : ""))) || (clinicSettings && clinicSettings.clinic_address) || "";
+    const logo = (clinicSettings && isSafeAvatarUrl(clinicSettings.clinic_logo)) ? clinicSettings.clinic_logo : "";
+    const accent = (clinicSettings && clinicSettings.brand_color) || currentThemeColor || "#15A9B5";
+    const isCancelled = (a.status || "Scheduled") === "Cancelled";
+    const total = getApptTotalFee(a);
+    const paid = getApptPaidAmount(a);
+    const rem = getApptRemaining(a);
+    const psVal = isCancelled ? "Cancelled · Refunded" : (a.payment_status || "Pending");
+
+    const win = window.open("", "_blank", "width=820,height=920");
+    if (!win) {
+        alert("Please allow popups to print or save the PDF receipt.");
+        return;
+    }
+
+    const rxHtml = [
+        a.diagnosis ? '<div class="blk"><h3>Diagnosis</h3><p>' + escapePrintHtml(a.diagnosis) + "</p></div>" : "",
+        a.prescription ? '<div class="blk"><h3>Prescription / Treatment Plan</h3><p>' + escapePrintHtml(a.prescription) + "</p></div>" : "",
+        a.report ? '<div class="blk"><h3>Doctor\'s Report &amp; Instructions</h3><p>' + escapePrintHtml(a.report) + "</p></div>" : "",
+        a.followup_date ? '<div class="blk"><h3>Recommended Follow-Up Date</h3><p>' + escapePrintHtml(a.followup_date) + "</p></div>" : ""
+    ].join("");
+
+    const htmlDoc = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + escapePrintHtml(clinicName) + " — Receipt #" + a.id + "</title>"
+        + "<style>"
+        + "body{font-family:Arial,Helvetica,sans-serif;color:#111827;margin:0;padding:28px;background:#fff;}"
+        + ".sheet{max-width:740px;margin:0 auto;border:1px solid #d1d5db;border-radius:12px;padding:26px;}"
+        + ".top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid " + accent + ";padding-bottom:14px;margin-bottom:18px;}"
+        + ".brand{display:flex;align-items:center;gap:12px;}"
+        + ".logo{width:50px;height:50px;border-radius:10px;object-fit:cover;background:" + accent + ";color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;}"
+        + "h1{margin:0;font-size:20px;color:#0f172a;} .sub{margin:2px 0 0;font-size:12px;color:#4b5563;}"
+        + ".pill{background:#f1f5f9;border:1px solid #cbd5e1;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;}"
+        + ".grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}"
+        + ".box{border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;}"
+        + ".box small{display:block;font-size:10px;text-transform:uppercase;color:#6b7280;margin-bottom:3px;}"
+        + ".box strong{font-size:13px;white-space:pre-wrap;}"
+        + ".blk{border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;margin-bottom:12px;}"
+        + ".blk h3{margin:0 0 6px;font-size:13px;color:" + accent + ";text-transform:uppercase;}"
+        + ".blk p{margin:0;font-size:13px;line-height:1.55;white-space:pre-wrap;}"
+        + ".pay{width:100%;border-collapse:collapse;margin-top:10px;}"
+        + ".pay th,.pay td{border:1px solid #e5e7eb;padding:8px 10px;font-size:13px;text-align:left;}"
+        + ".pay th{background:#f8fafc;color:#334155;}"
+        + ".foot{margin-top:22px;display:flex;justify-content:space-between;font-size:11px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:10px;}"
+        + "@media print{body{padding:0;}.sheet{border:none;}}"
+        + "</style></head><body><div class='sheet'>"
+        + "<div class='top'><div class='brand'>"
+        + (logo ? "<img class='logo' src='" + escapePrintHtml(logo) + "' alt='Logo'>" : "<div class='logo'>" + escapePrintHtml(clinicName.charAt(0).toUpperCase()) + "</div>")
+        + "<div><h1>" + escapePrintHtml(clinicName) + "</h1><div class='sub'>" + escapePrintHtml([clinicTag, clinicPhone, clinicAddr].filter(Boolean).join(" · ")) + "</div></div></div>"
+        + "<div class='pill'>Receipt #" + a.id + " · " + escapePrintHtml(a.status || "Scheduled") + "</div></div>"
+        + "<div class='grid'>"
+        + "<div class='box'><small>Patient</small><strong>" + escapePrintHtml(p ? (p.name + " (" + p.id + ")" + (p.phone ? "\nPhone: " + p.phone : "")) : a.patient_id) + "</strong></div>"
+        + "<div class='box'><small>Doctor</small><strong>" + escapePrintHtml(d ? ("Dr. " + d.name + "\n" + (d.specialty || "")) : a.doctor_id) + "</strong></div>"
+        + "<div class='box'><small>Visit Date &amp; Time</small><strong>" + escapePrintHtml(a.date + " at " + format12Hour(a.appt_time)) + "</strong></div>"
+        + "<div class='box'><small>Reason</small><strong>" + escapePrintHtml(a.reason || "General Consultation") + "</strong></div>"
+        + "</div>"
+        + rxHtml
+        + "<table class='pay'><thead><tr><th>Method</th><th>Plan</th><th>Total Fee</th><th>Paid</th><th>Remaining</th><th>Status</th></tr></thead>"
+        + "<tbody><tr><td>" + escapePrintHtml(a.payment_method || "Visa") + "</td><td>" + escapePrintHtml(a.payment_plan === "Deposit" ? "25% Deposit" : "Full") + "</td>"
+        + "<td>" + escapePrintHtml(formatFee(total)) + "</td><td>" + escapePrintHtml(formatFee(paid)) + "</td><td>" + escapePrintHtml(formatFee(rem)) + "</td><td>" + escapePrintHtml(psVal) + "</td></tr></tbody></table>"
+        + (a.payment_ref ? "<p style='font-size:12px;color:#4b5563;margin-top:8px;'>Reference: " + escapePrintHtml(a.payment_ref) + "</p>" : "")
+        + "<div class='foot'><span>Generated by " + escapePrintHtml(clinicName) + "</span><span>Printed on " + escapePrintHtml(new Date().toLocaleString()) + "</span></div>"
+        + "</div></body></html>";
+
+    win.document.open();
+    win.document.write(htmlDoc);
+    win.document.close();
+    setTimeout(function () {
+        try { win.focus(); win.print(); } catch (_e) {}
+    }, 250);
+}
+
+["rc-close", "rc-done-btn"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", function () { viewingReceiptAppt = null; setHidden("receipt-modal", true); });
+});
+const rcPrintBtn = document.getElementById("rc-print-btn");
+if (rcPrintBtn) {
+    rcPrintBtn.addEventListener("click", function () { if (viewingReceiptAppt) printVisitReceipt(viewingReceiptAppt); });
+}
+const rcWaBtn = document.getElementById("rc-wa-btn");
+if (rcWaBtn) {
+    rcWaBtn.addEventListener("click", function () {
+        if (!viewingReceiptAppt) return;
+        const rem = getApptRemaining(viewingReceiptAppt);
+        openWhatsAppAppointment(viewingReceiptAppt, rem > 0 ? "balance" : "confirm");
+    });
+}
+
+/* Admin Visual Analytics Charts & 1-Click Excel (.csv) Export */
+function renderAdminAnalyticsCharts() {
+    const revChart = document.getElementById("chart-monthly-rev");
+    const docChart = document.getElementById("chart-doctors-list");
+    const mixChart = document.getElementById("chart-pay-mix");
+    const revTotalBadge = document.getElementById("chart-rev-total");
+    if (!revChart || !docChart || !mixChart) return;
+
+    const months = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+        const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
+        const label = dt.toLocaleDateString("en-US", { month: "short" });
+        months.push({ ym: ym, label: label, revenue: 0 });
+    }
+    let sixMonthSum = 0;
+    appointments.forEach(function (a) {
+        if (!a.date || (a.status || "Scheduled") === "Cancelled") return;
+        const ym = String(a.date).slice(0, 7);
+        const paid = getApptPaidAmount(a);
+        const bucket = months.find(function (m) { return m.ym === ym; });
+        if (bucket) {
+            bucket.revenue += paid;
+            sixMonthSum += paid;
+        }
+    });
+    if (revTotalBadge) revTotalBadge.textContent = formatFee(sixMonthSum);
+
+    const maxRev = Math.max.apply(null, months.map(function (m) { return m.revenue; }).concat([1]));
+    revChart.innerHTML = "";
+    months.forEach(function (m) {
+        const col = document.createElement("div");
+        col.className = "vbar-col";
+        const val = document.createElement("span");
+        val.className = "vbar-val";
+        val.textContent = m.revenue >= 1000 ? (m.revenue / 1000).toFixed(1) + "k" : String(Math.round(m.revenue));
+        const track = document.createElement("div");
+        track.className = "vbar-track";
+        const fill = document.createElement("div");
+        fill.className = "vbar-fill";
+        fill.style.height = (m.revenue > 0 ? Math.max(8, Math.round((m.revenue / maxRev) * 100)) : 3) + "%";
+        fill.title = m.label + ": " + formatFee(m.revenue);
+        track.appendChild(fill);
+        const lbl = document.createElement("span");
+        lbl.className = "vbar-label";
+        lbl.textContent = m.label;
+        col.appendChild(val);
+        col.appendChild(track);
+        col.appendChild(lbl);
+        revChart.appendChild(col);
+    });
+
+    const docStats = {};
+    appointments.forEach(function (a) {
+        if (!a.doctor_id) return;
+        if (!docStats[a.doctor_id]) docStats[a.doctor_id] = { id: a.doctor_id, count: 0, rev: 0 };
+        docStats[a.doctor_id].count++;
+        docStats[a.doctor_id].rev += getApptPaidAmount(a);
+    });
+    const topDocs = Object.keys(docStats).map(function (k) { return docStats[k]; })
+        .sort(function (x, y) { return y.count - x.count || y.rev - x.rev; })
+        .slice(0, 5);
+    docChart.innerHTML = "";
+    if (topDocs.length === 0) {
+        docChart.innerHTML = '<small class="muted">No booking data yet.</small>';
+    } else {
+        const maxCnt = Math.max.apply(null, topDocs.map(function (x) { return x.count; }).concat([1]));
+        topDocs.forEach(function (item) {
+            const d = findById(doctors, item.id);
+            const row = document.createElement("div");
+            row.className = "hbar-item";
+            const top = document.createElement("div");
+            top.className = "hbar-top";
+            const nm = document.createElement("strong");
+            nm.textContent = d ? "Dr. " + d.name : item.id;
+            const info = document.createElement("span");
+            info.textContent = item.count + " · " + formatFee(item.rev);
+            top.appendChild(nm);
+            top.appendChild(info);
+            const track = document.createElement("div");
+            track.className = "hbar-track";
+            const fill = document.createElement("div");
+            fill.className = "hbar-fill";
+            fill.style.width = Math.max(8, Math.round((item.count / maxCnt) * 100)) + "%";
+            track.appendChild(fill);
+            row.appendChild(top);
+            row.appendChild(track);
+            docChart.appendChild(row);
+        });
+    }
+
+    const mixCounts = { "Paid": 0, "Deposit Paid": 0, "Pending": 0, "Unpaid": 0, "Refunded": 0 };
+    appointments.forEach(function (a) {
+        const eff = (a.status || "Scheduled") === "Cancelled" ? "Refunded" : (a.payment_status || "Pending");
+        if (mixCounts[eff] != null) mixCounts[eff]++;
+    });
+    const totalAppts = Math.max(1, appointments.length);
+    mixChart.innerHTML = "";
+    [
+        { key: "Paid", cls: "paid" },
+        { key: "Deposit Paid", cls: "deposit" },
+        { key: "Pending", cls: "pending" },
+        { key: "Unpaid", cls: "unpaid" },
+        { key: "Refunded", cls: "refunded" }
+    ].forEach(function (st) {
+        const cnt = mixCounts[st.key] || 0;
+        const pct = appointments.length > 0 ? Math.round((cnt / totalAppts) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "hbar-item";
+        const top = document.createElement("div");
+        top.className = "hbar-top";
+        const nm = document.createElement("strong");
+        nm.textContent = st.key;
+        const info = document.createElement("span");
+        info.textContent = cnt + " (" + pct + "%)";
+        top.appendChild(nm);
+        top.appendChild(info);
+        const track = document.createElement("div");
+        track.className = "hbar-track";
+        const fill = document.createElement("div");
+        fill.className = "hbar-fill " + st.cls;
+        fill.style.width = (cnt > 0 ? Math.max(6, pct) : 0) + "%";
+        track.appendChild(fill);
+        row.appendChild(top);
+        row.appendChild(track);
+        mixChart.appendChild(row);
+    });
+}
+
+function downloadCsv(filename, headers, rows) {
+    function csvCell(val) {
+        const s = String(val == null ? "" : val).split('"').join('""');
+        return '"' + s + '"';
+    }
+    const lines = [headers.map(csvCell).join(",")].concat(
+        rows.map(function (r) { return r.map(csvCell).join(","); })
+    );
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+const exportPatientsBtn = document.getElementById("export-patients-csv");
+if (exportPatientsBtn) {
+    exportPatientsBtn.addEventListener("click", function () {
+        const rows = patients.map(function (p) {
+            return [p.id, p.name, p.phone || "", p.age, p.weight, heightToCm(p.height), bmi(p).toFixed(1), category(bmi(p))];
+        });
+        downloadCsv("health-hub-patients.csv", ["ID", "Name", "Phone", "Age", "Weight (Kg)", "Height (cm)", "BMI", "Category"], rows);
+    });
+}
+
+const exportApptsBtn = document.getElementById("export-appts-csv");
+if (exportApptsBtn) {
+    exportApptsBtn.addEventListener("click", function () {
+        const rows = appointments.map(function (a) {
+            const p = findById(patients, a.patient_id);
+            const d = findById(doctors, a.doctor_id);
+            const loc = findLocation(a.location_id);
+            return [
+                a.id, a.date, format12Hour(a.appt_time), loc ? loc.name : "",
+                p ? p.name : a.patient_id, p ? (p.phone || "") : "",
+                d ? d.name : a.doctor_id, a.reason || "", a.status || "Scheduled",
+                a.diagnosis || "", a.prescription || "", a.report || "", a.followup_date || "",
+                a.payment_method || "", getApptTotalFee(a), getApptPaidAmount(a), getApptRemaining(a), a.payment_status || ""
+            ];
+        });
+        downloadCsv(
+            "health-hub-appointments.csv",
+            ["#", "Date", "Time", "Branch", "Patient", "Patient Phone", "Doctor", "Reason", "Status", "Diagnosis", "Prescription", "Report", "Follow-Up", "Method", "Total Fee", "Paid", "Remaining", "Payment Status"],
+            rows
+        );
+    });
+}
+
+const exportPaymentsBtn = document.getElementById("export-payments-csv");
+if (exportPaymentsBtn) {
+    exportPaymentsBtn.addEventListener("click", function () {
+        const rows = appointments.map(function (a) {
+            const p = findById(patients, a.patient_id);
+            const d = findById(doctors, a.doctor_id);
+            const isCancelled = (a.status || "Scheduled") === "Cancelled";
+            return [
+                a.id, a.date, p ? p.name : a.patient_id, p ? (p.phone || "") : "",
+                d ? d.name : a.doctor_id, a.payment_plan || "Full", a.payment_method || "Visa",
+                getApptTotalFee(a), getApptPaidAmount(a), getApptRemaining(a),
+                a.payment_ref || "", isCancelled ? "Refunded" : (a.payment_status || "Pending")
+            ];
+        });
+        downloadCsv(
+            "health-hub-payments.csv",
+            ["#", "Date", "Patient", "Phone", "Doctor", "Plan", "Method", "Total (EGP)", "Paid (EGP)", "Remaining (EGP)", "Reference", "Status"],
+            rows
+        );
+    });
+}
+
+/* Forgot Password / Password Recovery & Privacy Policy Modals */
+(function wireAuthUtilityModals() {
+    const openForgotBtn = document.getElementById("open-forgot-btn");
+    const forgotForm = document.getElementById("forgot-form");
+    const openPrivacyBtn = document.getElementById("open-privacy-btn");
+    const resetForm = document.getElementById("reset-pass-form");
+
+    if (openForgotBtn) {
+        openForgotBtn.addEventListener("click", function () {
+            showError("fg-error", "");
+            showInfo("fg-info", "");
+            const loginEmail = (document.getElementById("login-email") && document.getElementById("login-email").value.trim()) || "";
+            const fgEmail = document.getElementById("fg-email");
+            if (fgEmail && loginEmail) fgEmail.value = loginEmail;
+            setHidden("forgot-modal", false);
+        });
+    }
+    ["fg-close", "fg-cancel"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", function () { setHidden("forgot-modal", true); });
+    });
+
+    if (forgotForm) {
+        forgotForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            showError("fg-error", "");
+            showInfo("fg-info", "");
+            const email = (document.getElementById("fg-email").value || "").trim();
+            if (!email) return showError("fg-error", "Please enter your email address.");
+            const btn = document.getElementById("fg-submit");
+            if (btn) btn.disabled = true;
+            try {
+                const { error } = await db.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + window.location.pathname
+                });
+                if (error) showError("fg-error", error.message);
+                else showInfo("fg-info", "Reset link sent! Check your email inbox (and spam folder).");
+            } catch (err) {
+                showError("fg-error", (err && err.message) || "Could not send reset email.");
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        });
+    }
+
+    wirePasswordToggle("toggle-rp-pass", "rp-new-pass");
+    bindPasswordRules("rp-new-pass", "rp-pass-rules");
+
+    const rpClose = document.getElementById("rp-pass-close");
+    if (rpClose) rpClose.addEventListener("click", function () { setHidden("reset-password-modal", true); });
+
+    if (resetForm) {
+        resetForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            showError("rp-pass-error", "");
+            showInfo("rp-pass-info", "");
+            const pw = document.getElementById("rp-new-pass").value;
+            const pr = checkPasswordRules(pw);
+            if (!pr.asciiOnly) return showError("rp-pass-error", t("errPasswordChars"));
+            if (!pr.upper || !pr.lower || !pr.num || !pr.sym || !pr.len) return showError("rp-pass-error", t("errStrongPassword"));
+            const btn = document.getElementById("rp-pass-submit");
+            if (btn) btn.disabled = true;
+            try {
+                const { error } = await db.auth.updateUser({ password: pw });
+                if (error) {
+                    showError("rp-pass-error", error.message);
+                } else {
+                    showInfo("rp-pass-info", "Password updated successfully!");
+                    document.getElementById("rp-new-pass").value = "";
+                    setTimeout(function () { setHidden("reset-password-modal", true); }, 1100);
+                }
+            } catch (err) {
+                showError("rp-pass-error", (err && err.message) || "Could not update password.");
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        });
+    }
+
+    if (openPrivacyBtn) {
+        openPrivacyBtn.addEventListener("click", function () { setHidden("privacy-modal", false); });
+    }
+    ["pr-close", "pr-ok"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", function () { setHidden("privacy-modal", true); });
+    });
+
+    if (window.location.hash === "#privacy") {
+        setHidden("privacy-modal", false);
+    }
+})();
+
 /* ---------------- STARTUP ---------------- */
 
 applyTheme();
 applyLanguage(false);
 updateOfflineBanner(false);
+loadPublicClinicBranding();
 
-db.auth.onAuthStateChange(function (_event, session) {
+db.auth.onAuthStateChange(function (event, session) {
+    if (event === "PASSWORD_RECOVERY") {
+        showError("rp-pass-error", "");
+        showInfo("rp-pass-info", "");
+        setHidden("reset-password-modal", false);
+    }
     if (!session && !navigator.onLine) {
         const snap = loadOfflineSnapshot(null);
         if (snap && snap.user) {
