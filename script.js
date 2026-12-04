@@ -8373,7 +8373,7 @@ if (exportPaymentsBtn) {
     }
 
     wirePasswordToggle("toggle-rp-pass", "rp-new-pass");
-    bindPasswordRules("rp-new-pass", "rp-pass-rules");
+    wirePasswordRuleChecklist("rp-new-pass", "rp-pass-rules");
 
     const rpClose = document.getElementById("rp-pass-close");
     if (rpClose) rpClose.addEventListener("click", function () { setHidden("reset-password-modal", true); });
