@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=34">
+    <link rel="stylesheet" href="style.css?v=35">
 </head>
 <body data-bg="auth">
 
@@ -115,6 +115,7 @@
                     <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
                     <div class="avatar-picker-actions">
                         <button type="button" id="su-avatar-pick" class="cancel small-btn" data-i18n="choosePhotoBtn">Choose Photo</button>
+                        <button type="button" id="su-avatar-edit" class="cancel small-btn" hidden data-i18n="editPhotoBtn">Edit Photo</button>
                         <button type="button" id="su-avatar-remove" class="cancel small-btn" hidden data-i18n="removePhotoBtn">Remove</button>
                     </div>
                     <input type="file" id="su-avatar-file" accept="image/*" hidden>
@@ -170,6 +171,8 @@
                     <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
                     <div class="avatar-picker-actions">
                         <button type="button" id="st-avatar-pick" class="cancel small-btn" data-i18n="choosePhotoBtn">Choose Photo</button>
+                        <button type="button" id="st-avatar-edit" class="cancel small-btn" hidden data-i18n="editPhotoBtn">Edit Photo</button>
+                        <button type="button" id="st-avatar-social" class="cancel small-btn" hidden>Use Social Photo</button>
                         <button type="button" id="st-avatar-remove" class="cancel small-btn" hidden data-i18n="removePhotoBtn">Remove</button>
                     </div>
                     <input type="file" id="st-avatar-file" accept="image/*" hidden>
@@ -1170,7 +1173,10 @@
 
             <!-- Profile Identity Banner -->
             <div class="profile-banner">
-                <div id="pm-big-avatar" class="avatar avatar-lg">U</div>
+                <button type="button" id="pm-avatar-quick-edit" class="avatar-edit-wrap" title="Edit Profile Picture" aria-label="Edit Profile Picture">
+                    <div id="pm-big-avatar" class="avatar avatar-lg">U</div>
+                    <span class="avatar-edit-badge" aria-hidden="true">&#9998;</span>
+                </button>
                 <div class="profile-banner-info">
                     <div class="profile-banner-top">
                         <strong id="pm-banner-name">User</strong>
@@ -1219,6 +1225,8 @@
                             <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
                             <div class="avatar-picker-actions">
                                 <button type="button" id="pm-avatar-pick" class="cancel small-btn" data-i18n="uploadPhotoBtn">Upload Photo</button>
+                                <button type="button" id="pm-avatar-edit" class="cancel small-btn" hidden data-i18n="editPhotoBtn">Edit Photo</button>
+                                <button type="button" id="pm-avatar-social" class="cancel small-btn" hidden>Use Social Photo</button>
                                 <button type="button" id="pm-avatar-remove" class="cancel small-btn" hidden data-i18n="removePhotoBtn">Remove</button>
                             </div>
                             <input type="file" id="pm-avatar-file" accept="image/*" hidden>
@@ -1622,6 +1630,44 @@
         </div>
     </div>
 
-    <script src="script.js?v=34"></script>
+    <!-- Interactive Edit Profile Picture Modal (Zoom, Drag & Rotate) -->
+    <div id="avatar-editor-modal" class="modal-backdrop avatar-editor-backdrop" hidden>
+        <div class="modal-card avatar-editor-card">
+            <div class="modal-header">
+                <h2 data-i18n="editProfilePicTitle">&#128247; Edit Profile Picture</h2>
+                <button type="button" id="ae-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <p class="muted avatar-editor-hint" data-i18n="avatarDragHint">Drag the image to reposition, zoom in/out, or rotate.</p>
+
+            <div id="ae-stage" class="avatar-editor-stage">
+                <canvas id="ae-canvas" width="240" height="240"></canvas>
+                <div class="avatar-editor-ring" aria-hidden="true"></div>
+            </div>
+
+            <div class="avatar-editor-controls">
+                <label class="avatar-zoom-row" for="ae-zoom">
+                    <span data-i18n="zoomLabel">Zoom</span>
+                    <input id="ae-zoom" type="range" min="1" max="3" step="0.02" value="1">
+                    <span id="ae-zoom-val" class="muted">1.0x</span>
+                </label>
+                <div class="avatar-editor-tools">
+                    <button type="button" id="ae-rotate-btn" class="cancel small-btn" data-i18n="rotatePhotoBtn">&#8635; Rotate 90&deg;</button>
+                    <button type="button" id="ae-reset-btn" class="cancel small-btn" data-i18n="resetPhotoBtn">Reset</button>
+                    <button type="button" id="ae-change-btn" class="cancel small-btn" data-i18n="changePhotoBtn">Change Photo</button>
+                    <button type="button" id="ae-social-btn" class="cancel small-btn" hidden>Use Social Photo</button>
+                    <input type="file" id="ae-file" accept="image/*" hidden>
+                </div>
+            </div>
+
+            <p id="ae-error" class="error"></p>
+            <div class="auth-actions" style="margin-top:8px;">
+                <button type="button" id="ae-apply-btn" class="accent-btn" data-i18n="savePhotoBtn">Apply Photo</button>
+                <button type="button" id="ae-remove-btn" class="danger-btn" hidden data-i18n="removePhotoBtn">Remove</button>
+                <button type="button" id="ae-cancel" class="cancel" data-i18n="cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=35"></script>
 </body>
 </html>

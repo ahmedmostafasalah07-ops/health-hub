@@ -2693,3 +2693,113 @@ html[dir="rtl"] .pay-plan-btn {
         width: 100%;
     }
 }
+
+/* ---------------- EDIT PROFILE PICTURE MODAL & AVATAR BADGE ---------------- */
+
+.avatar-edit-wrap {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-edit-wrap:hover .avatar-edit-badge {
+    transform: scale(1.08);
+}
+
+.avatar-edit-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: 2px solid var(--card);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease;
+}
+
+.avatar-editor-backdrop {
+    z-index: 260;
+}
+
+.avatar-editor-card {
+    max-width: 400px;
+}
+
+.avatar-editor-hint {
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+.avatar-editor-stage {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface-strong);
+    border: 1px solid var(--line);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.avatar-editor-stage.dragging {
+    cursor: grabbing;
+}
+
+.avatar-editor-stage canvas {
+    display: block;
+    width: 240px;
+    height: 240px;
+}
+
+.avatar-editor-ring {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.48), inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.avatar-editor-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.avatar-zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.avatar-zoom-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.avatar-editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
