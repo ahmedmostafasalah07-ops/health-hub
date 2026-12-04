@@ -2390,6 +2390,54 @@ html[dir="rtl"] .pay-method-tile {
     gap: 8px;
 }
 
+/* ---------------- SOCIAL OAUTH LOGIN BUTTONS (GOOGLE, FACEBOOK, APPLE) ---------------- */
+
+.oauth-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.oauth-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+}
+
+.oauth-btn:hover {
+    border-color: var(--accent);
+    background: var(--hover-bg);
+}
+
+.oauth-btn:active {
+    transform: scale(0.99);
+}
+
+.oauth-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.oauth-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: block;
+}
+
 .pay-icon {
     width: 36px;
     height: 36px;

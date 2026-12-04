@@ -288,7 +288,11 @@ const I18N = {
         paymentNoteLabel: "Receipt / Cash Note (optional)",
         savePaymentBtn: "Save Payment",
         cancelledRefundedBadge: "Cancelled · Refunded",
-        cancelledRefundedSummary: "Cancelled — Money Refunded"
+        cancelledRefundedSummary: "Cancelled — Money Refunded",
+        orContinueWith: "Or continue with",
+        continueWithGoogle: "Continue with Google",
+        continueWithFacebook: "Continue with Facebook",
+        continueWithApple: "Continue with Apple"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -495,7 +499,11 @@ const I18N = {
         paymentNoteLabel: "ملاحظة / إيصال الكاش (اختياري)",
         savePaymentBtn: "حفظ الدفع",
         cancelledRefundedBadge: "ملغي · تم الاسترداد",
-        cancelledRefundedSummary: "تم الإلغاء واسترداد المبلغ"
+        cancelledRefundedSummary: "تم الإلغاء واسترداد المبلغ",
+        orContinueWith: "أو المتابعة باستخدام",
+        continueWithGoogle: "المتابعة باستخدام Google",
+        continueWithFacebook: "المتابعة باستخدام Facebook",
+        continueWithApple: "المتابعة باستخدام Apple"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -1723,6 +1731,57 @@ document.getElementById("login-form").addEventListener("submit", async function 
     if (error) showError("auth-error", error.message);
 });
 
+async function signInWithSocialProvider(provider, btnEl) {
+    showError("auth-error", "");
+    showInfo("auth-info", "");
+    if (!navigator.onLine) {
+        return showError("auth-error", "Please connect to the internet to sign in with " + provider + ".");
+    }
+    if (btnEl) btnEl.disabled = true;
+    try {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { error } = await db.auth.signInWithOAuth({
+            provider: provider,
+            options: {
+                redirectTo: redirectUrl
+            }
+        });
+        if (error) {
+            const msg = String(error.message || "");
+            if (msg.toLowerCase().includes("not enabled") || msg.toLowerCase().includes("unsupported provider")) {
+                showError("auth-error", provider.charAt(0).toUpperCase() + provider.slice(1) + " login is not enabled yet in Supabase (Authentication → Providers).");
+            } else {
+                showError("auth-error", msg);
+            }
+        }
+    } catch (err) {
+        showError("auth-error", (err && err.message) || ("Could not connect to " + provider + "."));
+    } finally {
+        if (btnEl) btnEl.disabled = false;
+    }
+}
+
+document.querySelectorAll(".oauth-btn[data-oauth]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        signInWithSocialProvider(btn.dataset.oauth, btn);
+    });
+});
+
+// Show any OAuth redirect error cleanly if the user cancelled or provider failed
+(function checkOAuthReturnError() {
+    try {
+        const q = new URLSearchParams(window.location.search);
+        const h = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+        const errDesc = q.get("error_description") || h.get("error_description") || q.get("error") || h.get("error");
+        if (errDesc) {
+            showError("auth-error", decodeURIComponent(errDesc.replace(/\+/g, " ")));
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+    } catch (_e) {}
+})();
+
 document.getElementById("signup-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     showError("auth-error", "");
@@ -2572,6 +2631,13 @@ async function loadUserPortal(user) {
     if (!profile) {
         currentProfile = null;
         stopPendingApprovalWatch();
+        const stNameEl = document.getElementById("st-name");
+        const metaName = user && user.user_metadata
+            ? (user.user_metadata.full_name || user.user_metadata.name || "")
+            : "";
+        if (stNameEl && !stNameEl.value.trim() && metaName) {
+            stNameEl.value = metaName;
+        }
         setHidden("auth-header", false);
         setHidden("auth-section", true);
         setHidden("setup-section", false);
