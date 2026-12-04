@@ -322,7 +322,7 @@ const I18N = {
         errInvalidImage: "Please choose a valid image file (JPG, PNG, or WebP).",
         forgotPasswordLink: "Forgot password?",
         privacyTermsLink: "Privacy Policy & Terms",
-        exportCsvBtn: "📥 Export CSV",
+        exportCsvBtn: "📊 Export Excel",
         chartMonthlyRevTitle: "📈 Monthly Collected Revenue",
         chartTopDoctorsTitle: "🩺 Bookings & Revenue by Doctor",
         chartPayMixTitle: "💳 Payment Status Breakdown",
@@ -590,7 +590,7 @@ const I18N = {
         errInvalidImage: "يرجى اختيار ملف صورة صالح (JPG أو PNG أو WebP).",
         forgotPasswordLink: "نسيت كلمة المرور؟",
         privacyTermsLink: "سياسة الخصوصية والشروط",
-        exportCsvBtn: "📥 تصدير Excel (CSV)",
+        exportCsvBtn: "📊 تصدير Excel",
         chartMonthlyRevTitle: "📈 الإيرادات الشهرية المحصّلة",
         chartTopDoctorsTitle: "🩺 الحجوزات والإيرادات حسب الطبيب",
         chartPayMixTitle: "💳 توزيع حالات الدفع",
@@ -8253,15 +8253,373 @@ function renderAdminAnalyticsCharts() {
     });
 }
 
-function downloadCsv(filename, headers, rows) {
-    function csvCell(val) {
-        const s = String(val == null ? "" : val).split('"').join('""');
-        return '"' + s + '"';
+/* Native Styled Excel (.xlsx) Workbook Generator (Zero External Libraries, 100% Offline) */
+const XLSX_CRC_TABLE = (function () {
+    const tbl = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        tbl[n] = c >>> 0;
     }
-    const lines = [headers.map(csvCell).join(",")].concat(
-        rows.map(function (r) { return r.map(csvCell).join(","); })
-    );
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    return tbl;
+})();
+
+function xlsxCrc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+        crc = XLSX_CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function xlsxBuildZip(entries) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    entries.forEach(function (entry) {
+        const nameBytes = enc.encode(entry.name);
+        const dataBytes = enc.encode(entry.content);
+        const crc = xlsxCrc32(dataBytes);
+        const size = dataBytes.length;
+
+        const local = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(local.buffer);
+        lv.setUint32(0, 0x04034B50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5421, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        local.set(nameBytes, 30);
+        localParts.push(local, dataBytes);
+
+        const central = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(central.buffer);
+        cv.setUint32(0, 0x02014B50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5421, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        central.set(nameBytes, 46);
+        centralParts.push(central);
+
+        offset += local.length + dataBytes.length;
+    });
+
+    let centralSize = 0;
+    centralParts.forEach(function (p) { centralSize += p.length; });
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob(localParts.concat(centralParts, [eocd]), {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+}
+
+function xlsxColLetter(idx) {
+    let n = idx + 1;
+    let out = "";
+    while (n > 0) {
+        const rem = (n - 1) % 26;
+        out = String.fromCharCode(65 + rem) + out;
+        n = Math.floor((n - 1) / 26);
+    }
+    return out;
+}
+
+function xlsxEscape(val) {
+    const raw = String(val == null ? "" : val);
+    let clean = "";
+    for (let i = 0; i < raw.length; i++) {
+        const code = raw.charCodeAt(i);
+        if (code === 9 || code === 10 || code === 13 || code >= 32) {
+            clean += raw.charAt(i);
+        }
+    }
+    return clean
+        .split("&").join("&amp;")
+        .split("<").join("&lt;")
+        .split(">").join("&gt;")
+        .split('"').join("&quot;")
+        .split("'").join("&apos;");
+}
+
+function xlsxStatusStyleIndex(val) {
+    const v = String(val || "").trim().toLowerCase();
+    if (v === "paid" || v === "completed" || v === "normal") return 14;
+    if (v === "deposit paid" || v === "scheduled") return 15;
+    if (v === "pending" || v === "overweight" || v === "unpaid" || v === "underweight") return 16;
+    if (v === "cancelled" || v === "refunded" || v === "obese") return 17;
+    return -1;
+}
+
+function downloadProfessionalExcel(opts) {
+    const filename = opts.filename || "health-hub-report.xlsx";
+    const sheetName = String(opts.sheetName || "Report").replace(/[:\\\/\?\*\[\]]/g, "").slice(0, 31) || "Report";
+    const title = opts.title || (getClinicDisplayName() + " — Report");
+    const subtitle = opts.subtitle || ("Generated on " + new Date().toLocaleString());
+    const columns = opts.columns || [];
+    const rows = opts.rows || [];
+    const totalsRow = opts.totalsRow || null;
+    const colCount = Math.max(1, columns.length);
+    const lastCol = xlsxColLetter(colCount - 1);
+
+    // Brand color (strip # for OOXML ARGB)
+    const rawBrand = ((clinicSettings && clinicSettings.brand_color) || "#0E7490").replace("#", "").toUpperCase();
+    const brandHex = /^[0-9A-F]{6}$/.test(rawBrand) ? rawBrand : "0E7490";
+
+    // Auto-calculate generous column widths so zero names or headers get truncated
+    const widths = columns.map(function (c) {
+        return Math.max(c.minWidth || 10, String(c.header || "").length + 5);
+    });
+    rows.forEach(function (r) {
+        r.forEach(function (val, ci) {
+            if (ci >= widths.length) return;
+            const len = String(val == null ? "" : val).length + 4;
+            if (len > widths[ci]) widths[ci] = Math.min(columns[ci].maxWidth || 38, len);
+        });
+    });
+
+    const colsXml = "<cols>" + widths.map(function (w, i) {
+        return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w.toFixed(1) + '" customWidth="1"/>';
+    }).join("") + "</cols>";
+
+    function inlineStrCell(ref, styleIdx, text) {
+        return '<c r="' + ref + '" s="' + styleIdx + '" t="inlineStr"><is><t xml:space="preserve">' + xlsxEscape(text) + "</t></is></c>";
+    }
+    function numCell(ref, styleIdx, numVal) {
+        return '<c r="' + ref + '" s="' + styleIdx + '"><v>' + numVal + "</v></c>";
+    }
+    function formulaCell(ref, styleIdx, formulaStr) {
+        return '<c r="' + ref + '" s="' + styleIdx + '"><f>' + xlsxEscape(formulaStr) + "</f></c>";
+    }
+
+    const sheetRows = [];
+    // Row 1: Branded Title Banner
+    let r1 = '<row r="1" ht="32" customHeight="1">' + inlineStrCell("A1", 1, title);
+    for (let c = 1; c < colCount; c++) r1 += '<c r="' + xlsxColLetter(c) + '1" s="1"/>';
+    r1 += "</row>";
+    sheetRows.push(r1);
+
+    // Row 2: Subtitle & Metadata Banner
+    let r2 = '<row r="2" ht="20" customHeight="1">' + inlineStrCell("A2", 2, subtitle);
+    for (let c = 1; c < colCount; c++) r2 += '<c r="' + xlsxColLetter(c) + '2" s="2"/>';
+    r2 += "</row>";
+    sheetRows.push(r2);
+
+    // Row 3: Clean Spacer
+    sheetRows.push('<row r="3" ht="8" customHeight="1"/>');
+
+    // Row 4: Styled Column Headers
+    let r4 = '<row r="4" ht="26" customHeight="1">';
+    columns.forEach(function (col, ci) {
+        r4 += inlineStrCell(xlsxColLetter(ci) + "4", 3, col.header);
+    });
+    r4 += "</row>";
+    sheetRows.push(r4);
+
+    // Rows 5..N: Zebra-Striped Styled Data Rows
+    const firstDataRow = 5;
+    rows.forEach(function (row, ri) {
+        const rowNum = firstDataRow + ri;
+        const isAlt = (ri % 2) === 1;
+        let rowXml = '<row r="' + rowNum + '" ht="22" customHeight="1">';
+        columns.forEach(function (col, ci) {
+            const ref = xlsxColLetter(ci) + rowNum;
+            const val = row[ci];
+            const type = col.type || "text";
+
+            if (type === "status") {
+                const stIdx = xlsxStatusStyleIndex(val);
+                const sIdx = stIdx >= 0 ? stIdx : (isAlt ? 7 : 6);
+                rowXml += inlineStrCell(ref, sIdx, val == null ? "" : String(val));
+            } else if (type === "id") {
+                rowXml += inlineStrCell(ref, isAlt ? 22 : 21, val == null ? "" : String(val));
+            } else if (type === "phone" || type === "center") {
+                rowXml += inlineStrCell(ref, isAlt ? 7 : 6, val == null || val === "" ? "—" : String(val));
+            } else if (type === "number" && val !== "" && val != null && !Number.isNaN(Number(val))) {
+                rowXml += numCell(ref, isAlt ? 9 : 8, Number(val));
+            } else if (type === "bmi" && val !== "" && val != null && !Number.isNaN(Number(val))) {
+                rowXml += numCell(ref, isAlt ? 11 : 10, Number(val));
+            } else if (type === "currency" && val !== "" && val != null && !Number.isNaN(Number(val))) {
+                rowXml += numCell(ref, isAlt ? 13 : 12, Number(val));
+            } else {
+                rowXml += inlineStrCell(ref, isAlt ? 5 : 4, val == null ? "" : String(val));
+            }
+        });
+        rowXml += "</row>";
+        sheetRows.push(rowXml);
+    });
+
+    const lastDataRow = rows.length > 0 ? (firstDataRow + rows.length - 1) : firstDataRow;
+
+    // Optional Summary / Totals Row with Live Excel Formulas!
+    if (totalsRow && rows.length > 0) {
+        const totNum = lastDataRow + 1;
+        let totXml = '<row r="' + totNum + '" ht="25" customHeight="1">';
+        columns.forEach(function (col, ci) {
+            const colL = xlsxColLetter(ci);
+            const ref = colL + totNum;
+            const spec = totalsRow[ci];
+            if (spec && spec.formula === "SUM") {
+                totXml += formulaCell(ref, col.type === "currency" ? 20 : 19, "SUM(" + colL + firstDataRow + ":" + colL + lastDataRow + ")");
+            } else if (spec && spec.formula === "AVERAGE") {
+                totXml += formulaCell(ref, 19, "ROUND(AVERAGE(" + colL + firstDataRow + ":" + colL + lastDataRow + "),1)");
+            } else if (spec && spec.text != null) {
+                totXml += inlineStrCell(ref, 18, spec.text);
+            } else {
+                totXml += '<c r="' + ref + '" s="18"/>';
+            }
+        });
+        totXml += "</row>";
+        sheetRows.push(totXml);
+    }
+
+    const stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        + '<numFmts count="3">'
+        + '<numFmt numFmtId="164" formatCode="#,##0 &quot;EGP&quot;"/>'
+        + '<numFmt numFmtId="165" formatCode="0.0"/>'
+        + '<numFmt numFmtId="166" formatCode="@"/>'
+        + '</numFmts>'
+        + '<fonts count="9">'
+        + '<font><sz val="11"/><color rgb="FF0F172A"/><name val="Calibri"/></font>'
+        + '<font><b/><sz val="15"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+        + '<font><i/><sz val="10"/><color rgb="FFE2F4F6"/><name val="Calibri"/></font>'
+        + '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+        + '<font><b/><sz val="11"/><color rgb="FF0F172A"/><name val="Calibri"/></font>'
+        + '<font><b/><sz val="11"/><color rgb="FF065F46"/><name val="Calibri"/></font>'
+        + '<font><b/><sz val="11"/><color rgb="FF1E40AF"/><name val="Calibri"/></font>'
+        + '<font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font>'
+        + '<font><b/><sz val="11"/><color rgb="FF991B1B"/><name val="Calibri"/></font>'
+        + '</fonts>'
+        + '<fills count="11">'
+        + '<fill><patternFill patternType="none"/></fill>'
+        + '<fill><patternFill patternType="gray125"/></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FF' + brandHex + '"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FF0B2C52"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FFF0F9FA"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FFD1FAE5"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/><bgColor indexed="64"/></patternFill></fill>'
+        + '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>'
+        + '</fills>'
+        + '<borders count="4">'
+        + '<border><left/><right/><top/><bottom/><diagonal/></border>'
+        + '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>'
+        + '<border><left style="thin"><color rgb="FF0B2C52"/></left><right style="thin"><color rgb="FF0B2C52"/></right><top style="thin"><color rgb="FF0B2C52"/></top><bottom style="medium"><color rgb="FF' + brandHex + '"/></bottom><diagonal/></border>'
+        + '<border><left style="thin"><color rgb="FF94A3B8"/></left><right style="thin"><color rgb="FF94A3B8"/></right><top style="medium"><color rgb="FF0B2C52"/></top><bottom style="double"><color rgb="FF0B2C52"/></bottom><diagonal/></border>'
+        + '</borders>'
+        + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        + '<cellXfs count="23">'
+        + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+        + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>'
+        + '<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>'
+        + '<xf numFmtId="0" fontId="3" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+        + '<xf numFmtId="0" fontId="0" fillId="10" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+        + '<xf numFmtId="166" fontId="0" fillId="10" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="166" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="0" fillId="10" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+        + '<xf numFmtId="165" fontId="0" fillId="10" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="165" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="164" fontId="0" fillId="10" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+        + '<xf numFmtId="164" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="5" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="6" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="7" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="8" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="4" fillId="5" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="4" fillId="5" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+        + '<xf numFmtId="164" fontId="4" fillId="5" borderId="3" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="4" fillId="10" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '<xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+        + '</cellXfs>'
+        + '</styleSheet>';
+
+    const worksheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        + '<sheetViews><sheetView workbookViewId="0">'
+        + '<pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/>'
+        + '</sheetView></sheetViews>'
+        + '<sheetFormatPr defaultRowHeight="20"/>'
+        + colsXml
+        + '<sheetData>' + sheetRows.join("") + '</sheetData>'
+        + '<autoFilter ref="A4:' + lastCol + lastDataRow + '"/>'
+        + '<mergeCells count="2">'
+        + '<mergeCell ref="A1:' + lastCol + '1"/>'
+        + '<mergeCell ref="A2:' + lastCol + '2"/>'
+        + '</mergeCells>'
+        + '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+        + '</worksheet>';
+
+    const contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/>'
+        + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        + '</Types>';
+
+    const relsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        + '</Relationships>';
+
+    const workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        + '<sheets><sheet name="' + xlsxEscape(sheetName) + '" sheetId="1" r:id="rId1"/></sheets>'
+        + '</workbook>';
+
+    const wbRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        + '</Relationships>';
+
+    const blob = xlsxBuildZip([
+        { name: "[Content_Types].xml", content: contentTypesXml },
+        { name: "_rels/.rels", content: relsXml },
+        { name: "xl/workbook.xml", content: workbookXml },
+        { name: "xl/_rels/workbook.xml.rels", content: wbRelsXml },
+        { name: "xl/styles.xml", content: stylesXml },
+        { name: "xl/worksheets/sheet1.xml", content: worksheetXml }
+    ]);
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -8269,61 +8627,153 @@ function downloadCsv(filename, headers, rows) {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
 }
 
 const exportPatientsBtn = document.getElementById("export-patients-csv");
 if (exportPatientsBtn) {
     exportPatientsBtn.addEventListener("click", function () {
+        const clinic = getClinicDisplayName();
         const rows = patients.map(function (p) {
-            return [p.id, p.name, p.phone || "", p.age, p.weight, heightToCm(p.height), bmi(p).toFixed(1), category(bmi(p))];
+            return [p.id, p.name, p.phone || "", Number(p.age), Number(p.weight), Number(heightToCm(p.height)), Number(bmi(p).toFixed(1)), category(bmi(p))];
         });
-        downloadCsv("health-hub-patients.csv", ["ID", "Name", "Phone", "Age", "Weight (Kg)", "Height (cm)", "BMI", "Category"], rows);
+        downloadProfessionalExcel({
+            filename: clinic.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-patients.xlsx",
+            sheetName: "Patients",
+            title: clinic + " — Patients Directory Report",
+            subtitle: "Generated on " + new Date().toLocaleString() + "  ·  Total Patients: " + rows.length,
+            columns: [
+                { header: "Patient ID", type: "id", minWidth: 12 },
+                { header: "Full Name", type: "text", minWidth: 24 },
+                { header: "Phone Number", type: "phone", minWidth: 18 },
+                { header: "Age (yrs)", type: "number", minWidth: 11 },
+                { header: "Weight (Kg)", type: "number", minWidth: 13 },
+                { header: "Height (cm)", type: "number", minWidth: 13 },
+                { header: "BMI", type: "bmi", minWidth: 10 },
+                { header: "BMI Category", type: "status", minWidth: 16 }
+            ],
+            rows: rows,
+            totalsRow: {
+                0: { text: "Summary" },
+                1: { text: rows.length + " Patients" },
+                3: { formula: "AVERAGE" },
+                4: { formula: "AVERAGE" },
+                5: { formula: "AVERAGE" },
+                6: { formula: "AVERAGE" }
+            }
+        });
     });
 }
 
 const exportApptsBtn = document.getElementById("export-appts-csv");
 if (exportApptsBtn) {
     exportApptsBtn.addEventListener("click", function () {
+        const clinic = getClinicDisplayName();
+        let totalPaid = 0;
+        let totalRem = 0;
         const rows = appointments.map(function (a) {
             const p = findById(patients, a.patient_id);
             const d = findById(doctors, a.doctor_id);
             const loc = findLocation(a.location_id);
+            const isCancelled = (a.status || "Scheduled") === "Cancelled";
+            const paid = getApptPaidAmount(a);
+            const rem = getApptRemaining(a);
+            totalPaid += paid;
+            totalRem += rem;
             return [
-                a.id, a.date, format12Hour(a.appt_time), loc ? loc.name : "",
+                "#" + a.id, a.date, format12Hour(a.appt_time), loc ? loc.name : "Main Clinic",
                 p ? p.name : a.patient_id, p ? (p.phone || "") : "",
-                d ? d.name : a.doctor_id, a.reason || "", a.status || "Scheduled",
-                a.diagnosis || "", a.prescription || "", a.report || "", a.followup_date || "",
-                a.payment_method || "", getApptTotalFee(a), getApptPaidAmount(a), getApptRemaining(a), a.payment_status || ""
+                d ? ("Dr. " + d.name) : a.doctor_id, a.reason || "—", a.status || "Scheduled",
+                a.diagnosis || "—", a.prescription || "—", a.followup_date || "—",
+                a.payment_method || "Visa", getApptTotalFee(a), paid, rem,
+                isCancelled ? "Refunded" : (a.payment_status || "Pending")
             ];
         });
-        downloadCsv(
-            "health-hub-appointments.csv",
-            ["#", "Date", "Time", "Branch", "Patient", "Patient Phone", "Doctor", "Reason", "Status", "Diagnosis", "Prescription", "Report", "Follow-Up", "Method", "Total Fee", "Paid", "Remaining", "Payment Status"],
-            rows
-        );
+        downloadProfessionalExcel({
+            filename: clinic.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-appointments.xlsx",
+            sheetName: "Appointments",
+            title: clinic + " — Appointments & Clinical Schedule",
+            subtitle: "Generated on " + new Date().toLocaleString() + "  ·  Appointments: " + rows.length + "  ·  Collected: " + formatFee(totalPaid) + "  ·  Due: " + formatFee(totalRem),
+            columns: [
+                { header: "Appt #", type: "id", minWidth: 10 },
+                { header: "Date", type: "center", minWidth: 13 },
+                { header: "Time", type: "center", minWidth: 12 },
+                { header: "Clinic Branch", type: "text", minWidth: 18 },
+                { header: "Patient Name", type: "text", minWidth: 22 },
+                { header: "Patient Phone", type: "phone", minWidth: 17 },
+                { header: "Doctor", type: "text", minWidth: 20 },
+                { header: "Reason", type: "text", minWidth: 18 },
+                { header: "Visit Status", type: "status", minWidth: 14 },
+                { header: "Diagnosis", type: "text", minWidth: 20 },
+                { header: "Prescription / Rx", type: "text", minWidth: 24 },
+                { header: "Follow-Up", type: "center", minWidth: 13 },
+                { header: "Pay Method", type: "center", minWidth: 14 },
+                { header: "Total Fee", type: "currency", minWidth: 14 },
+                { header: "Paid Amount", type: "currency", minWidth: 14 },
+                { header: "Remaining Due", type: "currency", minWidth: 15 },
+                { header: "Payment Status", type: "status", minWidth: 16 }
+            ],
+            rows: rows,
+            totalsRow: {
+                0: { text: "TOTALS" },
+                1: { text: rows.length + " Visits" },
+                13: { formula: "SUM" },
+                14: { formula: "SUM" },
+                15: { formula: "SUM" }
+            }
+        });
     });
 }
 
 const exportPaymentsBtn = document.getElementById("export-payments-csv");
 if (exportPaymentsBtn) {
     exportPaymentsBtn.addEventListener("click", function () {
+        const clinic = getClinicDisplayName();
+        let totalPaid = 0;
+        let totalRem = 0;
         const rows = appointments.map(function (a) {
             const p = findById(patients, a.patient_id);
             const d = findById(doctors, a.doctor_id);
             const isCancelled = (a.status || "Scheduled") === "Cancelled";
+            const paid = getApptPaidAmount(a);
+            const rem = getApptRemaining(a);
+            totalPaid += paid;
+            totalRem += rem;
             return [
-                a.id, a.date, p ? p.name : a.patient_id, p ? (p.phone || "") : "",
-                d ? d.name : a.doctor_id, a.payment_plan || "Full", a.payment_method || "Visa",
-                getApptTotalFee(a), getApptPaidAmount(a), getApptRemaining(a),
-                a.payment_ref || "", isCancelled ? "Refunded" : (a.payment_status || "Pending")
+                "#" + a.id, a.date, p ? p.name : a.patient_id, p ? (p.phone || "") : "",
+                d ? ("Dr. " + d.name) : a.doctor_id, a.payment_plan === "Deposit" ? "25% Deposit" : "Full (100%)",
+                a.payment_method || "Visa", getApptTotalFee(a), paid, rem,
+                a.payment_ref || "—", isCancelled ? "Refunded" : (a.payment_status || "Pending")
             ];
         });
-        downloadCsv(
-            "health-hub-payments.csv",
-            ["#", "Date", "Patient", "Phone", "Doctor", "Plan", "Method", "Total (EGP)", "Paid (EGP)", "Remaining (EGP)", "Reference", "Status"],
-            rows
-        );
+        downloadProfessionalExcel({
+            filename: clinic.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-payments.xlsx",
+            sheetName: "Payments",
+            title: clinic + " — Financial & Payments Report",
+            subtitle: "Generated on " + new Date().toLocaleString() + "  ·  Transactions: " + rows.length + "  ·  Collected: " + formatFee(totalPaid) + "  ·  Remaining Due: " + formatFee(totalRem),
+            columns: [
+                { header: "Appt #", type: "id", minWidth: 10 },
+                { header: "Date", type: "center", minWidth: 13 },
+                { header: "Patient Name", type: "text", minWidth: 22 },
+                { header: "Phone Number", type: "phone", minWidth: 17 },
+                { header: "Doctor", type: "text", minWidth: 20 },
+                { header: "Payment Plan", type: "center", minWidth: 15 },
+                { header: "Method", type: "center", minWidth: 15 },
+                { header: "Total Fee", type: "currency", minWidth: 15 },
+                { header: "Paid Amount", type: "currency", minWidth: 15 },
+                { header: "Remaining Due", type: "currency", minWidth: 15 },
+                { header: "Reference / Ref", type: "text", minWidth: 20 },
+                { header: "Payment Status", type: "status", minWidth: 16 }
+            ],
+            rows: rows,
+            totalsRow: {
+                0: { text: "TOTALS" },
+                2: { text: rows.length + " Transactions" },
+                7: { formula: "SUM" },
+                8: { formula: "SUM" },
+                9: { formula: "SUM" }
+            }
+        });
     });
 }
 
