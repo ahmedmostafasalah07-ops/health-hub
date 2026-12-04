@@ -1875,7 +1875,7 @@ document.getElementById("signup-form").addEventListener("submit", async function
         await db.rpc("update_my_patient_phone", { p_phone: patientPhone });
     }
     if (pendingSignupAvatar) {
-        await db.rpc("update_my_avatar", { p_avatar_url: pendingSignupAvatar }).catch(function () {});
+        await safeUpdateMyAvatar(pendingSignupAvatar);
         pendingSignupAvatar = "";
         refreshAvatarPickerUi("su", "", "?");
     }
@@ -1902,7 +1902,7 @@ document.getElementById("setup-form").addEventListener("submit", async function 
         await db.rpc("update_my_patient_phone", { p_phone: patientPhone });
     }
     if (pendingSetupAvatar) {
-        await db.rpc("update_my_avatar", { p_avatar_url: pendingSetupAvatar }).catch(function () {});
+        await safeUpdateMyAvatar(pendingSetupAvatar);
         pendingSetupAvatar = "";
         refreshAvatarPickerUi("st", "", "?");
     }
@@ -1926,6 +1926,14 @@ if (setupLogoutBtn) {
 let pendingSignupAvatar = "";
 let pendingSetupAvatar = "";
 let pendingProfileAvatar = null;
+
+async function safeUpdateMyAvatar(avatarUrl) {
+    try {
+        return await db.rpc("update_my_avatar", { p_avatar_url: avatarUrl });
+    } catch (err) {
+        return { error: err };
+    }
+}
 
 function isSafeAvatarUrl(url) {
     const u = String(url || "").trim();
@@ -2975,7 +2983,16 @@ async function handleSession(session) {
     setHidden("auth-section", true);
 
     if (userChanged || !currentProfile) {
-        await loadUserPortal(currentUser);
+        try {
+            await loadUserPortal(currentUser);
+        } catch (err) {
+            setHidden("auth-header", false);
+            setHidden("auth-section", false);
+            setHidden("setup-section", true);
+            setHidden("pending-section", true);
+            setHidden("app-shell", true);
+            showError("auth-error", (err && err.message) || "Could not load your account. Please refresh and try again.");
+        }
     }
 }
 
@@ -3281,7 +3298,7 @@ async function loadUserPortal(user) {
             let savedAvatar = "";
             try { savedAvatar = localStorage.getItem(pendingKey) || ""; } catch (_e) {}
             if (savedAvatar && !profile.avatar_url) {
-                const avRes = await db.rpc("update_my_avatar", { p_avatar_url: savedAvatar }).catch(function () { return { error: true }; });
+                const avRes = await safeUpdateMyAvatar(savedAvatar);
                 if (avRes && !avRes.error) {
                     profile.avatar_url = savedAvatar;
                     try { localStorage.removeItem(pendingKey); } catch (_e) {}
@@ -3294,7 +3311,7 @@ async function loadUserPortal(user) {
         if (!profile.avatar_url && !userClearedAvatar) {
             const socialAv = getSocialAvatarInfo(user);
             if (socialAv && socialAv.url) {
-                const syncRes = await db.rpc("update_my_avatar", { p_avatar_url: socialAv.url }).catch(function () { return { error: true }; });
+                const syncRes = await safeUpdateMyAvatar(socialAv.url);
                 if (syncRes && !syncRes.error) {
                     profile.avatar_url = socialAv.url;
                 }
