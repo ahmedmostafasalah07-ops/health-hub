@@ -2803,3 +2803,17 @@ html[dir="rtl"] .pay-plan-btn {
     gap: 6px;
     justify-content: center;
 }
+
+@media (max-height: 760px) {
+    .avatar-editor-stage,
+    .avatar-editor-stage canvas {
+        width: 192px;
+        height: 192px;
+    }
+    .avatar-editor-stage {
+        margin-bottom: 10px;
+    }
+    .avatar-editor-hint {
+        margin-bottom: 8px;
+    }
+}

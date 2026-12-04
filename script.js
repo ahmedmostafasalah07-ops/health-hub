@@ -1757,6 +1757,7 @@ document.getElementById("login-form").addEventListener("submit", async function 
         return showError("auth-error", t("errPasswordChars"));
     }
 
+    setActiveLoginMethod("email");
     const { error } = await db.auth.signInWithPassword({ email: email, password: password });
     if (error) showError("auth-error", error.message);
 });
@@ -1769,6 +1770,7 @@ async function signInWithSocialProvider(provider, btnEl) {
     }
     if (btnEl) btnEl.disabled = true;
     try {
+        setPendingOAuthMethod(provider);
         const redirectUrl = window.location.origin + window.location.pathname;
         const oauthOpts = { redirectTo: redirectUrl };
         if (provider === "google") {
@@ -1779,6 +1781,7 @@ async function signInWithSocialProvider(provider, btnEl) {
             options: oauthOpts
         });
         if (error) {
+            clearPendingOAuthMethod();
             const msg = String(error.message || "");
             if (msg.toLowerCase().includes("not enabled") || msg.toLowerCase().includes("unsupported provider")) {
                 showError("auth-error", provider.charAt(0).toUpperCase() + provider.slice(1) + " login is not enabled yet in Supabase (Authentication → Providers).");
@@ -1787,6 +1790,7 @@ async function signInWithSocialProvider(provider, btnEl) {
             }
         }
     } catch (err) {
+        clearPendingOAuthMethod();
         showError("auth-error", (err && err.message) || ("Could not connect to " + provider + "."));
     } finally {
         if (btnEl) btnEl.disabled = false;
@@ -1838,6 +1842,7 @@ document.getElementById("signup-form").addEventListener("submit", async function
     const patientPhone = parsed.phone || "";
 
     isSigningUp = true;
+    setActiveLoginMethod("email");
     const { data, error } = await db.auth.signUp({
         email: email,
         password: password,
@@ -1921,11 +1926,108 @@ if (setupLogoutBtn) {
     });
 }
 
-/* ---------------- OPTIONAL PROFILE PICTURE & INTERACTIVE EDITOR ---------------- */
+/* ---------------- ACTIVE LOGIN METHOD TRACKING & PROFILE PICTURE ENGINE ---------------- */
 
+let activeLoginMethod = "";
 let pendingSignupAvatar = "";
 let pendingSetupAvatar = "";
 let pendingProfileAvatar = null;
+
+function setPendingOAuthMethod(provider) {
+    const clean = String(provider || "").toLowerCase();
+    if (clean !== "google" && clean !== "facebook") return;
+    try {
+        localStorage.setItem("healthhub-pending-oauth-method", JSON.stringify({ provider: clean, ts: Date.now() }));
+    } catch (_e) {}
+}
+
+function clearPendingOAuthMethod() {
+    try { localStorage.removeItem("healthhub-pending-oauth-method"); } catch (_e) {}
+}
+
+function setActiveLoginMethod(method) {
+    const clean = String(method || "").toLowerCase();
+    activeLoginMethod = clean;
+    clearPendingOAuthMethod();
+    try {
+        if (clean) localStorage.setItem("healthhub-login-method", clean);
+        else localStorage.removeItem("healthhub-login-method");
+    } catch (_e) {}
+}
+
+function getStoredLoginMethod() {
+    try { return String(localStorage.getItem("healthhub-login-method") || "").toLowerCase(); } catch (_e) { return ""; }
+}
+
+function parseJwtPayload(token) {
+    try {
+        const parts = String(token || "").split(".");
+        if (parts.length < 2) return null;
+        let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        return JSON.parse(atob(b64));
+    } catch (_e) {
+        return null;
+    }
+}
+
+function resolveSessionLoginMethod(session) {
+    if (!session || !session.user) {
+        setActiveLoginMethod("");
+        return "";
+    }
+
+    // 1. Check JWT amr (Authentication Methods References) from Supabase Auth
+    const jwt = parseJwtPayload(session.access_token);
+    const amr = jwt && Array.isArray(jwt.amr) ? jwt.amr : [];
+    const latestAmr = amr.length > 0 ? String((amr[amr.length - 1] && amr[amr.length - 1].method) || "").toLowerCase() : "";
+
+    if (latestAmr === "password" || latestAmr === "magiclink" || latestAmr === "otp") {
+        setActiveLoginMethod("email");
+        return "email";
+    }
+
+    // 2. Check if we just returned from a Google / Facebook OAuth redirect
+    try {
+        const rawPending = localStorage.getItem("healthhub-pending-oauth-method");
+        if (rawPending) {
+            const parsed = JSON.parse(rawPending);
+            if (parsed && (parsed.provider === "google" || parsed.provider === "facebook") && (Date.now() - (parsed.ts || 0)) < 15 * 60 * 1000) {
+                setActiveLoginMethod(parsed.provider);
+                return parsed.provider;
+            }
+            clearPendingOAuthMethod();
+        }
+    } catch (_e) {}
+
+    // 3. Respect previously tracked login method if still consistent with OAuth/email
+    const stored = getStoredLoginMethod();
+    if (latestAmr === "oauth") {
+        if (stored === "google" || stored === "facebook") {
+            activeLoginMethod = stored;
+            return stored;
+        }
+        const appProv = String((session.user.app_metadata && session.user.app_metadata.provider) || "").toLowerCase();
+        if (appProv === "google" || appProv === "facebook") {
+            setActiveLoginMethod(appProv);
+            return appProv;
+        }
+        return "";
+    }
+
+    if (stored === "email" || stored === "google" || stored === "facebook") {
+        activeLoginMethod = stored;
+        return stored;
+    }
+
+    const fallbackProv = String((session.user.app_metadata && session.user.app_metadata.provider) || "").toLowerCase();
+    if (fallbackProv === "google" || fallbackProv === "facebook") {
+        setActiveLoginMethod(fallbackProv);
+        return fallbackProv;
+    }
+    setActiveLoginMethod("email");
+    return "email";
+}
 
 async function safeUpdateMyAvatar(avatarUrl) {
     try {
@@ -1952,18 +2054,20 @@ function getEffectiveAvatarUrl(profile) {
 
 function getSocialAvatarInfo(user) {
     if (!user) return null;
-    let foundUrl = "";
-    let foundProvider = "";
+    const method = activeLoginMethod || getStoredLoginMethod();
+    // Only allow accessing the profile picture of the exact method used to log in!
+    if (method !== "google" && method !== "facebook") return null;
 
+    let foundUrl = "";
     const identities = Array.isArray(user.identities) ? user.identities : [];
     for (let i = 0; i < identities.length; i++) {
         const idObj = identities[i] || {};
         const prov = String(idObj.provider || "").toLowerCase();
+        if (prov !== method) continue;
         const idData = idObj.identity_data || {};
         const candidate = idData.avatar_url || idData.picture || "";
-        if ((prov === "google" || prov === "facebook") && isSafeAvatarUrl(candidate)) {
+        if (isSafeAvatarUrl(candidate)) {
             foundUrl = String(candidate).trim();
-            foundProvider = prov;
             break;
         }
     }
@@ -1971,23 +2075,19 @@ function getSocialAvatarInfo(user) {
     if (!foundUrl && user.user_metadata) {
         const metaUrl = user.user_metadata.avatar_url || user.user_metadata.picture || "";
         if (isSafeAvatarUrl(metaUrl)) {
-            foundUrl = String(metaUrl).trim();
+            const mLower = String(metaUrl).toLowerCase();
             const appProv = String((user.app_metadata && user.app_metadata.provider) || "").toLowerCase();
-            if (appProv === "google" || appProv === "facebook") {
-                foundProvider = appProv;
-            } else if (foundUrl.toLowerCase().includes("googleusercontent.com")) {
-                foundProvider = "google";
-            } else if (foundUrl.toLowerCase().includes("fbcdn.net") || foundUrl.toLowerCase().includes("facebook.com")) {
-                foundProvider = "facebook";
+            const matchesGoogle = method === "google" && (appProv === "google" || mLower.includes("googleusercontent.com"));
+            const matchesFacebook = method === "facebook" && (appProv === "facebook" || mLower.includes("fbcdn.net") || mLower.includes("facebook.com"));
+            if (matchesGoogle || matchesFacebook) {
+                foundUrl = String(metaUrl).trim();
             }
         }
     }
 
     if (!foundUrl) return null;
-    const label = foundProvider === "google"
-        ? t("useGooglePhotoBtn")
-        : (foundProvider === "facebook" ? t("useFacebookPhotoBtn") : t("useSocialPhotoBtn"));
-    return { url: foundUrl, provider: foundProvider, label: label };
+    const label = method === "google" ? t("useGooglePhotoBtn") : t("useFacebookPhotoBtn");
+    return { url: foundUrl, provider: method, label: label };
 }
 
 function renderAvatarElement(el, name, avatarUrl) {
@@ -2790,6 +2890,7 @@ function clearSavedTabs() {
     });
     localStorage.removeItem("healthhub-offline-state");
     localStorage.removeItem("healthhub-offline-queue");
+    setActiveLoginMethod("");
 }
 
 document.getElementById("pm-logout-btn").addEventListener("click", async function () {
@@ -2927,6 +3028,7 @@ function startPendingApprovalWatch(userId) {
 async function handleSession(session) {
     if (isSigningUp) return;
 
+    resolveSessionLoginMethod(session);
     const user = session ? session.user : null;
     const userChanged = (user ? user.id : null) !== (currentUser ? currentUser.id : null);
     currentUser = user;
