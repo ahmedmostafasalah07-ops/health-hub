@@ -291,8 +291,7 @@ const I18N = {
         cancelledRefundedSummary: "Cancelled — Money Refunded",
         orContinueWith: "Or continue with",
         continueWithGoogle: "Continue with Google",
-        continueWithFacebook: "Continue with Facebook",
-        continueWithApple: "Continue with Apple"
+        continueWithFacebook: "Continue with Facebook"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -502,8 +501,7 @@ const I18N = {
         cancelledRefundedSummary: "تم الإلغاء واسترداد المبلغ",
         orContinueWith: "أو المتابعة باستخدام",
         continueWithGoogle: "المتابعة باستخدام Google",
-        continueWithFacebook: "المتابعة باستخدام Facebook",
-        continueWithApple: "المتابعة باستخدام Apple"
+        continueWithFacebook: "المتابعة باستخدام Facebook"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -1740,11 +1738,13 @@ async function signInWithSocialProvider(provider, btnEl) {
     if (btnEl) btnEl.disabled = true;
     try {
         const redirectUrl = window.location.origin + window.location.pathname;
+        const oauthOpts = { redirectTo: redirectUrl };
+        if (provider === "google") {
+            oauthOpts.queryParams = { prompt: "select_account" };
+        }
         const { error } = await db.auth.signInWithOAuth({
             provider: provider,
-            options: {
-                redirectTo: redirectUrl
-            }
+            options: oauthOpts
         });
         if (error) {
             const msg = String(error.message || "");
@@ -2607,6 +2607,11 @@ async function loadUserPortal(user) {
     }
 
     if (error) {
+        setHidden("auth-header", false);
+        setHidden("auth-section", false);
+        setHidden("setup-section", true);
+        setHidden("pending-section", true);
+        setHidden("app-shell", true);
         showError("auth-error", error.message || String(error));
         return;
     }

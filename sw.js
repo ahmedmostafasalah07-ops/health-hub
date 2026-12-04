@@ -1,9 +1,9 @@
-const CACHE_NAME = "health-hub-offline-v32";
+const CACHE_NAME = "health-hub-offline-v33";
 const APP_SHELL = [
     "./",
     "./index.html",
-    "./style.css?v=32",
-    "./script.js?v=32",
+    "./style.css?v=33",
+    "./script.js?v=33",
     "./manifest.json",
     "./icon-192.png",
     "./icon-512.png",
@@ -67,6 +67,11 @@ self.addEventListener("fetch", function (event) {
                 return cached || netFetch;
             })
         );
+        return;
+    }
+
+    // Never intercept OAuth callback redirects (?code=... or ?error=...)
+    if (url.searchParams.has("code") || url.searchParams.has("error") || url.searchParams.has("error_description")) {
         return;
     }
 

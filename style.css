@@ -2390,7 +2390,7 @@ html[dir="rtl"] .pay-method-tile {
     gap: 8px;
 }
 
-/* ---------------- SOCIAL OAUTH LOGIN BUTTONS (GOOGLE, FACEBOOK, APPLE) ---------------- */
+/* ---------------- SOCIAL OAUTH LOGIN BUTTONS (GOOGLE & FACEBOOK) ---------------- */
 
 .oauth-buttons {
     display: flex;
