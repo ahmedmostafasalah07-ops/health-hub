@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=33">
+    <link rel="stylesheet" href="style.css?v=34">
 </head>
 <body data-bg="auth">
 
@@ -109,6 +109,18 @@
                 <span data-rule="len">8+</span>
             </div>
 
+            <div class="avatar-picker-row">
+                <div id="su-avatar-preview" class="avatar avatar-picker-preview">?</div>
+                <div class="avatar-picker-meta">
+                    <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
+                    <div class="avatar-picker-actions">
+                        <button type="button" id="su-avatar-pick" class="cancel small-btn" data-i18n="choosePhotoBtn">Choose Photo</button>
+                        <button type="button" id="su-avatar-remove" class="cancel small-btn" hidden data-i18n="removePhotoBtn">Remove</button>
+                    </div>
+                    <input type="file" id="su-avatar-file" accept="image/*" hidden>
+                </div>
+            </div>
+
             <input id="su-name" placeholder="Full Name" data-i18n-placeholder="fullName" required>
 
             <!-- Patient-specific fields -->
@@ -151,6 +163,17 @@
                 <button type="button" data-role="patient" class="active" data-i18n="rolePatient">Patient</button>
                 <button type="button" data-role="doctor" data-i18n="roleDoctor">Doctor</button>
                 <button type="button" data-role="admin" data-i18n="roleAdmin">Admin</button>
+            </div>
+            <div class="avatar-picker-row">
+                <div id="st-avatar-preview" class="avatar avatar-picker-preview">?</div>
+                <div class="avatar-picker-meta">
+                    <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
+                    <div class="avatar-picker-actions">
+                        <button type="button" id="st-avatar-pick" class="cancel small-btn" data-i18n="choosePhotoBtn">Choose Photo</button>
+                        <button type="button" id="st-avatar-remove" class="cancel small-btn" hidden data-i18n="removePhotoBtn">Remove</button>
+                    </div>
+                    <input type="file" id="st-avatar-file" accept="image/*" hidden>
+                </div>
             </div>
             <input id="st-name" placeholder="Full Name" data-i18n-placeholder="fullName" required>
 
@@ -1190,6 +1213,17 @@
             <form id="pm-edit-form" class="modal-form" hidden>
                 <div class="form-group-card">
                     <div class="form-group-title" data-i18n="basicInfo">Basic Information</div>
+                    <div class="avatar-picker-row">
+                        <div id="pm-avatar-preview" class="avatar avatar-picker-preview">U</div>
+                        <div class="avatar-picker-meta">
+                            <span class="avatar-picker-label" data-i18n="profilePictureOptional">Profile Picture (Optional)</span>
+                            <div class="avatar-picker-actions">
+                                <button type="button" id="pm-avatar-pick" class="cancel small-btn" data-i18n="uploadPhotoBtn">Upload Photo</button>
+                                <button type="button" id="pm-avatar-remove" class="cancel small-btn" hidden data-i18n="removePhotoBtn">Remove</button>
+                            </div>
+                            <input type="file" id="pm-avatar-file" accept="image/*" hidden>
+                        </div>
+                    </div>
                     <div class="field-item">
                         <label class="field-label" for="pm-name" data-i18n="fullName">Full Name</label>
                         <input id="pm-name" placeholder="Enter your full name" data-i18n-placeholder="enterFullName" required>
@@ -1588,6 +1622,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=33"></script>
+    <script src="script.js?v=34"></script>
 </body>
 </html>

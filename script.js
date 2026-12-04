@@ -291,7 +291,12 @@ const I18N = {
         cancelledRefundedSummary: "Cancelled — Money Refunded",
         orContinueWith: "Or continue with",
         continueWithGoogle: "Continue with Google",
-        continueWithFacebook: "Continue with Facebook"
+        continueWithFacebook: "Continue with Facebook",
+        profilePictureOptional: "Profile Picture (Optional)",
+        choosePhotoBtn: "Choose Photo",
+        uploadPhotoBtn: "Upload Photo",
+        removePhotoBtn: "Remove",
+        errInvalidImage: "Please choose a valid image file (JPG, PNG, or WebP)."
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -501,7 +506,12 @@ const I18N = {
         cancelledRefundedSummary: "تم الإلغاء واسترداد المبلغ",
         orContinueWith: "أو المتابعة باستخدام",
         continueWithGoogle: "المتابعة باستخدام Google",
-        continueWithFacebook: "المتابعة باستخدام Facebook"
+        continueWithFacebook: "المتابعة باستخدام Facebook",
+        profilePictureOptional: "الصورة الشخصية (اختياري)",
+        choosePhotoBtn: "اختيار صورة",
+        uploadPhotoBtn: "رفع صورة",
+        removePhotoBtn: "إزالة",
+        errInvalidImage: "يرجى اختيار ملف صورة صالح (JPG أو PNG أو WebP)."
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -1822,6 +1832,11 @@ document.getElementById("signup-form").addEventListener("submit", async function
 
     if (!data.session) {
         isSigningUp = false;
+        if (pendingSignupAvatar) {
+            try { localStorage.setItem("healthhub-pending-avatar-" + email.toLowerCase(), pendingSignupAvatar); } catch (_e) {}
+            pendingSignupAvatar = "";
+            refreshAvatarPickerUi("su", "", "?");
+        }
         document.getElementById("signup-form").reset();
         showInfo("auth-info", "Account created! Confirm your email, then log in — your details are already saved.");
         return;
@@ -1836,6 +1851,11 @@ document.getElementById("signup-form").addEventListener("submit", async function
 
     if (payload.p_role === "patient" && patientPhone) {
         await db.rpc("update_my_patient_phone", { p_phone: patientPhone });
+    }
+    if (pendingSignupAvatar) {
+        await db.rpc("update_my_avatar", { p_avatar_url: pendingSignupAvatar }).catch(function () {});
+        pendingSignupAvatar = "";
+        refreshAvatarPickerUi("su", "", "?");
     }
 
     db.auth.updateUser({ data: { pending_reg: null, pending_phone: null } });
@@ -1859,6 +1879,11 @@ document.getElementById("setup-form").addEventListener("submit", async function 
     if (payload.p_role === "patient" && patientPhone) {
         await db.rpc("update_my_patient_phone", { p_phone: patientPhone });
     }
+    if (pendingSetupAvatar) {
+        await db.rpc("update_my_avatar", { p_avatar_url: pendingSetupAvatar }).catch(function () {});
+        pendingSetupAvatar = "";
+        refreshAvatarPickerUi("st", "", "?");
+    }
 
     db.auth.updateUser({ data: { pending_reg: null, pending_phone: null } });
     sendWelcomeEmail(currentUser.email, Object.assign({}, payload, { _phone: patientPhone }), reg.data);
@@ -1873,6 +1898,154 @@ if (setupLogoutBtn) {
         await db.auth.signOut();
     });
 }
+
+/* ---------------- OPTIONAL PROFILE PICTURE ENGINE ---------------- */
+
+let pendingSignupAvatar = "";
+let pendingSetupAvatar = "";
+let pendingProfileAvatar = null;
+
+function getEffectiveAvatarUrl(profile) {
+    return (profile && typeof profile.avatar_url === "string") ? profile.avatar_url.trim() : "";
+}
+
+function renderAvatarElement(el, name, avatarUrl) {
+    if (!el) return;
+    const fallback = (String(name || "").trim().charAt(0) || "U").toUpperCase();
+    const url = String(avatarUrl || "").trim();
+    el.innerHTML = "";
+    const urlLower = url.toLowerCase();
+    const isSafeAvatar = urlLower.startsWith("https://")
+        || urlLower.startsWith("data:image/jpeg;base64,")
+        || urlLower.startsWith("data:image/jpg;base64,")
+        || urlLower.startsWith("data:image/png;base64,")
+        || urlLower.startsWith("data:image/webp;base64,");
+    if (url && isSafeAvatar) {
+        const img = document.createElement("img");
+        img.className = "avatar-img";
+        img.alt = name || "Profile picture";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = function () {
+            el.innerHTML = "";
+            el.textContent = fallback;
+        };
+        img.src = url;
+        el.appendChild(img);
+    } else {
+        el.textContent = fallback;
+    }
+}
+
+function refreshAvatarPickerUi(prefix, avatarUrl, fallbackName) {
+    const preview = document.getElementById(prefix + "-avatar-preview");
+    const removeBtn = document.getElementById(prefix + "-avatar-remove");
+    renderAvatarElement(preview, fallbackName, avatarUrl);
+    if (removeBtn) removeBtn.hidden = !avatarUrl;
+}
+
+function processAvatarFile(file) {
+    return new Promise(function (resolve, reject) {
+        if (!file || !file.type || !file.type.startsWith("image/")) {
+            return reject(new Error(t("errInvalidImage")));
+        }
+        if (file.size > 15 * 1024 * 1024) {
+            return reject(new Error("Image is too large (max 15 MB)."));
+        }
+        const reader = new FileReader();
+        reader.onerror = function () { reject(new Error(t("errInvalidImage"))); };
+        reader.onload = function () {
+            const img = new Image();
+            img.onerror = function () { reject(new Error(t("errInvalidImage"))); };
+            img.onload = function () {
+                const size = 256;
+                const canvas = document.createElement("canvas");
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext("2d");
+                const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                const sx = Math.floor(((img.naturalWidth || img.width) - side) / 2);
+                const sy = Math.floor(((img.naturalHeight || img.height) - side) / 2);
+                ctx.fillStyle = "#15A9B5";
+                ctx.fillRect(0, 0, size, size);
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                resolve(canvas.toDataURL("image/jpeg", 0.82));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function wireAvatarPicker(prefix, getUrl, setUrl, getName, errId, onChange) {
+    const pickBtn = document.getElementById(prefix + "-avatar-pick");
+    const removeBtn = document.getElementById(prefix + "-avatar-remove");
+    const fileInput = document.getElementById(prefix + "-avatar-file");
+    const nameInput = document.getElementById(prefix + "-name");
+
+    if (pickBtn && fileInput) {
+        pickBtn.addEventListener("click", function () { fileInput.click(); });
+        fileInput.addEventListener("change", async function () {
+            const file = fileInput.files && fileInput.files[0];
+            fileInput.value = "";
+            if (!file) return;
+            showError(errId, "");
+            try {
+                const dataUrl = await processAvatarFile(file);
+                setUrl(dataUrl);
+                refreshAvatarPickerUi(prefix, dataUrl, getName());
+                if (onChange) onChange(dataUrl);
+            } catch (err) {
+                showError(errId, (err && err.message) || t("errInvalidImage"));
+            }
+        });
+    }
+
+    if (removeBtn) {
+        removeBtn.addEventListener("click", function () {
+            setUrl("");
+            refreshAvatarPickerUi(prefix, "", getName());
+            if (onChange) onChange("");
+        });
+    }
+
+    if (nameInput) {
+        nameInput.addEventListener("input", function () {
+            if (!getUrl()) {
+                refreshAvatarPickerUi(prefix, "", getName());
+            }
+        });
+    }
+}
+
+wireAvatarPicker(
+    "su",
+    function () { return pendingSignupAvatar; },
+    function (v) { pendingSignupAvatar = v; },
+    function () { return (document.getElementById("su-name") && document.getElementById("su-name").value) || "?"; },
+    "auth-error",
+    null
+);
+
+wireAvatarPicker(
+    "st",
+    function () { return pendingSetupAvatar; },
+    function (v) { pendingSetupAvatar = v; },
+    function () { return (document.getElementById("st-name") && document.getElementById("st-name").value) || "?"; },
+    "setup-error",
+    null
+);
+
+wireAvatarPicker(
+    "pm",
+    function () { return pendingProfileAvatar !== null ? pendingProfileAvatar : getEffectiveAvatarUrl(currentProfile); },
+    function (v) { pendingProfileAvatar = v; },
+    function () { return (document.getElementById("pm-name") && document.getElementById("pm-name").value) || (currentProfile && currentProfile.full_name) || "U"; },
+    "pm-error",
+    function (v) {
+        const displayName = (document.getElementById("pm-name") && document.getElementById("pm-name").value) || (currentProfile && currentProfile.full_name) || "U";
+        renderAvatarElement(document.getElementById("pm-big-avatar"), displayName, v);
+    }
+);
 
 /* ---------------- PROFILE MODAL & ADMIN SWITCHER ---------------- */
 
@@ -1963,6 +2136,9 @@ function populateProfileEditForm() {
     if (!currentProfile || !currentUser) return;
     const roleLabel = localizedRoleLabel(currentProfile.role, currentProfile.is_primary_admin);
 
+    pendingProfileAvatar = null;
+    refreshAvatarPickerUi("pm", getEffectiveAvatarUrl(currentProfile), currentProfile.full_name || currentUser.email || "U");
+
     document.getElementById("pm-name").value = currentProfile.full_name || "";
     const emailRead = document.getElementById("pm-email-readonly");
     const roleRead = document.getElementById("pm-role-readonly");
@@ -2005,7 +2181,7 @@ function openProfileModal(initialTab) {
     if (currentProfile.role === "patient" && myPatient) idTag = " · " + myPatient.id;
     else if (currentProfile.role === "doctor" && myDoctor) idTag = " · " + myDoctor.id;
 
-    document.getElementById("pm-big-avatar").textContent = name.charAt(0).toUpperCase();
+    renderAvatarElement(document.getElementById("pm-big-avatar"), name, getEffectiveAvatarUrl(currentProfile));
     document.getElementById("pm-banner-name").textContent = name;
     document.getElementById("pm-banner-badge").textContent = roleLabel + idTag;
     document.getElementById("pm-banner-email").textContent = currentUser.email || "";
@@ -2151,6 +2327,14 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
     if (doctorFeeToSave !== null && myDoctor) {
         await db.rpc("update_my_doctor_fee", { p_fee: doctorFeeToSave });
     }
+    if (pendingProfileAvatar !== null) {
+        const avRes = await db.rpc("update_my_avatar", { p_avatar_url: pendingProfileAvatar });
+        if (avRes.error) {
+            return showError("pm-error", avRes.error.message || "Could not save profile picture. Make sure supabase_profile_picture_upgrade.sql was run in Supabase.");
+        }
+        currentProfile.avatar_url = pendingProfileAvatar;
+        pendingProfileAvatar = null;
+    }
 
     currentProfile.full_name = name;
     updateProfileButton();
@@ -2183,7 +2367,7 @@ function updateProfileButton() {
     if (!currentProfile) return;
     const btn = document.getElementById("profile-btn");
     const name = currentProfile.full_name || currentUser.email || "User";
-    document.getElementById("profile-avatar").textContent = name.charAt(0).toUpperCase();
+    renderAvatarElement(document.getElementById("profile-avatar"), name, getEffectiveAvatarUrl(currentProfile));
     document.getElementById("profile-btn-name").textContent = name;
     btn.hidden = false;
 }
@@ -2643,6 +2827,13 @@ async function loadUserPortal(user) {
         if (stNameEl && !stNameEl.value.trim() && metaName) {
             stNameEl.value = metaName;
         }
+        const metaAvatar = user && user.user_metadata
+            ? (user.user_metadata.avatar_url || user.user_metadata.picture || "")
+            : "";
+        if (!pendingSetupAvatar && metaAvatar) {
+            pendingSetupAvatar = metaAvatar;
+        }
+        refreshAvatarPickerUi("st", pendingSetupAvatar, (stNameEl && stNameEl.value) || metaName || "?");
         setHidden("auth-header", false);
         setHidden("auth-section", true);
         setHidden("setup-section", false);
@@ -2650,6 +2841,19 @@ async function loadUserPortal(user) {
         setHidden("app-shell", true);
         document.body.dataset.bg = "auth";
         return;
+    }
+
+    if (navigator.onLine && user && user.email) {
+        const pendingKey = "healthhub-pending-avatar-" + user.email.toLowerCase();
+        let savedAvatar = "";
+        try { savedAvatar = localStorage.getItem(pendingKey) || ""; } catch (_e) {}
+        if (savedAvatar && !profile.avatar_url) {
+            const avRes = await db.rpc("update_my_avatar", { p_avatar_url: savedAvatar }).catch(function () { return { error: true }; });
+            if (avRes && !avRes.error) {
+                profile.avatar_url = savedAvatar;
+                try { localStorage.removeItem(pendingKey); } catch (_e) {}
+            }
+        }
     }
 
     currentProfile = profile;
