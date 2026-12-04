@@ -3143,10 +3143,25 @@ html[dir="rtl"] .pay-plan-btn {
 .privacy-body {
     max-height: 55vh;
     overflow-y: auto;
-    padding-right: 4px;
+    padding-right: 6px;
     font-size: 13px;
     line-height: 1.55;
     color: var(--text);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+.privacy-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.privacy-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.privacy-body::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 99px;
 }
 
 .privacy-body h4 {

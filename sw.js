@@ -1,9 +1,9 @@
-const CACHE_NAME = "health-hub-offline-v41";
+const CACHE_NAME = "health-hub-offline-v43";
 const APP_SHELL = [
     "./",
     "./index.html",
-    "./style.css?v=41",
-    "./script.js?v=41",
+    "./style.css?v=43",
+    "./script.js?v=43",
     "./manifest.json",
     "./icon-192.png",
     "./icon-512.png",

@@ -8106,10 +8106,10 @@ function printVisitReceipt(a) {
     }, 250);
 }
 
-["rc-close", "rc-done-btn"].forEach(function (id) {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("click", function () { viewingReceiptAppt = null; setHidden("receipt-modal", true); });
-});
+const rcCloseBtn = document.getElementById("rc-close");
+if (rcCloseBtn) {
+    rcCloseBtn.addEventListener("click", function () { viewingReceiptAppt = null; setHidden("receipt-modal", true); });
+}
 const rcPrintBtn = document.getElementById("rc-print-btn");
 if (rcPrintBtn) {
     rcPrintBtn.addEventListener("click", function () { if (viewingReceiptAppt) printVisitReceipt(viewingReceiptAppt); });
@@ -8409,10 +8409,8 @@ if (exportPaymentsBtn) {
     if (openPrivacyBtn) {
         openPrivacyBtn.addEventListener("click", function () { setHidden("privacy-modal", false); });
     }
-    ["pr-close", "pr-ok"].forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener("click", function () { setHidden("privacy-modal", true); });
-    });
+    const prClose = document.getElementById("pr-close");
+    if (prClose) prClose.addEventListener("click", function () { setHidden("privacy-modal", true); });
 
     if (window.location.hash === "#privacy") {
         setHidden("privacy-modal", false);
