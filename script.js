@@ -1837,14 +1837,12 @@ function readRolePayload(prefix, role) {
     }
 
     if (role === "doctor") {
-        const age = num(prefix + "-d-age");
         const spec = document.getElementById(prefix + "-d-spec").value.trim();
         const code = document.getElementById(prefix + "-d-code").value.trim();
-        if (!Number.isInteger(age) || age < 0 || age > 120) return { error: "Age must be a whole number between 0 and 120." };
         if (!spec) return { error: "Specialty cannot be empty." };
         if (!code) return { error: "Doctor Access Code is required." };
         return {
-            rpcPayload: { p_role: "doctor", p_name: name, p_age: age, p_weight: null, p_height: null, p_specialty: spec, p_staff_code: code },
+            rpcPayload: { p_role: "doctor", p_name: name, p_age: 30, p_weight: null, p_height: null, p_specialty: spec, p_staff_code: code },
             phone: ""
         };
     }
@@ -2986,7 +2984,6 @@ function populateProfileEditForm() {
         document.getElementById("pm-p-height").value = heightToCm(myPatient.height);
         updateLiveBmiPreview();
     } else if (isD && myDoctor) {
-        document.getElementById("pm-d-age").value = myDoctor.age;
         document.getElementById("pm-d-spec").value = myDoctor.specialty;
         const feeEl = document.getElementById("pm-d-fee");
         if (feeEl) feeEl.value = myDoctor.consultation_fee != null ? myDoctor.consultation_fee : 300;
@@ -3034,7 +3031,6 @@ function openProfileModal(initialTab) {
         rows.push([t("colBmi"), b.toFixed(1) + " (" + category(b) + ")"]);
     } else if (currentProfile.role === "doctor" && myDoctor) {
         rows.push(["Doctor ID", myDoctor.id]);
-        rows.push([t("colAge"), myDoctor.age + " " + t("unitYrs")]);
         rows.push([t("colSpecialty"), myDoctor.specialty]);
     }
 
@@ -3139,13 +3135,11 @@ document.getElementById("pm-edit-form").addEventListener("submit", async functio
         rpcArgs.p_height = cmToMeters(heightCm);
         patientPhoneToSave = phone;
     } else if (currentProfile.role === "doctor") {
-        const age = num("pm-d-age");
         const spec = document.getElementById("pm-d-spec").value.trim();
         const feeVal = num("pm-d-fee");
-        if (!Number.isInteger(age) || age < 0 || age > 120) return showError("pm-error", "Age must be a whole number between 0 and 120.");
         if (!spec) return showError("pm-error", "Specialty cannot be empty.");
         if (Number.isNaN(feeVal) || feeVal < 0) return showError("pm-error", "Consultation fee must be 0 or greater.");
-        rpcArgs.p_age = age;
+        rpcArgs.p_age = (myDoctor && Number.isInteger(myDoctor.age)) ? myDoctor.age : 30;
         rpcArgs.p_specialty = spec;
         doctorFeeToSave = feeVal;
     }
@@ -6119,7 +6113,6 @@ function openDoctorModal(d) {
         document.getElementById("dm-doctor-title").textContent = "Edit Doctor (" + editingDoctor.id + ")";
         document.getElementById("d-id").value = editingDoctor.id;
         document.getElementById("d-name").value = editingDoctor.name;
-        document.getElementById("d-age").value = editingDoctor.age;
         document.getElementById("d-spec").value = editingDoctor.specialty;
         document.getElementById("d-fee").value = doctorFee(editingDoctor);
         document.getElementById("d-submit-btn").textContent = "Save Changes";
@@ -6287,7 +6280,7 @@ function renderDoctors() {
         : doctors;
 
     if (filtered.length === 0) {
-        addRow(body, ["—", doctorSearchQuery ? "No matching doctors found." : "No doctors yet.", "", "", "", "", ""]);
+        addRow(body, ["—", doctorSearchQuery ? "No matching doctors found." : "No doctors yet.", "", "", "", ""]);
         return;
     }
     filtered.forEach(function (d) {
@@ -6301,7 +6294,7 @@ function renderDoctors() {
         }
         addRow(
             body,
-            [d.id, makeAvatarCell(d.auth_user_id, d.name, d.name), d.age, d.specialty, formatFee(doctorFee(d)), doctorScheduleSummary(d.id)],
+            [d.id, makeAvatarCell(d.auth_user_id, d.name, d.name), d.specialty, formatFee(doctorFee(d)), doctorScheduleSummary(d.id)],
             actions
         );
     });
@@ -6326,20 +6319,19 @@ async function deleteDoctor(d) {
 document.getElementById("doctor-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     const name = document.getElementById("d-name").value.trim();
-    const age = num("d-age");
     const spec = document.getElementById("d-spec").value.trim();
     const fee = num("d-fee");
 
     if (name === "") return showError("d-form-error", "Name cannot be empty.");
-    if (!Number.isInteger(age) || age < 0 || age > 120) return showError("d-form-error", "Age must be a whole number between 0 and 120.");
     if (spec === "") return showError("d-form-error", "Specialty cannot be empty.");
     if (Number.isNaN(fee) || fee < 0) return showError("d-form-error", "Consultation fee must be 0 or greater.");
 
     let result;
     if (editingDoctor) {
-        result = await dbMutate("doctors", "update", { name: name, age: age, specialty: spec, consultation_fee: fee }, "id", editingDoctor.id);
+        const keepAge = Number.isInteger(editingDoctor.age) ? editingDoctor.age : 30;
+        result = await dbMutate("doctors", "update", { name: name, age: keepAge, specialty: spec, consultation_fee: fee }, "id", editingDoctor.id);
     } else {
-        result = await dbMutate("doctors", "insert", { name: name, age: age, specialty: spec, consultation_fee: fee });
+        result = await dbMutate("doctors", "insert", { name: name, age: 30, specialty: spec, consultation_fee: fee });
     }
 
     if (result.error) return showError("d-form-error", result.error.message);
@@ -7682,7 +7674,7 @@ function updateSelectedDoctorPreview(doc) {
     const metaEl = document.getElementById("pb-doctor-preview-meta");
     const feeEl = document.getElementById("pb-doctor-preview-fee");
     if (nameEl) nameEl.textContent = "Dr. " + doc.name;
-    if (metaEl) metaEl.textContent = (doc.specialty || "General") + (doc.age ? " · " + doc.age + "y" : "");
+    if (metaEl) metaEl.textContent = doc.specialty || "General";
     if (feeEl) feeEl.textContent = formatFee(doctorFee(doc));
     card.hidden = false;
 }

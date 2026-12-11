@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=44">
+    <link rel="stylesheet" href="style.css?v=45">
 </head>
 <body data-bg="auth">
 
@@ -139,7 +139,6 @@
 
             <!-- Doctor-specific fields -->
             <div id="su-doctor-fields" class="stack-fields" hidden>
-                <input id="su-d-age" type="number" placeholder="Age" data-i18n-placeholder="age">
                 <input id="su-d-spec" placeholder="Specialty (e.g. Cardiology)" data-i18n-placeholder="specialtyEx">
                 <input id="su-d-code" type="password" placeholder="Doctor Access Code" data-i18n-placeholder="doctorAccessCode">
             </div>
@@ -214,7 +213,6 @@
             </div>
 
             <div id="st-doctor-fields" class="stack-fields" hidden>
-                <input id="st-d-age" type="number" placeholder="Age" data-i18n-placeholder="age">
                 <input id="st-d-spec" placeholder="Specialty" data-i18n-placeholder="specialty">
                 <input id="st-d-code" type="password" placeholder="Doctor Access Code" data-i18n-placeholder="doctorAccessCode">
             </div>
@@ -843,7 +841,7 @@
                 <p id="d-error" class="error"></p>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colAge">Age</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colFee">Fee</th><th data-i18n="colSchedule">Schedule &amp; Locations</th><th></th></tr></thead>
+                        <thead><tr><th data-i18n="colId">ID</th><th data-i18n="colName">Name</th><th data-i18n="colSpecialty">Specialty</th><th data-i18n="colFee">Fee</th><th data-i18n="colSchedule">Schedule &amp; Locations</th><th></th></tr></thead>
                         <tbody id="d-body"></tbody>
                     </table>
                 </div>
@@ -1141,8 +1139,6 @@
                 <input id="d-id" placeholder="Auto ID (e.g. D1)" disabled>
                 <label class="field-label">Full Name</label>
                 <input id="d-name" placeholder="Doctor Name" required>
-                <label class="field-label">Age</label>
-                <input id="d-age" type="number" placeholder="Age" required>
                 <label class="field-label">Specialty</label>
                 <input id="d-spec" placeholder="Specialty (e.g. Cardiology)" required>
                 <label class="field-label" data-i18n="consultationFeeLabel">Consultation Fee (EGP)</label>
@@ -1398,11 +1394,7 @@
 
                 <div id="pm-doctor-fields" class="form-group-card" hidden>
                     <div class="form-group-title" data-i18n="profDetails">Professional Details</div>
-                    <div class="form-grid-3">
-                        <div class="field-item">
-                            <label class="field-label" for="pm-d-age" data-i18n="ageYrs">Age (yrs)</label>
-                            <input id="pm-d-age" type="number" min="0" max="120" placeholder="e.g. 35">
-                        </div>
+                    <div class="form-grid-2">
                         <div class="field-item">
                             <label class="field-label" for="pm-d-spec" data-i18n="specialty">Specialty</label>
                             <input id="pm-d-spec" placeholder="e.g. Cardiology">
@@ -1921,6 +1913,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=44"></script></script></script>
+    <script src="script.js?v=45"></script></script></script>
 </body>
 </html>
