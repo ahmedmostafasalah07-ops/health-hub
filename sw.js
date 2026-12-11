@@ -1,15 +1,15 @@
-const CACHE_NAME = "health-hub-offline-v45";
+const CACHE_NAME = "health-hub-offline-v46";
 const APP_SHELL = [
     "./",
     "./index.html",
-    "./style.css?v=45",
-    "./script.js?v=45",
+    "./style.css?v=46",
+    "./script.js?v=46",
     "./manifest.json",
     "./icon-192.png",
     "./icon-512.png",
     "./apple-touch-icon.png",
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-    "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js",
+    "https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"
 ];
 
 const CACHEABLE_EXTERNAL_HOSTS = [
@@ -58,7 +58,8 @@ self.addEventListener("fetch", function (event) {
         event.respondWith(
             caches.match(req).then(function (cached) {
                 const netFetch = fetch(req).then(function (res) {
-                    if (res && (res.status === 200 || res.type === "opaque")) {
+                    const isCdn = url.hostname === "cdn.jsdelivr.net";
+                    if (res && (res.status === 200 || (!isCdn && res.type === "opaque"))) {
                         const copy = res.clone();
                         caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
                     }

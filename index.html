@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=45">
+    <link rel="stylesheet" href="style.css?v=46">
 </head>
 <body data-bg="auth">
 
@@ -21,7 +21,6 @@
         <span id="offline-banner-text">Offline mode — showing saved data.</span>
     </div>
 
-    <!-- AUTH / LOGGED-OUT HEADER -->
     <header id="auth-header">
         <div class="brand-row auth-brand-bar">
             <div class="brand-identity">
@@ -46,7 +45,6 @@
         </div>
     </header>
 
-    <!-- AUTH SCREEN (LOG IN / CREATE ACCOUNT) -->
     <section id="auth-section" class="auth-card">
         <!-- LOG IN FORM -->
         <form id="login-form" class="stack-form">
@@ -143,7 +141,6 @@
                 <input id="su-d-code" type="password" placeholder="Doctor Access Code" data-i18n-placeholder="doctorAccessCode">
             </div>
 
-            <!-- Admin-specific fields -->
             <div id="su-admin-fields" class="stack-fields" hidden>
                 <input id="su-a-code" type="password" placeholder="Admin Access Code" data-i18n-placeholder="adminAccessCode">
                 <small class="muted" data-i18n="adminApprovalHint">New Admin accounts require approval from the Primary Admin.</small>
@@ -179,7 +176,6 @@
         </div>
     </section>
 
-    <!-- COMPLETE PROFILE (fallback for older accounts) -->
     <section id="setup-section" class="auth-card" hidden>
         <h2 data-i18n="completeProfile">Complete Your Profile</h2>
         <p class="muted" data-i18n="selectRoleFinish">Select your role to finish setting up your account:</p>
@@ -227,7 +223,6 @@
         <p id="setup-error" class="error"></p>
     </section>
 
-    <!-- PENDING ADMIN APPROVAL SCREEN -->
     <section id="pending-section" class="auth-card" hidden>
         <h2 id="pending-title" data-i18n="waitingApproval">Waiting for Primary Admin Approval</h2>
         <p id="pending-msg" class="muted" data-i18n="waitingApprovalMsg">Your Admin access request has been sent to the Primary Admin. You will be able to enter once approved.</p>
@@ -801,7 +796,6 @@
                 </div>
             </section>
 
-            <!-- ========== ADMIN PORTAL ========== -->
             <section id="patients" hidden>
                 <div class="section-head">
                     <div>
@@ -1052,7 +1046,6 @@
                 </div>
             </section>
 
-            <!-- ========== CUSTOMER SERVICE (ALL PORTALS, ADMIN MANAGES NUMBERS) ========== -->
             <section id="customer-service-sec" hidden>
                 <div class="section-head">
                     <div>
@@ -1284,7 +1277,6 @@
         </div>
     </div>
 
-    <!-- Organized Profile Modal (Banner + Overview / Edit Tabs + Admin Switcher) -->
     <div id="profile-modal" class="modal-backdrop" hidden>
         <div class="modal-card profile-modal-card">
             <div class="modal-header">
@@ -1489,7 +1481,6 @@
         </div>
     </div>
 
-    <!-- Admin: Manage Doctor Availability & Locations Modal -->
     <div id="avail-modal" class="modal-backdrop" hidden>
         <div class="modal-card">
             <div class="modal-header">
@@ -1530,7 +1521,6 @@
         </div>
     </div>
 
-    <!-- ADD / EDIT CUSTOMER SERVICE NUMBER MODAL (Admin) -->
     <div id="cs-modal" class="modal-backdrop" hidden>
         <div class="modal-card">
             <div class="modal-header">
@@ -1595,8 +1585,8 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
     <!-- PATIENT: PAY REMAINING BALANCE MODAL -->
     <div id="pay-balance-modal" class="modal-backdrop" hidden>
         <div class="modal-card">
@@ -1706,7 +1696,6 @@
         </div>
     </div>
 
-    <!-- ADMIN: RECORD PAYMENT (CASH / POST-APPOINTMENT COLLECTION) MODAL -->
     <div id="record-payment-modal" class="modal-backdrop" hidden>
         <div class="modal-card">
             <div class="modal-header">
@@ -1806,7 +1795,6 @@
         </div>
     </div>
 
-    <!-- Forgot Password Modal -->
     <div id="forgot-modal" class="modal-backdrop" hidden>
         <div class="modal-card" style="max-width:420px;">
             <div class="modal-header">
@@ -1826,7 +1814,6 @@
         </div>
     </div>
 
-    <!-- Set New Password Modal (triggered on PASSWORD_RECOVERY link return) -->
     <div id="reset-password-modal" class="modal-backdrop" hidden>
         <div class="modal-card" style="max-width:420px;">
             <div class="modal-header">
@@ -1894,7 +1881,6 @@
         </div>
     </div>
 
-    <!-- Required Profile Picture Modal (for Email & Password accounts missing a photo) -->
     <div id="required-avatar-modal" class="modal-backdrop" hidden>
         <div class="modal-card social-prompt-card">
             <div class="modal-header">
@@ -1913,6 +1899,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=45"></script>
+    <script src="script.js?v=46"></script>
 </body>
 </html>
