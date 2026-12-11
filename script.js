@@ -304,6 +304,9 @@ const I18N = {
         orContinueWith: "Or continue with",
         continueWithGoogle: "Continue with Google",
         continueWithFacebook: "Continue with Facebook",
+        orSignUpWith: "Or sign up with",
+        signUpWithGoogle: "Sign up with Google",
+        signUpWithFacebook: "Sign up with Facebook",
         profilePictureOptional: "Profile Picture (Optional)",
         choosePhotoBtn: "Choose Photo",
         uploadPhotoBtn: "Upload Photo",
@@ -354,7 +357,7 @@ const I18N = {
         waConfirmAction: "💬 WhatsApp Confirmation",
         waReminderAction: "⏰ WhatsApp Reminder",
         waBalanceAction: "💳 WhatsApp Balance Notice",
-        profilePictureRequired: "Profile Picture (Required)",
+        profilePictureRequired: "Profile Picture",
         errProfilePicRequired: "Please upload a profile picture (required for email accounts).",
         socialAvatarPromptTitle: "Use Your Social Profile Picture?",
         useThisPhotoBtn: "✓ Yes, Use This Photo",
@@ -572,6 +575,9 @@ const I18N = {
         orContinueWith: "أو المتابعة باستخدام",
         continueWithGoogle: "المتابعة باستخدام Google",
         continueWithFacebook: "المتابعة باستخدام Facebook",
+        orSignUpWith: "أو إنشاء حساب باستخدام",
+        signUpWithGoogle: "إنشاء حساب باستخدام Google",
+        signUpWithFacebook: "إنشاء حساب باستخدام Facebook",
         profilePictureOptional: "الصورة الشخصية (اختياري)",
         choosePhotoBtn: "اختيار صورة",
         uploadPhotoBtn: "رفع صورة",
@@ -622,7 +628,7 @@ const I18N = {
         waConfirmAction: "💬 تأكيد عبر واتساب",
         waReminderAction: "⏰ تذكير عبر واتساب",
         waBalanceAction: "💳 تذكير بالرصيد المتبقي",
-        profilePictureRequired: "الصورة الشخصية (إجباري)",
+        profilePictureRequired: "الصورة الشخصية",
         errProfilePicRequired: "يرجى رفع صورة شخصية (مطلوبة لحسابات البريد الإلكتروني).",
         socialAvatarPromptTitle: "استخدام صورة حسابك؟",
         useThisPhotoBtn: "✓ نعم، استخدم هذه الصورة",
@@ -1907,6 +1913,9 @@ async function signInWithSocialProvider(provider, btnEl) {
 
 document.querySelectorAll(".oauth-btn[data-oauth]").forEach(function (btn) {
     btn.addEventListener("click", function () {
+        if (btn.dataset.oauthMode === "signup" && signupRole) {
+            try { localStorage.setItem("healthhub-pending-signup-role", signupRole); } catch (_e) {}
+        }
         signInWithSocialProvider(btn.dataset.oauth, btn);
     });
 });
@@ -3668,6 +3677,14 @@ async function loadUserPortal(user) {
         if (stNameEl && !stNameEl.value.trim() && metaName) {
             stNameEl.value = metaName;
         }
+        try {
+            const savedSignupRole = localStorage.getItem("healthhub-pending-signup-role");
+            if (savedSignupRole) {
+                localStorage.removeItem("healthhub-pending-signup-role");
+                const roleBtn = document.querySelector('#setup-roles button[data-role="' + savedSignupRole + '"]');
+                if (roleBtn) roleBtn.click();
+            }
+        } catch (_e) {}
         refreshAvatarPickerUi("st", pendingSetupAvatar, (stNameEl && stNameEl.value) || metaName || "?");
         setHidden("auth-header", false);
         setHidden("auth-section", true);
