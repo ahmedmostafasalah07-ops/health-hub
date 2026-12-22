@@ -3217,3 +3217,385 @@ html[dir="rtl"] .pay-plan-btn {
     width: 100%;
     min-height: 42px;
 }
+
+/* ============================================================================
+   3D DEPTH, PERSPECTIVE, GLASS BEVELS & MOTION ENGINE (v47)
+   ============================================================================ */
+
+/* Ambient 3D floating studio light layer behind cards */
+body::after {
+    content: "";
+    position: fixed;
+    inset: -12%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(520px circle at 82% 18%, rgba(var(--accent-rgb), 0.16), transparent 62%),
+        radial-gradient(460px circle at 14% 84%, rgba(56, 189, 248, 0.12), transparent 60%);
+    animation: ambientDepthDrift 16s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+[data-theme="light"] body::after {
+    background:
+        radial-gradient(540px circle at 82% 18%, rgba(var(--accent-rgb), 0.14), transparent 62%),
+        radial-gradient(460px circle at 14% 84%, rgba(14, 165, 233, 0.10), transparent 60%);
+}
+
+@keyframes ambientDepthDrift {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.85;
+    }
+    50% {
+        transform: translate3d(-1.8%, 1.5%, 0) scale(1.04);
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(1.6%, -1.4%, 0) scale(1.02);
+        opacity: 0.9;
+    }
+}
+
+/* 3D Section, Auth Card, Modal & Cascade Entrance Keyframes (end at transform:none to protect fixed popovers) */
+@keyframes sectionEnter3d {
+    0% {
+        opacity: 0;
+        transform: perspective(1100px) translate3d(0, 18px, -24px) rotateX(4.5deg) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes modalPop3d {
+    0% {
+        opacity: 0;
+        transform: perspective(1000px) translate3d(0, 26px, -36px) rotateX(7deg) scale(0.93);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes backdropFadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@keyframes cardCascade3d {
+    0% {
+        opacity: 0;
+        transform: perspective(900px) translate3d(0, 14px, -18px) rotateX(6deg) scale(0.97);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes authFormFlip3d {
+    0% {
+        opacity: 0;
+        transform: perspective(1000px) translate3d(0, 12px, -20px) rotateY(-6deg) scale(0.975);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes barGrow3d {
+    0% {
+        transform: scaleY(0.12);
+        opacity: 0.4;
+    }
+    100% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+/* Trigger 3D perspective entrances */
+.section-enter-3d {
+    animation: sectionEnter3d 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: center top;
+}
+
+.auth-flip-3d {
+    animation: authFormFlip3d 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-backdrop:not([hidden]) {
+    animation: backdropFadeIn 0.22s ease-out both;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.modal-backdrop:not([hidden]) .modal-card {
+    animation: modalPop3d 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: center top;
+}
+
+.section-enter-3d .report-stat,
+.section-enter-3d .dash-card,
+.section-enter-3d .analytics-card,
+.section-enter-3d .cs-card {
+    animation: cardCascade3d 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.section-enter-3d .report-stat:nth-child(2),
+.section-enter-3d .analytics-card:nth-child(2),
+.section-enter-3d .cs-card:nth-child(2) { animation-delay: 0.05s; }
+.section-enter-3d .report-stat:nth-child(3),
+.section-enter-3d .analytics-card:nth-child(3),
+.section-enter-3d .cs-card:nth-child(3) { animation-delay: 0.10s; }
+.section-enter-3d .report-stat:nth-child(4),
+.section-enter-3d .cs-card:nth-child(4) { animation-delay: 0.15s; }
+.section-enter-3d .report-stat:nth-child(5) { animation-delay: 0.20s; }
+.section-enter-3d .report-stat:nth-child(6) { animation-delay: 0.25s; }
+
+/* Physical 3D Layered Elevation, Specular Glass Bevel & Depth Shadows */
+.auth-card,
+.hero-card,
+.dash-card,
+.modal-card,
+.table-wrap,
+.pay-step-card,
+.receipt-sheet {
+    box-shadow:
+        0 18px 42px -12px rgba(0, 0, 0, 0.42),
+        0 6px 16px -6px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+    border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="light"] .auth-card,
+[data-theme="light"] .hero-card,
+[data-theme="light"] .dash-card,
+[data-theme="light"] .modal-card,
+[data-theme="light"] .table-wrap,
+[data-theme="light"] .pay-step-card,
+[data-theme="light"] .receipt-sheet {
+    box-shadow:
+        0 18px 38px -14px rgba(15, 45, 65, 0.18),
+        0 6px 16px -6px rgba(15, 45, 65, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(15, 45, 65, 0.08);
+    border-top-color: rgba(255, 255, 255, 0.95);
+}
+
+/* Interactive 3D Tiltable Cards with Specular Mouse-Glare Overlay */
+.report-stat,
+.hero-card,
+.dash-card,
+.pay-method-tile,
+.pay-plan-btn,
+.doctor-preview-card,
+.analytics-card,
+.cs-card,
+.spotlight-box,
+.auth-card {
+    position: relative;
+    transform-style: preserve-3d;
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease;
+}
+
+.tilt-3d-active {
+    will-change: transform;
+    transition:
+        transform 0.08s linear,
+        box-shadow 0.24s ease,
+        border-color 0.22s ease;
+    box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.48),
+        0 0 24px -4px rgba(var(--accent-rgb), 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+[data-theme="light"] .tilt-3d-active {
+    box-shadow:
+        0 24px 44px -14px rgba(15, 45, 65, 0.24),
+        0 0 22px -4px rgba(var(--accent-rgb), 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.tilt-3d-active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+        280px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.14),
+        rgba(var(--accent-rgb), 0.08) 38%,
+        transparent 72%
+    );
+    z-index: 2;
+}
+
+[data-theme="light"] .tilt-3d-active::after {
+    background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.55),
+        rgba(var(--accent-rgb), 0.10) 40%,
+        transparent 72%
+    );
+}
+
+/* Tactile 3D Push-Buttons & Hover Depth Lift */
+button.accent-btn,
+form button[type="submit"],
+.oauth-btn,
+.auth-switch-btn,
+.slot-btn,
+.time-btn,
+.sidebar-nav button,
+.profile-btn,
+.lang-btn {
+    transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        filter 0.2s ease;
+}
+
+button.accent-btn,
+form button[type="submit"] {
+    box-shadow:
+        0 6px 18px -4px rgba(var(--accent-rgb), 0.45),
+        0 2px 0 rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+button.accent-btn:hover:not(:disabled),
+form button[type="submit"]:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.01);
+    box-shadow:
+        0 12px 26px -5px rgba(var(--accent-rgb), 0.58),
+        0 4px 0 rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    filter: brightness(1.04);
+}
+
+button.accent-btn:active:not(:disabled),
+form button[type="submit"]:active:not(:disabled),
+.oauth-btn:active:not(:disabled),
+.slot-btn:active:not(:disabled),
+.time-btn:active:not(:disabled),
+.lang-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.982);
+    box-shadow:
+        0 2px 8px -2px rgba(var(--accent-rgb), 0.35),
+        inset 0 2px 4px rgba(0, 0, 0, 0.22);
+}
+
+.oauth-btn:hover:not(:disabled),
+.slot-btn:hover:not(:disabled),
+.time-btn:hover:not(:disabled),
+.lang-btn:hover:not(:disabled),
+.profile-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 10px 22px -8px rgba(0, 0, 0, 0.35),
+        0 0 14px -2px rgba(var(--accent-rgb), 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.sidebar-nav button:hover {
+    transform: translateX(4px);
+}
+
+[dir="rtl"] .sidebar-nav button:hover {
+    transform: translateX(-4px);
+}
+
+.sidebar-nav button.active {
+    box-shadow:
+        0 8px 22px -4px rgba(var(--accent-rgb), 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* 3D Brand Logo, Avatars, Tables & Chart Bars */
+.brand-logo {
+    box-shadow:
+        0 8px 20px -4px rgba(var(--accent-rgb), 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.brand-home-link:hover .brand-logo {
+    transform: perspective(400px) rotateY(-12deg) rotateX(6deg) scale(1.06);
+    box-shadow: 0 12px 26px -4px rgba(var(--accent-rgb), 0.6);
+}
+
+.avatar {
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.profile-btn:hover .avatar,
+.avatar-edit-wrap:hover .avatar {
+    transform: scale(1.07);
+    box-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.42);
+}
+
+.report-stat {
+    box-shadow:
+        0 10px 24px -10px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="light"] .report-stat {
+    box-shadow:
+        0 10px 22px -10px rgba(15, 45, 65, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.vbar-fill {
+    transform-origin: bottom center;
+    animation: barGrow3d 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 -4px 14px rgba(var(--accent-rgb), 0.35);
+}
+
+.hbar-fill {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+/* Smooth 3D Table Row Hover */
+tbody tr {
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+/* Respect Reduced Motion Accessibility Setting */
+@media (prefers-reduced-motion: reduce) {
+    body::after,
+    .section-enter-3d,
+    .auth-flip-3d,
+    .modal-backdrop:not([hidden]),
+    .modal-backdrop:not([hidden]) .modal-card,
+    .section-enter-3d .report-stat,
+    .section-enter-3d .dash-card,
+    .section-enter-3d .analytics-card,
+    .section-enter-3d .cs-card,
+    .vbar-fill {
+        animation: none !important;
+        transition: none !important;
+    }
+    .tilt-3d-active {
+        transform: none !important;
+    }
+}

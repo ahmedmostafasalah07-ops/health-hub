@@ -3235,9 +3235,16 @@ function buildNav(tabs) {
 
 function showSection(sectionId, bgKey) {
     closeRowMenu();
-    document.querySelectorAll("#app-main section").forEach(function (s) { s.hidden = true; });
+    document.querySelectorAll("#app-main section").forEach(function (s) {
+        s.hidden = true;
+        s.classList.remove("section-enter-3d");
+    });
     const target = document.getElementById(sectionId);
-    if (target) target.hidden = false;
+    if (target) {
+        target.hidden = false;
+        void target.offsetWidth;
+        target.classList.add("section-enter-3d");
+    }
     document.body.dataset.bg = bgKey || "auth";
     const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "");
     if (viewRole && sectionId) {
@@ -8874,6 +8881,93 @@ if (exportPaymentsBtn) {
     if (window.location.hash === "#privacy") {
         setHidden("privacy-modal", false);
     }
+})();
+
+/* ---------------- INTERACTIVE 3D TILT, SPECULAR GLARE & AUTH TRANSITIONS (v47) ---------------- */
+
+(function init3DMotionEngine() {
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isFinePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    // 3D Auth form flip transition when toggling Login <-> Create Account
+    function animateAuthForm(formId) {
+        const form = document.getElementById(formId);
+        if (!form || prefersReduced) return;
+        form.classList.remove("auth-flip-3d");
+        void form.offsetWidth;
+        form.classList.add("auth-flip-3d");
+    }
+    const tabSu = document.getElementById("tab-signup");
+    const tabLi = document.getElementById("tab-login");
+    if (tabSu) tabSu.addEventListener("click", function () { animateAuthForm("signup-form"); });
+    if (tabLi) tabLi.addEventListener("click", function () { animateAuthForm("login-form"); });
+
+    if (prefersReduced || !isFinePointer) return;
+
+    const TILT_SELECTOR = ".report-stat, .hero-card, .dash-card, .pay-method-tile, .pay-plan-btn, .doctor-preview-card, .analytics-card, .cs-card, .spotlight-box";
+    let activeCard = null;
+    let rafId = 0;
+    let lastEvent = null;
+
+    function clearTilt(card) {
+        if (!card) return;
+        card.classList.remove("tilt-3d-active");
+        card.style.transform = "";
+        card.style.removeProperty("--mx");
+        card.style.removeProperty("--my");
+    }
+
+    function applyTiltFrame() {
+        rafId = 0;
+        if (!activeCard || !lastEvent) return;
+        const rect = activeCard.getBoundingClientRect();
+        if (rect.width < 40 || rect.height < 30) return;
+
+        const x = Math.max(0, Math.min(rect.width, lastEvent.clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, lastEvent.clientY - rect.top));
+        const px = (x / rect.width) - 0.5;
+        const py = (y / rect.height) - 0.5;
+
+        // Subtle, executive 3D angle (larger cards tilt gently, small tiles tilt slightly more)
+        const maxDeg = rect.width > 420 ? 3.2 : 6.5;
+        const rotY = (px * maxDeg * 2).toFixed(2);
+        const rotX = (-py * maxDeg * 2).toFixed(2);
+        const lift = rect.width > 420 ? 4 : 6;
+
+        activeCard.style.setProperty("--mx", Math.round((x / rect.width) * 100) + "%");
+        activeCard.style.setProperty("--my", Math.round((y / rect.height) * 100) + "%");
+        activeCard.style.transform = "perspective(950px) rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) translate3d(0, -" + lift + "px, 8px)";
+    }
+
+    document.addEventListener("pointermove", function (ev) {
+        let target = ev.target && ev.target.closest ? ev.target.closest(TILT_SELECTOR) : null;
+        if (target && target.querySelector("form, input, textarea, select")) {
+            target = null;
+        }
+        if (target !== activeCard) {
+            clearTilt(activeCard);
+            activeCard = target;
+            if (activeCard) activeCard.classList.add("tilt-3d-active");
+        }
+        if (activeCard) {
+            lastEvent = ev;
+            if (!rafId) rafId = window.requestAnimationFrame(applyTiltFrame);
+        }
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", function () {
+        if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
+        clearTilt(activeCard);
+        activeCard = null;
+        lastEvent = null;
+    });
+
+    window.addEventListener("scroll", function () {
+        if (activeCard) {
+            clearTilt(activeCard);
+            activeCard = null;
+        }
+    }, { passive: true });
 })();
 
 /* ---------------- STARTUP ---------------- */
