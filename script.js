@@ -8883,7 +8883,7 @@ if (exportPaymentsBtn) {
     }
 })();
 
-/* ---------------- INTERACTIVE 3D TILT, SPECULAR GLARE & AUTH TRANSITIONS (v47) ---------------- */
+/* ---------------- INTERACTIVE 3D TILT, SPATIAL PARALLAX & RIPPLES (v48) ---------------- */
 
 (function init3DMotionEngine() {
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -8902,12 +8902,37 @@ if (exportPaymentsBtn) {
     if (tabSu) tabSu.addEventListener("click", function () { animateAuthForm("signup-form"); });
     if (tabLi) tabLi.addEventListener("click", function () { animateAuthForm("login-form"); });
 
-    if (prefersReduced || !isFinePointer) return;
+    if (prefersReduced) return;
 
-    const TILT_SELECTOR = ".report-stat, .hero-card, .dash-card, .pay-method-tile, .pay-plan-btn, .doctor-preview-card, .analytics-card, .cs-card, .spotlight-box";
+    // Tactile 3D click ripple on buttons (works on BOTH Desktop & Mobile!)
+    document.addEventListener("pointerdown", function (ev) {
+        const btn = ev.target && ev.target.closest
+            ? ev.target.closest("button.accent-btn, form button[type='submit'], .oauth-btn, .auth-switch-btn, .slot-btn, .time-btn")
+            : null;
+        if (!btn || btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        const rip = document.createElement("span");
+        rip.className = "ripple-3d";
+        rip.style.left = (ev.clientX - rect.left) + "px";
+        rip.style.top = (ev.clientY - rect.top) + "px";
+        btn.appendChild(rip);
+        setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 580);
+    }, { passive: true });
+
+    if (!isFinePointer) return;
+
+    const TILT_SELECTOR = ".auth-card, .report-stat, .hero-card, .dash-card, .pay-method-tile, .pay-plan-btn, .doctor-preview-card, .analytics-card, .cs-card, .spotlight-box";
     let activeCard = null;
     let rafId = 0;
     let lastEvent = null;
+
+    function isInputFocusedInside(card) {
+        if (!card) return false;
+        const ae = document.activeElement;
+        if (!ae || !card.contains(ae)) return false;
+        const tag = (ae.tagName || "").toUpperCase();
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
 
     function clearTilt(card) {
         if (!card) return;
@@ -8915,11 +8940,27 @@ if (exportPaymentsBtn) {
         card.style.transform = "";
         card.style.removeProperty("--mx");
         card.style.removeProperty("--my");
+        card.style.removeProperty("--sx");
+        card.style.removeProperty("--sy");
     }
 
     function applyTiltFrame() {
         rafId = 0;
-        if (!activeCard || !lastEvent) return;
+        if (!lastEvent) return;
+
+        // Spatial 3D background depth parallax following cursor
+        const vw = Math.max(1, window.innerWidth);
+        const vh = Math.max(1, window.innerHeight);
+        const bgX = (((lastEvent.clientX / vw) - 0.5) * -36).toFixed(1);
+        const bgY = (((lastEvent.clientY / vh) - 0.5) * -28).toFixed(1);
+        document.documentElement.style.setProperty("--bg-x", bgX + "px");
+        document.documentElement.style.setProperty("--bg-y", bgY + "px");
+
+        if (!activeCard) return;
+        if (isInputFocusedInside(activeCard)) {
+            clearTilt(activeCard);
+            return;
+        }
         const rect = activeCard.getBoundingClientRect();
         if (rect.width < 40 || rect.height < 30) return;
 
@@ -8928,32 +8969,41 @@ if (exportPaymentsBtn) {
         const px = (x / rect.width) - 0.5;
         const py = (y / rect.height) - 0.5;
 
-        // Subtle, executive 3D angle (larger cards tilt gently, small tiles tilt slightly more)
-        const maxDeg = rect.width > 420 ? 3.2 : 6.5;
+        // Noticeable, weighty 3D perspective angle + dynamic directional shadow
+        const isAuth = activeCard.classList.contains("auth-card");
+        const maxDeg = isAuth ? 6.5 : (rect.width > 420 ? 7.5 : 13.5);
         const rotY = (px * maxDeg * 2).toFixed(2);
         const rotX = (-py * maxDeg * 2).toFixed(2);
-        const lift = rect.width > 420 ? 4 : 6;
+        const lift = isAuth ? 6 : (rect.width > 420 ? 8 : 11);
+        const shadowX = (-px * 24).toFixed(1);
+        const shadowY = (-py * 16).toFixed(1);
 
+        activeCard.classList.add("tilt-3d-active");
         activeCard.style.setProperty("--mx", Math.round((x / rect.width) * 100) + "%");
         activeCard.style.setProperty("--my", Math.round((y / rect.height) * 100) + "%");
-        activeCard.style.transform = "perspective(950px) rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) translate3d(0, -" + lift + "px, 8px)";
+        activeCard.style.setProperty("--sx", shadowX + "px");
+        activeCard.style.setProperty("--sy", shadowY + "px");
+        activeCard.style.transform = "perspective(850px) rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) translate3d(0, -" + lift + "px, 18px) scale(1.015)";
     }
 
     document.addEventListener("pointermove", function (ev) {
         let target = ev.target && ev.target.closest ? ev.target.closest(TILT_SELECTOR) : null;
-        if (target && target.querySelector("form, input, textarea, select")) {
+        if (target && !target.classList.contains("auth-card") && target.querySelector("form")) {
             target = null;
         }
         if (target !== activeCard) {
             clearTilt(activeCard);
             activeCard = target;
-            if (activeCard) activeCard.classList.add("tilt-3d-active");
         }
-        if (activeCard) {
-            lastEvent = ev;
-            if (!rafId) rafId = window.requestAnimationFrame(applyTiltFrame);
-        }
+        lastEvent = ev;
+        if (!rafId) rafId = window.requestAnimationFrame(applyTiltFrame);
     }, { passive: true });
+
+    document.addEventListener("focusin", function () {
+        if (activeCard && isInputFocusedInside(activeCard)) {
+            clearTilt(activeCard);
+        }
+    });
 
     document.addEventListener("pointerleave", function () {
         if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }

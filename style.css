@@ -3219,49 +3219,55 @@ html[dir="rtl"] .pay-plan-btn {
 }
 
 /* ============================================================================
-   3D DEPTH, PERSPECTIVE, GLASS BEVELS & MOTION ENGINE (v47)
+   3D DEPTH, SPATIAL PARALLAX, EXTRUDED GLASS & SPRING MOTION ENGINE (v48)
    ============================================================================ */
 
-/* Ambient 3D floating studio light layer behind cards */
+/* Spatial 3D Mouse-Parallax Ambient Depth Lights Behind Glass Cards */
 body::after {
     content: "";
     position: fixed;
-    inset: -12%;
+    inset: -14%;
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(520px circle at 82% 18%, rgba(var(--accent-rgb), 0.16), transparent 62%),
-        radial-gradient(460px circle at 14% 84%, rgba(56, 189, 248, 0.12), transparent 60%);
-    animation: ambientDepthDrift 16s ease-in-out infinite alternate;
+        radial-gradient(560px circle at calc(78% + var(--bg-x, 0px)) calc(20% + var(--bg-y, 0px)), rgba(var(--accent-rgb), 0.24), transparent 58%),
+        radial-gradient(500px circle at calc(18% - var(--bg-x, 0px)) calc(82% - var(--bg-y, 0px)), rgba(56, 189, 248, 0.18), transparent 56%),
+        radial-gradient(340px circle at calc(50% + var(--bg-x, 0px) * 0.6) calc(48% + var(--bg-y, 0px) * 0.6), rgba(var(--accent-rgb), 0.10), transparent 62%);
+    transition: background-position 0.15s ease-out;
+    animation: ambientDepthDrift 14s ease-in-out infinite alternate;
     will-change: transform, opacity;
 }
 
 [data-theme="light"] body::after {
     background:
-        radial-gradient(540px circle at 82% 18%, rgba(var(--accent-rgb), 0.14), transparent 62%),
-        radial-gradient(460px circle at 14% 84%, rgba(14, 165, 233, 0.10), transparent 60%);
+        radial-gradient(580px circle at calc(78% + var(--bg-x, 0px)) calc(20% + var(--bg-y, 0px)), rgba(var(--accent-rgb), 0.19), transparent 58%),
+        radial-gradient(500px circle at calc(18% - var(--bg-x, 0px)) calc(82% - var(--bg-y, 0px)), rgba(14, 165, 233, 0.14), transparent 56%);
 }
 
 @keyframes ambientDepthDrift {
     0% {
         transform: translate3d(0, 0, 0) scale(1);
-        opacity: 0.85;
+        opacity: 0.9;
     }
     50% {
-        transform: translate3d(-1.8%, 1.5%, 0) scale(1.04);
+        transform: translate3d(-2%, 1.8%, 0) scale(1.05);
         opacity: 1;
     }
     100% {
-        transform: translate3d(1.6%, -1.4%, 0) scale(1.02);
-        opacity: 0.9;
+        transform: translate3d(2%, -1.6%, 0) scale(1.03);
+        opacity: 0.92;
     }
 }
 
-/* 3D Section, Auth Card, Modal & Cascade Entrance Keyframes (end at transform:none to protect fixed popovers) */
+/* Bold 3D Perspective Spring Entrances (end at transform:none to protect fixed popovers) */
 @keyframes sectionEnter3d {
     0% {
         opacity: 0;
-        transform: perspective(1100px) translate3d(0, 18px, -24px) rotateX(4.5deg) scale(0.985);
+        transform: perspective(900px) translate3d(0, 30px, -45px) rotateX(10deg) scale(0.94);
+    }
+    70% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, -3px, 6px) rotateX(-1deg) scale(1.006);
     }
     100% {
         opacity: 1;
@@ -3272,7 +3278,11 @@ body::after {
 @keyframes modalPop3d {
     0% {
         opacity: 0;
-        transform: perspective(1000px) translate3d(0, 26px, -36px) rotateX(7deg) scale(0.93);
+        transform: perspective(900px) translate3d(0, 40px, -60px) rotateX(15deg) scale(0.86);
+    }
+    68% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, -4px, 8px) rotateX(-1.5deg) scale(1.015);
     }
     100% {
         opacity: 1;
@@ -3288,7 +3298,11 @@ body::after {
 @keyframes cardCascade3d {
     0% {
         opacity: 0;
-        transform: perspective(900px) translate3d(0, 14px, -18px) rotateX(6deg) scale(0.97);
+        transform: perspective(800px) translate3d(0, 26px, -40px) rotateX(14deg) scale(0.92);
+    }
+    72% {
+        opacity: 1;
+        transform: perspective(800px) translate3d(0, -2px, 6px) rotateX(-1deg) scale(1.01);
     }
     100% {
         opacity: 1;
@@ -3299,7 +3313,11 @@ body::after {
 @keyframes authFormFlip3d {
     0% {
         opacity: 0;
-        transform: perspective(1000px) translate3d(0, 12px, -20px) rotateY(-6deg) scale(0.975);
+        transform: perspective(900px) translate3d(0, 18px, -45px) rotateY(-22deg) rotateX(6deg) scale(0.92);
+    }
+    70% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, -2px, 8px) rotateY(2.5deg) scale(1.012);
     }
     100% {
         opacity: 1;
@@ -3309,8 +3327,12 @@ body::after {
 
 @keyframes barGrow3d {
     0% {
-        transform: scaleY(0.12);
-        opacity: 0.4;
+        transform: scaleY(0.08);
+        opacity: 0.35;
+    }
+    75% {
+        transform: scaleY(1.04);
+        opacity: 1;
     }
     100% {
         transform: scaleY(1);
@@ -3318,46 +3340,67 @@ body::after {
     }
 }
 
-/* Trigger 3D perspective entrances */
+@keyframes brandFloat3d {
+    0%, 100% {
+        transform: perspective(400px) translateY(0px) rotateY(-4deg) rotateX(3deg);
+    }
+    50% {
+        transform: perspective(400px) translateY(-3px) rotateY(5deg) rotateX(-3deg);
+    }
+}
+
+@keyframes ripple3dOut {
+    0% {
+        transform: translate(-50%, -50%) scale(0.15);
+        opacity: 0.55;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2.6);
+        opacity: 0;
+    }
+}
+
+/* Trigger Bold 3D Perspective Entrances */
 .section-enter-3d {
-    animation: sectionEnter3d 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: sectionEnter3d 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: center top;
 }
 
 .auth-flip-3d {
-    animation: authFormFlip3d 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: authFormFlip3d 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-backdrop:not([hidden]) {
-    animation: backdropFadeIn 0.22s ease-out both;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    animation: backdropFadeIn 0.24s ease-out both;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .modal-backdrop:not([hidden]) .modal-card {
-    animation: modalPop3d 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: modalPop3d 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: center top;
 }
 
 .section-enter-3d .report-stat,
 .section-enter-3d .dash-card,
 .section-enter-3d .analytics-card,
-.section-enter-3d .cs-card {
-    animation: cardCascade3d 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+.section-enter-3d .cs-card,
+.section-enter-3d .hero-card {
+    animation: cardCascade3d 0.54s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .section-enter-3d .report-stat:nth-child(2),
 .section-enter-3d .analytics-card:nth-child(2),
-.section-enter-3d .cs-card:nth-child(2) { animation-delay: 0.05s; }
+.section-enter-3d .cs-card:nth-child(2) { animation-delay: 0.06s; }
 .section-enter-3d .report-stat:nth-child(3),
 .section-enter-3d .analytics-card:nth-child(3),
-.section-enter-3d .cs-card:nth-child(3) { animation-delay: 0.10s; }
+.section-enter-3d .cs-card:nth-child(3) { animation-delay: 0.12s; }
 .section-enter-3d .report-stat:nth-child(4),
-.section-enter-3d .cs-card:nth-child(4) { animation-delay: 0.15s; }
-.section-enter-3d .report-stat:nth-child(5) { animation-delay: 0.20s; }
-.section-enter-3d .report-stat:nth-child(6) { animation-delay: 0.25s; }
+.section-enter-3d .cs-card:nth-child(4) { animation-delay: 0.18s; }
+.section-enter-3d .report-stat:nth-child(5) { animation-delay: 0.24s; }
+.section-enter-3d .report-stat:nth-child(6) { animation-delay: 0.30s; }
 
-/* Physical 3D Layered Elevation, Specular Glass Bevel & Depth Shadows */
+/* Deep Physical 3D Layered Elevation & Thick Glass Bevels */
 .auth-card,
 .hero-card,
 .dash-card,
@@ -3366,11 +3409,12 @@ body::after {
 .pay-step-card,
 .receipt-sheet {
     box-shadow:
-        0 18px 42px -12px rgba(0, 0, 0, 0.42),
-        0 6px 16px -6px rgba(0, 0, 0, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.15),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.22);
-    border-top-color: rgba(255, 255, 255, 0.18);
+        0 26px 56px -14px rgba(0, 0, 0, 0.58),
+        0 10px 24px -8px rgba(0, 0, 0, 0.38),
+        0 4px 0 rgba(0, 0, 0, 0.28),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 [data-theme="light"] .auth-card,
@@ -3381,14 +3425,15 @@ body::after {
 [data-theme="light"] .pay-step-card,
 [data-theme="light"] .receipt-sheet {
     box-shadow:
-        0 18px 38px -14px rgba(15, 45, 65, 0.18),
-        0 6px 16px -6px rgba(15, 45, 65, 0.10),
-        inset 0 1px 0 rgba(255, 255, 255, 0.92),
-        inset 0 -1px 0 rgba(15, 45, 65, 0.08);
-    border-top-color: rgba(255, 255, 255, 0.95);
+        0 24px 48px -14px rgba(15, 45, 65, 0.24),
+        0 10px 20px -8px rgba(15, 45, 65, 0.14),
+        0 4px 0 rgba(15, 45, 65, 0.10),
+        inset 0 2px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -2px 0 rgba(15, 45, 65, 0.09);
+    border-top: 1px solid rgba(255, 255, 255, 0.98);
 }
 
-/* Interactive 3D Tiltable Cards with Specular Mouse-Glare Overlay */
+/* Interactive 3D Tiltable Cards with True Layered Z-Depth Pop-Out & Specular Glare */
 .report-stat,
 .hero-card,
 .dash-card,
@@ -3402,29 +3447,47 @@ body::after {
     position: relative;
     transform-style: preserve-3d;
     transition:
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.22s ease;
+}
+
+/* Inner elements physically float forward along the Z-axis in 3D space! */
+.tilt-3d-active > h2,
+.tilt-3d-active > h3,
+.tilt-3d-active > strong,
+.tilt-3d-active > .avatar,
+.tilt-3d-active > .badge,
+.tilt-3d-active .auth-heading,
+.tilt-3d-active .pay-logo-badge,
+.tilt-3d-active .hero-text,
+.tilt-3d-active .hero-actions,
+.tilt-3d-active .dash-card-head,
+.tilt-3d-active .doctor-preview-info {
+    transform: translateZ(24px);
+    transition: transform 0.22s ease-out;
 }
 
 .tilt-3d-active {
     will-change: transform;
     transition:
-        transform 0.08s linear,
-        box-shadow 0.24s ease,
+        transform 0.07s ease-out,
+        box-shadow 0.22s ease,
         border-color 0.22s ease;
     box-shadow:
-        0 24px 48px -12px rgba(0, 0, 0, 0.48),
-        0 0 24px -4px rgba(var(--accent-rgb), 0.26),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    border-color: rgba(var(--accent-rgb), 0.55);
+        calc(var(--sx, 0px)) calc(24px + var(--sy, 0px)) 52px -10px rgba(0, 0, 0, 0.62),
+        0 0 32px -4px rgba(var(--accent-rgb), 0.38),
+        0 6px 0 rgba(0, 0, 0, 0.28),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.30);
+    border-color: rgba(var(--accent-rgb), 0.72);
 }
 
 [data-theme="light"] .tilt-3d-active {
     box-shadow:
-        0 24px 44px -14px rgba(15, 45, 65, 0.24),
-        0 0 22px -4px rgba(var(--accent-rgb), 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+        calc(var(--sx, 0px)) calc(22px + var(--sy, 0px)) 46px -12px rgba(15, 45, 65, 0.32),
+        0 0 28px -4px rgba(var(--accent-rgb), 0.28),
+        0 6px 0 rgba(15, 45, 65, 0.12),
+        inset 0 2px 0 rgba(255, 255, 255, 0.98);
 }
 
 .tilt-3d-active::after {
@@ -3434,24 +3497,24 @@ body::after {
     border-radius: inherit;
     pointer-events: none;
     background: radial-gradient(
-        280px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(255, 255, 255, 0.14),
-        rgba(var(--accent-rgb), 0.08) 38%,
+        320px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.22),
+        rgba(var(--accent-rgb), 0.14) 36%,
         transparent 72%
     );
-    z-index: 2;
+    z-index: 3;
 }
 
 [data-theme="light"] .tilt-3d-active::after {
     background: radial-gradient(
-        260px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(255, 255, 255, 0.55),
-        rgba(var(--accent-rgb), 0.10) 40%,
+        300px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.72),
+        rgba(var(--accent-rgb), 0.15) 38%,
         transparent 72%
     );
 }
 
-/* Tactile 3D Push-Buttons & Hover Depth Lift */
+/* Chunky Tactile 3D Extruded Push-Buttons + Diagonal Gloss Light Sweep */
 button.accent-btn,
 form button[type="submit"],
 .oauth-btn,
@@ -3461,9 +3524,11 @@ form button[type="submit"],
 .sidebar-nav button,
 .profile-btn,
 .lang-btn {
+    position: relative;
+    overflow: hidden;
     transition:
-        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.22s ease,
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s ease,
         background-color 0.2s ease,
         border-color 0.2s ease,
         filter 0.2s ease;
@@ -3472,110 +3537,190 @@ form button[type="submit"],
 button.accent-btn,
 form button[type="submit"] {
     box-shadow:
-        0 6px 18px -4px rgba(var(--accent-rgb), 0.45),
-        0 2px 0 rgba(0, 0, 0, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        0 5px 0 rgba(6, 62, 70, 0.92),
+        0 12px 26px -4px rgba(var(--accent-rgb), 0.56),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.36);
+    transform: translateY(-1px);
+}
+
+button.accent-btn::before,
+form button[type="submit"]::before,
+.oauth-btn::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -75%;
+    width: 48%;
+    height: 140%;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    transform: skewX(-24deg);
+    transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button.accent-btn:hover:not(:disabled)::before,
+form button[type="submit"]:hover:not(:disabled)::before,
+.oauth-btn:hover:not(:disabled)::before {
+    left: 130%;
 }
 
 button.accent-btn:hover:not(:disabled),
 form button[type="submit"]:hover:not(:disabled) {
-    transform: translateY(-2px) scale(1.01);
+    transform: translateY(-4px) scale(1.015);
     box-shadow:
-        0 12px 26px -5px rgba(var(--accent-rgb), 0.58),
-        0 4px 0 rgba(0, 0, 0, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    filter: brightness(1.04);
+        0 8px 0 rgba(6, 62, 70, 0.92),
+        0 18px 34px -4px rgba(var(--accent-rgb), 0.68),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+    filter: brightness(1.06);
 }
 
 button.accent-btn:active:not(:disabled),
-form button[type="submit"]:active:not(:disabled),
-.oauth-btn:active:not(:disabled),
-.slot-btn:active:not(:disabled),
-.time-btn:active:not(:disabled),
-.lang-btn:active:not(:disabled) {
-    transform: translateY(1px) scale(0.982);
+form button[type="submit"]:active:not(:disabled) {
+    transform: translateY(3px) scale(0.985);
     box-shadow:
-        0 2px 8px -2px rgba(var(--accent-rgb), 0.35),
-        inset 0 2px 4px rgba(0, 0, 0, 0.22);
+        0 1px 0 rgba(6, 62, 70, 0.92),
+        0 3px 10px -2px rgba(var(--accent-rgb), 0.4),
+        inset 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.oauth-btn,
+.auth-switch-btn,
+.slot-btn,
+.time-btn,
+.profile-btn,
+.lang-btn {
+    box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.26),
+        0 8px 18px -6px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="light"] .oauth-btn,
+[data-theme="light"] .auth-switch-btn,
+[data-theme="light"] .slot-btn,
+[data-theme="light"] .time-btn,
+[data-theme="light"] .profile-btn,
+[data-theme="light"] .lang-btn {
+    box-shadow:
+        0 4px 0 rgba(15, 45, 65, 0.12),
+        0 8px 18px -6px rgba(15, 45, 65, 0.14),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
 }
 
 .oauth-btn:hover:not(:disabled),
+.auth-switch-btn:hover:not(:disabled),
 .slot-btn:hover:not(:disabled),
 .time-btn:hover:not(:disabled),
 .lang-btn:hover:not(:disabled),
 .profile-btn:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px) scale(1.01);
     box-shadow:
-        0 10px 22px -8px rgba(0, 0, 0, 0.35),
-        0 0 14px -2px rgba(var(--accent-rgb), 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        0 7px 0 rgba(0, 0, 0, 0.26),
+        0 14px 28px -6px rgba(0, 0, 0, 0.42),
+        0 0 18px -2px rgba(var(--accent-rgb), 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.oauth-btn:active:not(:disabled),
+.auth-switch-btn:active:not(:disabled),
+.slot-btn:active:not(:disabled),
+.time-btn:active:not(:disabled),
+.lang-btn:active:not(:disabled),
+.profile-btn:active {
+    transform: translateY(2px) scale(0.98);
+    box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.26),
+        inset 0 2px 4px rgba(0, 0, 0, 0.22);
 }
 
 .sidebar-nav button:hover {
-    transform: translateX(4px);
+    transform: translateX(6px) scale(1.015);
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
 }
 
 [dir="rtl"] .sidebar-nav button:hover {
-    transform: translateX(-4px);
+    transform: translateX(-6px) scale(1.015);
 }
 
 .sidebar-nav button.active {
     box-shadow:
-        0 8px 22px -4px rgba(var(--accent-rgb), 0.52),
-        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        0 4px 0 rgba(6, 62, 70, 0.85),
+        0 10px 24px -4px rgba(var(--accent-rgb), 0.58),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.30);
 }
 
-/* 3D Brand Logo, Avatars, Tables & Chart Bars */
+/* 3D Click Ripple Pulse */
+.ripple-3d {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.48), rgba(var(--accent-rgb), 0.25) 55%, transparent 72%);
+    animation: ripple3dOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    z-index: 4;
+}
+
+/* 3D Floating Brand Logo, Avatars, Stat Cards & Glossy Chart Bars */
 .brand-logo {
     box-shadow:
-        0 8px 20px -4px rgba(var(--accent-rgb), 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        0 10px 24px -4px rgba(var(--accent-rgb), 0.55),
+        0 3px 0 rgba(6, 62, 70, 0.75),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
+    animation: brandFloat3d 5.5s ease-in-out infinite;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
-.brand-home-link:hover .brand-logo {
-    transform: perspective(400px) rotateY(-12deg) rotateX(6deg) scale(1.06);
-    box-shadow: 0 12px 26px -4px rgba(var(--accent-rgb), 0.6);
+.brand-home-link:hover .brand-logo,
+.brand-identity:hover .brand-logo {
+    animation: none;
+    transform: perspective(400px) rotateY(-18deg) rotateX(10deg) scale(1.1);
+    box-shadow:
+        0 16px 32px -4px rgba(var(--accent-rgb), 0.72),
+        0 5px 0 rgba(6, 62, 70, 0.8);
 }
 
 .avatar {
     box-shadow:
-        0 4px 12px rgba(0, 0, 0, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        0 6px 16px rgba(0, 0, 0, 0.36),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 
 .profile-btn:hover .avatar,
 .avatar-edit-wrap:hover .avatar {
-    transform: scale(1.07);
-    box-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.42);
+    transform: perspective(300px) rotateY(-12deg) scale(1.1);
+    box-shadow: 0 10px 22px rgba(var(--accent-rgb), 0.52);
 }
 
 .report-stat {
     box-shadow:
-        0 10px 24px -10px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        0 14px 28px -10px rgba(0, 0, 0, 0.44),
+        0 4px 0 rgba(0, 0, 0, 0.22),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
 }
 
 [data-theme="light"] .report-stat {
     box-shadow:
-        0 10px 22px -10px rgba(15, 45, 65, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+        0 14px 26px -10px rgba(15, 45, 65, 0.18),
+        0 4px 0 rgba(15, 45, 65, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
 }
 
 .vbar-fill {
     transform-origin: bottom center;
-    animation: barGrow3d 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: barGrow3d 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        0 -4px 14px rgba(var(--accent-rgb), 0.35);
+        inset 0 2px 0 rgba(255, 255, 255, 0.52),
+        0 -6px 18px rgba(var(--accent-rgb), 0.48);
 }
 
 .hbar-fill {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+        0 2px 10px rgba(var(--accent-rgb), 0.3);
 }
 
-/* Smooth 3D Table Row Hover */
 tbody tr {
     transition: background-color 0.18s ease, transform 0.18s ease;
 }
@@ -3583,6 +3728,7 @@ tbody tr {
 /* Respect Reduced Motion Accessibility Setting */
 @media (prefers-reduced-motion: reduce) {
     body::after,
+    .brand-logo,
     .section-enter-3d,
     .auth-flip-3d,
     .modal-backdrop:not([hidden]),
@@ -3591,11 +3737,14 @@ tbody tr {
     .section-enter-3d .dash-card,
     .section-enter-3d .analytics-card,
     .section-enter-3d .cs-card,
-    .vbar-fill {
+    .section-enter-3d .hero-card,
+    .vbar-fill,
+    .ripple-3d {
         animation: none !important;
         transition: none !important;
     }
-    .tilt-3d-active {
+    .tilt-3d-active,
+    .tilt-3d-active > * {
         transform: none !important;
     }
 }
