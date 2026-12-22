@@ -3748,3 +3748,510 @@ tbody tr {
         transform: none !important;
     }
 }
+
+/* ============================================================================
+   NEXT-GEN CLINIC OS: QUEUE, LOBBY TV, 3D ID CARD, PROGRESS CHART, PACKAGES & DEMO (v49)
+   ============================================================================ */
+
+/* Instant Live Demo Top Bar */
+.demo-banner {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 16px;
+    background: linear-gradient(90deg, rgba(11, 44, 82, 0.96), rgba(14, 116, 144, 0.96));
+    border-bottom: 1px solid rgba(56, 225, 238, 0.45);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(10px);
+}
+
+.demo-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.demo-banner-sub {
+    font-size: 13px;
+    color: #E2F4F6;
+    font-weight: 500;
+}
+
+.demo-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.demo-launch-card {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed rgba(var(--accent-rgb), 0.55);
+    background: rgba(var(--accent-rgb), 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+}
+
+.demo-launch-btns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+/* Live Queue & Recall Board */
+.queue-control-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.queue-controls-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.queue-call-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.queue-serving-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.queue-serving-card {
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(16, 185, 129, 0.55);
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(var(--accent-rgb), 0.10));
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.queue-token-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10B981, var(--accent));
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.42);
+}
+
+.queue-board-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.queue-row-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+}
+
+.queue-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.queue-token-pill {
+    min-width: 44px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: rgba(var(--accent-rgb), 0.18);
+    color: var(--accent-pill-text);
+    font-weight: 800;
+    font-size: 13px;
+    text-align: center;
+}
+
+.queue-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.queue-live-card {
+    border-color: rgba(var(--accent-rgb), 0.55);
+    margin-bottom: 16px;
+}
+
+/* Fullscreen Lobby TV Display Overlay */
+.tv-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    background: radial-gradient(circle at 20% 20%, #0D3446, #05131B 65%);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 34px;
+    gap: 22px;
+    overflow-y: auto;
+}
+
+.tv-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 14px;
+}
+
+.tv-clinic-name {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+}
+
+.tv-clock-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.tv-clock {
+    font-size: 28px;
+    font-weight: 800;
+    color: #38E1EE;
+    font-variant-numeric: tabular-nums;
+}
+
+.tv-main {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    flex: 1;
+}
+
+.tv-col {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tv-col-title {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: #9CEAF0;
+}
+
+.tv-cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tv-now-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(21, 169, 181, 0.22));
+    border: 2px solid rgba(56, 225, 238, 0.65);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.tv-now-token {
+    font-size: 46px;
+    font-weight: 900;
+    color: #FFFFFF;
+    min-width: 108px;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgba(16, 185, 129, 0.32);
+}
+
+.tv-waiting-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.tv-wait-chip {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tv-wait-chip strong {
+    font-size: 26px;
+    color: #38E1EE;
+}
+
+/* 3D Metallic Digital Patient Member Card */
+.member-id-card-3d {
+    position: relative;
+    padding: 18px;
+    border-radius: 18px;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #0B2C52 0%, #0E7490 52%, #15A9B5 100%);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.58),
+        0 6px 0 rgba(7, 36, 66, 0.85),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform-style: preserve-3d;
+}
+
+.mc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mc-brand strong {
+    display: block;
+    font-size: 16px;
+    letter-spacing: 0.3px;
+}
+
+.mc-brand small {
+    font-size: 10px;
+    opacity: 0.8;
+    letter-spacing: 1.4px;
+}
+
+.mc-mid {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mc-person {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.mc-person strong {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mc-person small {
+    font-size: 12px;
+    opacity: 0.88;
+}
+
+.mc-med-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.mc-chip {
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.mc-qr-box {
+    width: 78px;
+    height: 78px;
+    padding: 5px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.mc-qr-box svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.mc-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 11px;
+    opacity: 0.92;
+}
+
+/* Health Progress SVG Chart */
+.progress-chart-box {
+    width: 100%;
+    min-height: 150px;
+    margin: 8px 0 10px;
+}
+
+.progress-svg {
+    width: 100%;
+    height: 165px;
+    display: block;
+}
+
+.progress-log-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.progress-pill {
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Multi-Session Packages Grid */
+.packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.pkg-card {
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.pkg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.pkg-head strong {
+    font-size: 15px;
+    color: var(--text);
+}
+
+.pkg-bar-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 99px;
+    background: var(--surface-strong);
+    border: 1px solid var(--line);
+    overflow: hidden;
+}
+
+.pkg-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), #10B981);
+    transition: width 0.35s ease;
+}
+
+.pkg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+}
+
+.receipt-qr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+@media (max-width: 820px) {
+    .queue-controls-row,
+    .tv-main {
+        grid-template-columns: 1fr;
+    }
+    .demo-launch-btns {
+        grid-template-columns: 1fr;
+    }
+    .tv-overlay {
+        padding: 16px;
+    }
+}

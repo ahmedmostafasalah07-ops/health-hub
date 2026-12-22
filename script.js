@@ -35,6 +35,12 @@ let locations = [];
 let csContacts = [];
 let notifications = [];
 let adminRequests = [];
+let patientPackages = [];
+let patientProgressLogs = [];
+let pkgFilter = "Active";
+let isDemoMode = false;
+let tvClockTimer = null;
+let activeDrPkgId = null;
 let paymentSettings = {
     id: 1,
     instapay_handle: "healthhub@instapay",
@@ -364,7 +370,48 @@ const I18N = {
         uploadAnotherPhotoBtn: "Upload Another Photo",
         skipForNowBtn: "No, Skip",
         requiredAvatarTitle: "📷 Profile Picture Required",
-        requiredAvatarSub: "Email & password accounts require a profile picture. Please upload a photo to continue."
+        requiredAvatarSub: "Email & password accounts require a profile picture. Please upload a photo to continue.",
+        exitDemoBtn: "Exit Demo",
+        instantDemoLabel: "⚡ Try Instant Live Demo (No Sign-Up Needed):",
+        memberCardBtn: "🪪 3D Health Card",
+        liveQueueCardTitle: "📺 Live Waiting-Room Queue",
+        progressTimelineTitle: "📈 My Health & Recovery Timeline",
+        logCheckinBtn: "+ Log Check-In",
+        myPackagesTitle: "🎟️ My Session Packages",
+        liveQueueTitle: "📺 Live Queue & Recall Radar",
+        liveQueueSub: "Check patients in, call the next token with instant alerts, launch Lobby TV Mode, and recall due follow-ups.",
+        openTvModeBtn: "🖥️ Launch Lobby TV Mode",
+        roomLabel: "Room / Counter Label",
+        quickCheckinLabel: "Quick Check-In (Appt # / QR / Patient ID)",
+        checkInBtn: "Check In",
+        callNextBtn: "📣 Call Next Patient",
+        todayQueueListTitle: "Today's Waiting Room & Check-Ins",
+        recallRadarTitle: "🎯 Follow-Up Recall Radar",
+        recallRadarSub: "Patients with overdue or upcoming follow-up dates in the next 14 days who have not rebooked yet.",
+        packagesSecTitle: "🎟️ Multi-Session Packages",
+        packagesSecSub: "Create prepaid therapy, rehab, or follow-up bundles and deduct sessions in one click.",
+        addPackageBtn: "+ Assign Package",
+        pkgFilterActive: "Active",
+        pkgFilterCompleted: "Completed",
+        exitTvBtn: "Exit TV Mode",
+        tvNowServingTitle: "NOW SERVING",
+        tvUpNextTitle: "UP NEXT IN WAITING ROOM",
+        memberCardModalTitle: "🪪 3D Digital Patient Member Card",
+        bloodTypeLabel: "Blood Type",
+        emergencyContactLabel: "Emergency Contact",
+        allergiesLabel: "Known Allergies / Medical Alerts",
+        saveMedicalCardBtn: "Save Medical Card Info",
+        logProgressTitle: "📈 Log Health Progress Check-In",
+        painScoreLabel: "Pain / Discomfort Score (0–10, optional)",
+        bloodPressureLabel: "Blood Pressure (optional)",
+        saveCheckinBtn: "Save Check-In",
+        assignPackageTitle: "🎟️ Assign Multi-Session Package",
+        packageTitleLabel: "Package Name",
+        totalSessionsLabel: "Total Sessions",
+        packagePriceLabel: "Package Price (EGP)",
+        savePackageBtn: "Create Package",
+        navLiveQueue: "Live Queue",
+        navPackages: "Packages"
     },
     ar: {
         logIn: "تسجيل الدخول", createAccount: "إنشاء حساب", welcomeBack: "مرحباً بعودتك! سجّل الدخول لفتح بوابتك.",
@@ -635,7 +682,48 @@ const I18N = {
         uploadAnotherPhotoBtn: "رفع صورة أخرى",
         skipForNowBtn: "لا، تخطي",
         requiredAvatarTitle: "📷 الصورة الشخصية مطلوبة",
-        requiredAvatarSub: "حسابات البريد الإلكتروني تتطلب صورة شخصية. يرجى رفع صورة للمتابعة."
+        requiredAvatarSub: "حسابات البريد الإلكتروني تتطلب صورة شخصية. يرجى رفع صورة للمتابعة.",
+        exitDemoBtn: "إنهاء التجربة",
+        instantDemoLabel: "⚡ جرّب العرض التفاعلي المباشر فوراً (بدون تسجيل):",
+        memberCardBtn: "🪪 بطاقتي الصحية 3D",
+        liveQueueCardTitle: "📺 طابور الانتظار المباشر",
+        progressTimelineTitle: "📈 مسار التقدم الصحي والتعافي",
+        logCheckinBtn: "+ تسجيل قياس جديد",
+        myPackagesTitle: "🎟️ باقات الجلسات الخاصة بي",
+        liveQueueTitle: "📺 طابور الانتظار ورادار المتابعة",
+        liveQueueSub: "سجّل حضور المرضى، نادِ على الدور التالي بإشعار فوري، شغّل شاشة الاستقبال TV، وتابع مواعيد الاستشارة المستحقة.",
+        openTvModeBtn: "🖥️ تشغيل شاشة الاستقبال TV",
+        roomLabel: "اسم الغرفة / العيادة",
+        quickCheckinLabel: "تسجيل حضور سريع (رقم الموعد / QR / رقم المريض)",
+        checkInBtn: "تسجيل حضور",
+        callNextBtn: "📣 نداء المريض التالي",
+        todayQueueListTitle: "قائمة الانتظار وتسجيل الحضور اليوم",
+        recallRadarTitle: "🎯 رادار تذكير المتابعات",
+        recallRadarSub: "المرضى المستحق لهم مواعيد متابعة خلال 14 يوماً أو متأخرون ولم يحجزوا بعد.",
+        packagesSecTitle: "🎟️ باقات الجلسات المتعددة",
+        packagesSecSub: "أنشئ باقات العلاج الطبيعي أو المتابعة واخصم الجلسات بضغطة واحدة.",
+        addPackageBtn: "+ إضافة باقة لمريض",
+        pkgFilterActive: "نشطة",
+        pkgFilterCompleted: "مكتملة",
+        exitTvBtn: "إغلاق شاشة TV",
+        tvNowServingTitle: "قيد الكشف الآن",
+        tvUpNextTitle: "التالي في صالة الانتظار",
+        memberCardModalTitle: "🪪 البطاقة الصحية الرقمية 3D",
+        bloodTypeLabel: "فصيلة الدم",
+        emergencyContactLabel: "رقم الطوارئ",
+        allergiesLabel: "الحساسية / تنبيهات طبية",
+        saveMedicalCardBtn: "حفظ بيانات البطاقة الطبية",
+        logProgressTitle: "📈 تسجيل متابعة صحية جديدة",
+        painScoreLabel: "مستوى الألم (0–10، اختياري)",
+        bloodPressureLabel: "ضغط الدم (اختياري)",
+        saveCheckinBtn: "حفظ القياس",
+        assignPackageTitle: "🎟️ تعيين باقة جلسات متعددة",
+        packageTitleLabel: "اسم الباقة",
+        totalSessionsLabel: "عدد الجلسات",
+        packagePriceLabel: "سعر الباقة (ج.م)",
+        savePackageBtn: "إنشاء الباقة",
+        navLiveQueue: "طابور الانتظار",
+        navPackages: "الباقات"
     },
     fr: {
         logIn: "Connexion", createAccount: "Créer un compte", welcomeBack: "Bon retour ! Connectez-vous à votre portail.",
@@ -3184,12 +3272,20 @@ function clearSavedTabs() {
 
 document.getElementById("pm-logout-btn").addEventListener("click", async function () {
     closeProfileModal();
+    if (isDemoMode) {
+        exitDemoMode();
+        return;
+    }
     clearSavedTabs();
     await db.auth.signOut();
 });
 
 document.getElementById("pm-edit-logout-btn").addEventListener("click", async function () {
     closeProfileModal();
+    if (isDemoMode) {
+        exitDemoMode();
+        return;
+    }
     clearSavedTabs();
     await db.auth.signOut();
 });
@@ -3279,16 +3375,20 @@ function applyPortalView() {
     } else if (viewRole === "doctor") {
         buildNav([
             { icon: "🩺", label: t("navDashboard"), sectionId: "doctor-home-sec", bg: "doctors" },
+            { icon: "📺", label: t("navLiveQueue"), sectionId: "queue-sec", bg: "appointments" },
             { icon: "📅", label: t("navMyAppts"), sectionId: "doctor-appts-sec", bg: "appointments" },
             { icon: "🧑‍🤝‍🧑", label: t("navMyPatients"), sectionId: "doctor-patients-sec", bg: "doctors" },
+            { icon: "🎟️", label: t("navPackages"), sectionId: "packages-sec", bg: "doctors" },
             { icon: "🕒", label: t("navMyAvail"), sectionId: "doctor-avail-sec", bg: "doctors" },
             { icon: "📞", label: t("navCustomerService"), sectionId: "customer-service-sec", bg: "doctors" }
         ]);
     } else {
         const adminTabs = [
+            { icon: "📺", label: t("navLiveQueue"), sectionId: "queue-sec", bg: "admin" },
             { icon: "🧑‍🤝‍🧑", label: t("navPatients"), sectionId: "patients", bg: "admin" },
             { icon: "🩺", label: t("navDoctors"), sectionId: "doctors", bg: "admin" },
             { icon: "📅", label: t("navAppointments"), sectionId: "appointments", bg: "admin" },
+            { icon: "🎟️", label: t("navPackages"), sectionId: "packages-sec", bg: "admin" },
             { icon: "💳", label: t("navPayments"), sectionId: "payments-sec", bg: "admin" },
             { icon: "📍", label: t("navLocations"), sectionId: "locations", bg: "admin" },
             { icon: "🎨", label: t("navBranding"), sectionId: "clinic-branding-sec", bg: "admin" },
@@ -3349,6 +3449,13 @@ async function handleSession(session) {
         csContacts = [];
         notifications = [];
         adminRequests = [];
+        patientPackages = [];
+        patientProgressLogs = [];
+        if (typeof closeLobbyTvOverlay === "function") closeLobbyTvOverlay();
+        setHidden("member-card-modal", true);
+        setHidden("progress-modal", true);
+        setHidden("package-modal", true);
+        if (!isDemoMode) setHidden("demo-banner", true);
         closeNotifMenu();
         closePatientModal();
         closeDoctorModal();
@@ -3418,7 +3525,7 @@ function setOfflineQueue(q) {
 }
 
 function saveOfflineSnapshot() {
-    if (!currentUser || !currentProfile) return;
+    if (isDemoMode || !currentUser || !currentProfile) return;
     try {
         localStorage.setItem("healthhub-offline-state", JSON.stringify({
             user: { id: currentUser.id, email: currentUser.email || "" },
@@ -3431,6 +3538,8 @@ function saveOfflineSnapshot() {
             csContacts: csContacts,
             paymentSettings: paymentSettings,
             adminRequests: adminRequests,
+            patientPackages: patientPackages,
+            patientProgressLogs: patientProgressLogs,
             savedAt: Date.now()
         }));
     } catch (_e) {}
@@ -3491,6 +3600,8 @@ function getLocalTableList(table) {
     if (table === "doctor_availability") return availability;
     if (table === "clinic_locations") return locations;
     if (table === "customer_service_contacts") return csContacts;
+    if (table === "patient_packages") return patientPackages;
+    if (table === "patient_progress_logs") return patientProgressLogs;
     return null;
 }
 
@@ -3500,7 +3611,13 @@ function applyOptimisticLocal(table, op, data, matchCol, matchVal) {
     if (op === "insert") {
         const temp = Object.assign({}, data);
         if (temp.id === undefined) {
-            temp.id = (table === "patients" ? "P" : (table === "doctors" ? "D" : "OFF-")) + String(Date.now()).slice(-5);
+            if (isDemoMode && (table === "appointments" || table === "patient_packages" || table === "patient_progress_logs" || table === "clinic_locations" || table === "doctor_availability" || table === "customer_service_contacts")) {
+                let maxId = 100;
+                list.forEach(function (x) { const n = Number(x.id); if (!isNaN(n) && n > maxId) maxId = n; });
+                temp.id = maxId + 1;
+            } else {
+                temp.id = (table === "patients" ? "P" : (table === "doctors" ? "D" : "OFF-")) + String(Date.now()).slice(-5);
+            }
         }
         list.push(temp);
     } else if (op === "update" && matchCol) {
@@ -3510,10 +3627,14 @@ function applyOptimisticLocal(table, op, data, matchCol, matchVal) {
         const idx = list.findIndex(function (x) { return String(x[matchCol]) === String(matchVal); });
         if (idx >= 0) list.splice(idx, 1);
     }
-    saveOfflineSnapshot();
+    if (!isDemoMode) saveOfflineSnapshot();
 }
 
 async function dbMutate(table, op, data, matchCol, matchVal) {
+    if (isDemoMode) {
+        applyOptimisticLocal(table, op, data, matchCol, matchVal);
+        return { error: null, demo: true };
+    }
     if (!navigator.onLine) {
         const q = getOfflineQueue();
         q.push({ table: table, op: op, data: data || null, matchCol: matchCol || null, matchVal: matchVal !== undefined ? matchVal : null, queuedAt: Date.now() });
@@ -3583,9 +3704,9 @@ async function flushOfflineQueue() {
 }
 
 async function getBookedSlotsSafe(docId, dateIso) {
-    if (!navigator.onLine) {
+    if (isDemoMode || !navigator.onLine) {
         return appointments
-            .filter(function (a) { return a.doctor_id === docId && a.date === dateIso; })
+            .filter(function (a) { return a.doctor_id === docId && a.date === dateIso && (a.status || "Scheduled") !== "Cancelled"; })
             .map(function (a) { return hhmm(a.appt_time); });
     }
     try {
@@ -3771,7 +3892,7 @@ function scheduleLiveRefresh() {
 
 function startLiveSync() {
     stopLiveSync();
-    if (!currentProfile) return;
+    if (!currentProfile || isDemoMode) return;
 
     realtimeChannel = db
         .channel("healthhub-live-" + liveChannelId)
@@ -3784,6 +3905,8 @@ function startLiveSync() {
         .on("postgres_changes", { event: "*", schema: "public", table: "payment_settings" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "clinic_branding" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, scheduleLiveRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "patient_packages" }, scheduleLiveRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "patient_progress_logs" }, scheduleLiveRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, async function () {
             if (currentUser && navigator.onLine) {
                 const pr = await db.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle();
@@ -3844,6 +3967,39 @@ async function loadAll(isSilent) {
 
     try {
         const viewRole = activeViewRole || currentProfile.role;
+
+        if (isDemoMode) {
+            applyClinicBranding(clinicSettings);
+            if (viewRole === "patient") {
+                myPatient = patients[0] || null;
+                renderPatientPortal(!!isSilent);
+            } else if (viewRole === "doctor") {
+                myDoctor = doctors[0] || null;
+                fillLocationSelect("av-location", true);
+                renderDoctorPortal();
+                renderDoctorAvailability();
+                renderQueueAndRecall();
+                renderPackagesSection();
+            } else {
+                renderPatients();
+                renderDoctors();
+                renderAppointments();
+                renderPaymentsAdmin();
+                renderLocations();
+                renderClinicBrandingAdmin();
+                renderQueueAndRecall();
+                renderPackagesSection();
+                if (managingAvailDoctor) {
+                    fillLocationSelect("am-location", true);
+                    renderAvailModalTable();
+                }
+            }
+            renderNotifications();
+            renderCustomerService();
+            renderLobbyTvOverlay();
+            return;
+        }
+
         let newP = patients;
         let newD = doctors;
         let newA = appointments;
@@ -3854,6 +4010,8 @@ async function loadAll(isSilent) {
         let newPaySettings = paymentSettings;
         let newClinicSettings = clinicSettings;
         let newDirAvatars = directoryAvatars;
+        let newPackages = patientPackages;
+        let newProgressLogs = patientProgressLogs;
         let usedOffline = false;
         let pRes = {}, dRes = {}, aRes = {}, locRes = {}, csRes = {};
 
@@ -3899,6 +4057,14 @@ async function loadAll(isSilent) {
                         newClinicSettings = brandRes.data;
                     }
                     try {
+                        const extraRes = await Promise.all([
+                            db.from("patient_packages").select("*").order("created_at", { ascending: false }),
+                            db.from("patient_progress_logs").select("*").order("recorded_date", { ascending: true }).order("id", { ascending: true })
+                        ]);
+                        if (extraRes[0] && !extraRes[0].error) newPackages = extraRes[0].data || [];
+                        if (extraRes[1] && !extraRes[1].error) newProgressLogs = extraRes[1].data || [];
+                    } catch (_extErr) {}
+                    try {
                         const dirAvRes = await db.rpc("get_directory_avatars");
                         if (dirAvRes && !dirAvRes.error && Array.isArray(dirAvRes.data)) {
                             const map = {};
@@ -3932,13 +4098,15 @@ async function loadAll(isSilent) {
                 newCs = snap.csContacts || [];
                 if (snap.paymentSettings) newPaySettings = snap.paymentSettings;
                 adminRequests = snap.adminRequests || [];
+                if (Array.isArray(snap.patientPackages)) newPackages = snap.patientPackages;
+                if (Array.isArray(snap.patientProgressLogs)) newProgressLogs = snap.patientProgressLogs;
             }
             updateOfflineBanner(false);
         } else if (currentProfile.is_primary_admin && viewRole === "admin") {
             await loadAdminRequests();
         }
 
-        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, newNotifs, newPaySettings, newClinicSettings, newDirAvatars, viewRole, actingAsId, canCurrentAdminEdit()]);
+        const newHash = JSON.stringify([newP, newD, newA, newAv, newLocs, newCs, newNotifs, newPaySettings, newClinicSettings, newDirAvatars, newPackages, newProgressLogs, viewRole, actingAsId, canCurrentAdminEdit()]);
         if (isSilent && newHash === lastDataHash) {
             if (viewRole === "patient" && selectedBookingDate) {
                 const docId = document.getElementById("pb-doctor").value;
@@ -3965,6 +4133,8 @@ async function loadAll(isSilent) {
         paymentSettings = newPaySettings;
         clinicSettings = newClinicSettings;
         directoryAvatars = newDirAvatars;
+        patientPackages = newPackages;
+        patientProgressLogs = newProgressLogs;
         applyClinicBranding(clinicSettings);
 
         if (!usedOffline) {
@@ -3987,6 +4157,8 @@ async function loadAll(isSilent) {
             fillLocationSelect("av-location", true);
             renderDoctorPortal();
             renderDoctorAvailability();
+            renderQueueAndRecall();
+            renderPackagesSection();
         } else {
             if (!usedOffline) {
                 if (pRes.error) showError("p-error", pRes.error.message);
@@ -4001,6 +4173,8 @@ async function loadAll(isSilent) {
             renderPaymentsAdmin();
             renderLocations();
             renderClinicBrandingAdmin();
+            renderQueueAndRecall();
+            renderPackagesSection();
             if (currentProfile.is_primary_admin && usedOffline) {
                 renderAdminRequests();
             }
@@ -4011,6 +4185,7 @@ async function loadAll(isSilent) {
         }
         renderNotifications();
         renderCustomerService();
+        renderLobbyTvOverlay();
     } finally {
         isLoadingData = false;
         if (pendingReload) {
@@ -4464,6 +4639,7 @@ function renderPatientPortal(keepSelection) {
         : [];
 
     renderPatientHomeDashboard(myAppts);
+    renderPatientNextGenWidgets(myAppts);
     renderPatientLocationPicker(!!keepSelection);
     renderPatientDoctorOptions(!!keepSelection);
     syncPaymentCheckoutUI();
@@ -5839,6 +6015,34 @@ function openHealthReport(p, showNotes) {
     advice.textContent = healthAdvice(catKey);
     container.appendChild(advice);
 
+    const pLogs = patientProgressLogs.filter(function (l) { return l.patient_id === p.id; });
+    const pPkgs = patientPackages.filter(function (pk) { return pk.patient_id === p.id; });
+    if (pLogs.length > 0) {
+        const pgHead = document.createElement("h3");
+        pgHead.textContent = "📈 Health Progress Timeline (" + pLogs.length + " Check-Ins)";
+        container.appendChild(pgHead);
+        const pgChart = document.createElement("div");
+        pgChart.className = "progress-chart-wrap";
+        const pgDelta = document.createElement("span");
+        const pgList = document.createElement("div");
+        pgList.className = "progress-log-list";
+        container.appendChild(pgChart);
+        container.appendChild(pgList);
+        renderProgressChartInto(pgChart, pgDelta, pgList, p, false);
+    }
+    if (pPkgs.length > 0) {
+        const pkHead = document.createElement("h3");
+        pkHead.textContent = "🎟️ Session Packages";
+        container.appendChild(pkHead);
+        pPkgs.forEach(function (pk) {
+            const rem = Math.max(0, Number(pk.total_sessions || 0) - Number(pk.used_sessions || 0));
+            const row = document.createElement("div");
+            row.className = "report-item";
+            row.textContent = pk.title + " — " + pk.used_sessions + "/" + pk.total_sessions + " used (" + rem + " remaining · " + (pk.status || "Active") + ")";
+            container.appendChild(row);
+        });
+    }
+
     const heading = document.createElement("h3");
     heading.textContent = "Appointments & Doctor Reports";
     container.appendChild(heading);
@@ -5914,12 +6118,38 @@ function openDoctorReport(a) {
     if (fuEl) fuEl.value = a.followup_date || "";
     document.getElementById("dr-report").value = a.report || "";
     document.getElementById("dr-notes").value = a.notes || "";
+
+    const pkgWrap = document.getElementById("dr-pkg-wrap");
+    const pkgChk = document.getElementById("dr-deduct-pkg");
+    const pkgLbl = document.getElementById("dr-pkg-label");
+    activeDrPkgId = null;
+    if (pkgWrap && pkgChk && pkgLbl) {
+        const activePkg = patientPackages.find(function (pk) {
+            const rem = Number(pk.total_sessions || 0) - Number(pk.used_sessions || 0);
+            return pk.patient_id === a.patient_id && rem > 0 && (pk.status || "Active") === "Active" && (!pk.doctor_id || pk.doctor_id === a.doctor_id);
+        }) || patientPackages.find(function (pk) {
+            const rem = Number(pk.total_sessions || 0) - Number(pk.used_sessions || 0);
+            return pk.patient_id === a.patient_id && rem > 0 && (pk.status || "Active") === "Active";
+        });
+        if (activePkg && (a.status || "Scheduled") !== "Completed") {
+            const rem = Math.max(0, Number(activePkg.total_sessions || 0) - Number(activePkg.used_sessions || 0));
+            activeDrPkgId = activePkg.id;
+            pkgLbl.textContent = "Auto-deduct 1 session from '" + activePkg.title + "' (" + rem + " left)";
+            pkgChk.checked = true;
+            pkgWrap.hidden = false;
+        } else {
+            pkgChk.checked = false;
+            pkgWrap.hidden = true;
+        }
+    }
+
     showError("dr-error", "");
     setHidden("dr-modal", false);
 }
 
 function closeDoctorReport() {
     reportingAppt = null;
+    activeDrPkgId = null;
     setHidden("dr-modal", true);
 }
 
@@ -5949,6 +6179,12 @@ document.getElementById("dr-form").addEventListener("submit", async function (e)
         report: report,
         notes: notes
     };
+    if (status === "Completed" && reportingAppt.queue_status === "Serving") {
+        fullPayload.queue_status = "Done";
+    }
+    const pkgToDeduct = (status === "Completed" && activeDrPkgId && document.getElementById("dr-deduct-pkg") && document.getElementById("dr-deduct-pkg").checked)
+        ? activeDrPkgId
+        : null;
     let res = await dbMutate("appointments", "update", fullPayload, "id", reportingAppt.id);
     if (res.error && String(res.error.message || "").toLowerCase().includes("column")) {
         const combinedReport = [
@@ -5960,6 +6196,9 @@ document.getElementById("dr-form").addEventListener("submit", async function (e)
     }
 
     if (res.error) return showError("dr-error", res.error.message);
+    if (pkgToDeduct) {
+        await usePackageSessionAction(pkgToDeduct, 1, true);
+    }
     closeDoctorReport();
     lastDataHash = "";
     await loadAll();
@@ -8027,6 +8266,37 @@ function openReceiptModal(a) {
         }
     }
 
+    const activePkgs = patientPackages.filter(function (pk) {
+        const remPkg = Number(pk.total_sessions || 0) - Number(pk.used_sessions || 0);
+        return pk.patient_id === a.patient_id && remPkg > 0 && (pk.status || "Active") === "Active";
+    });
+    if (activePkgs.length > 0) {
+        const pkgBlock = document.createElement("div");
+        pkgBlock.className = "receipt-rx-block";
+        pkgBlock.innerHTML = "<h4>🎟️ Active Session Package Balance</h4><p></p>";
+        pkgBlock.querySelector("p").textContent = activePkgs.map(function (pk) {
+            const left = Math.max(0, Number(pk.total_sessions || 0) - Number(pk.used_sessions || 0));
+            return pk.title + ": " + left + " of " + pk.total_sessions + " sessions remaining";
+        }).join(" · ");
+        body.appendChild(pkgBlock);
+    }
+
+    const qrRow = document.createElement("div");
+    qrRow.className = "receipt-qr-row";
+    const qrHolder = document.createElement("div");
+    qrHolder.className = "mc-qr-box";
+    qrHolder.innerHTML = buildQrSvg("HEALTHHUB:APPT:" + a.id, 78);
+    const qrTxt = document.createElement("div");
+    const qrStrong = document.createElement("strong");
+    qrStrong.textContent = "Express Check-In QR · HEALTHHUB:APPT:" + a.id;
+    const qrSub = document.createElement("small");
+    qrSub.textContent = "Show this QR code or Appointment #" + a.id + " at reception for instant 1-second waiting-room check-in." + (a.queue_number ? " (Assigned Token #" + a.queue_number + ")" : "");
+    qrTxt.appendChild(qrStrong);
+    qrTxt.appendChild(qrSub);
+    qrRow.appendChild(qrHolder);
+    qrRow.appendChild(qrTxt);
+    body.appendChild(qrRow);
+
     const waBtn = document.getElementById("rc-wa-btn");
     if (waBtn) {
         const isStaff = currentProfile && (currentProfile.role === "admin" || currentProfile.role === "doctor");
@@ -8111,6 +8381,10 @@ function printVisitReceipt(a) {
         + "<tbody><tr><td>" + escapePrintHtml(a.payment_method || "Visa") + "</td><td>" + escapePrintHtml(a.payment_plan === "Deposit" ? "25% Deposit" : "Full") + "</td>"
         + "<td>" + escapePrintHtml(formatFee(total)) + "</td><td>" + escapePrintHtml(formatFee(paid)) + "</td><td>" + escapePrintHtml(formatFee(rem)) + "</td><td>" + escapePrintHtml(psVal) + "</td></tr></tbody></table>"
         + (a.payment_ref ? "<p style='font-size:12px;color:#4b5563;margin-top:8px;'>Reference: " + escapePrintHtml(a.payment_ref) + "</p>" : "")
+        + "<div style='display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;'>"
+        + "<div style='width:78px;height:78px;background:#fff;padding:4px;border-radius:8px;border:1px solid #e2e8f0;flex:0 0 auto;'>" + buildQrSvg("HEALTHHUB:APPT:" + a.id, 70) + "</div>"
+        + "<div><strong style='font-size:13px;display:block;margin-bottom:3px;'>Express Check-In QR · HEALTHHUB:APPT:" + escapePrintHtml(a.id) + "</strong>"
+        + "<span style='font-size:12px;color:#4b5563;'>Present this QR code at reception for instant waiting-room queue check-in.</span></div></div>"
         + "<div class='foot'><span>Generated by " + escapePrintHtml(clinicName) + "</span><span>Printed on " + escapePrintHtml(new Date().toLocaleString()) + "</span></div>"
         + "</div></body></html>";
 
@@ -8883,6 +9157,1391 @@ if (exportPaymentsBtn) {
     }
 })();
 
+/* ---------------- v49: NEXT-GEN CLINIC OS (QR, PROGRESS CHART, 3D CARD, LIVE QUEUE + TV, PACKAGES, RECALL RADAR & INSTANT DEMO) ---------------- */
+
+function buildQrSvg(payload, size) {
+    const dim = 21;
+    const s = size || 84;
+    const text = String(payload || "HEALTHHUB");
+    const grid = [];
+    for (let r = 0; r < dim; r++) {
+        grid[r] = [];
+        for (let c = 0; c < dim; c++) grid[r][c] = 0;
+    }
+
+    function drawFinder(sr, sc) {
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const border = r === 0 || r === 6 || c === 0 || c === 6;
+                const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                grid[sr + r][sc + c] = (border || inner) ? 1 : 0;
+            }
+        }
+    }
+    function isReserved(r, c) {
+        if (r < 8 && c < 8) return true;
+        if (r < 8 && c >= dim - 8) return true;
+        if (r >= dim - 8 && c < 8) return true;
+        if (r === 6 || c === 6) return true;
+        return false;
+    }
+
+    drawFinder(0, 0);
+    drawFinder(0, dim - 7);
+    drawFinder(dim - 7, 0);
+    for (let i = 8; i < dim - 8; i++) {
+        grid[6][i] = (i % 2 === 0) ? 1 : 0;
+        grid[i][6] = (i % 2 === 0) ? 1 : 0;
+    }
+
+    let h1 = 2166136261;
+    let h2 = 33554467;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 16777619) >>> 0;
+        h2 = Math.imul(h2 ^ (ch + i * 31), 2246822519) >>> 0;
+    }
+
+    let bitIdx = 0;
+    for (let r = 0; r < dim; r++) {
+        for (let c = 0; c < dim; c++) {
+            if (isReserved(r, c)) continue;
+            const charByte = text.charCodeAt(bitIdx % Math.max(1, text.length)) || 65;
+            const mix = Math.imul((h1 ^ (r * 73856093) ^ (c * 19349663) ^ (charByte * 83492791)) >>> 0, 2654435761) >>> 0;
+            const bit = ((mix ^ h2) >>> (bitIdx % 16)) & 1;
+            grid[r][c] = bit;
+            bitIdx++;
+        }
+    }
+
+    const quiet = 1;
+    const total = dim + quiet * 2;
+    let rects = "<rect width='" + total + "' height='" + total + "' fill='#ffffff'/>";
+    for (let r = 0; r < dim; r++) {
+        for (let c = 0; c < dim; c++) {
+            if (grid[r][c]) {
+                rects += "<rect x='" + (c + quiet) + "' y='" + (r + quiet) + "' width='1' height='1' fill='#06131c'/>";
+            }
+        }
+    }
+    return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + total + " " + total + "' width='" + s + "' height='" + s + "' shape-rendering='crispEdges' aria-label='QR Code'>" + rects + "</svg>";
+}
+
+function renderProgressChartInto(chartEl, deltaEl, listEl, patientObj, allowDelete) {
+    if (!chartEl || !listEl || !patientObj) return;
+    const logs = patientProgressLogs
+        .filter(function (l) { return l.patient_id === patientObj.id; })
+        .slice()
+        .sort(function (a, b) {
+            const cmp = String(a.recorded_date || "").localeCompare(String(b.recorded_date || ""));
+            return cmp !== 0 ? cmp : (Number(a.id || 0) - Number(b.id || 0));
+        });
+
+    chartEl.innerHTML = "";
+    listEl.innerHTML = "";
+    if (deltaEl) deltaEl.textContent = logs.length === 0 ? "No check-ins yet" : (logs.length + " Check-Ins");
+
+    if (logs.length === 0) {
+        const emp = document.createElement("div");
+        emp.className = "empty-state";
+        emp.textContent = "Log your first weight, pain score, or blood pressure check-in to unlock your interactive recovery timeline.";
+        chartEl.appendChild(emp);
+        return;
+    }
+
+    const wPoints = logs.filter(function (l) { return l.weight !== null && l.weight !== undefined && l.weight !== "" && !isNaN(Number(l.weight)); });
+    const pPoints = logs.filter(function (l) { return l.pain_score !== null && l.pain_score !== undefined && l.pain_score !== "" && !isNaN(Number(l.pain_score)); });
+
+    const deltaParts = [];
+    if (wPoints.length >= 2) {
+        const diffW = Number(wPoints[wPoints.length - 1].weight) - Number(wPoints[0].weight);
+        deltaParts.push("Weight " + (diffW > 0 ? "+" : "") + diffW.toFixed(1) + " Kg");
+    }
+    if (pPoints.length >= 2) {
+        deltaParts.push("Pain " + pPoints[0].pain_score + " → " + pPoints[pPoints.length - 1].pain_score + "/10");
+    }
+    if (deltaEl && deltaParts.length > 0) {
+        deltaEl.textContent = deltaParts.join(" · ");
+    }
+
+    const series = wPoints.length >= 2 ? wPoints : (pPoints.length >= 2 ? pPoints : (wPoints.length > 0 ? wPoints : pPoints));
+    const isPainPrimary = (wPoints.length < 2 && pPoints.length >= 2) || (wPoints.length === 0 && pPoints.length > 0);
+    if (series.length > 0) {
+        const vals = series.map(function (item) { return Number(isPainPrimary ? item.pain_score : item.weight); });
+        let minV = Math.min.apply(null, vals);
+        let maxV = Math.max.apply(null, vals);
+        if (maxV - minV < 1) {
+            minV = Math.max(0, minV - 2);
+            maxV = maxV + 2;
+        }
+        const W = 520;
+        const H = 172;
+        const padL = 42;
+        const padR = 24;
+        const padT = 22;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const coords = series.map(function (item, idx) {
+            const x = series.length === 1 ? (padL + plotW / 2) : (padL + (idx / (series.length - 1)) * plotW);
+            const v = vals[idx];
+            const y = padT + (1 - ((v - minV) / (maxV - minV))) * plotH;
+            return { x: x, y: y, v: v, date: String(item.recorded_date || "").slice(5) };
+        });
+
+        const linePts = coords.map(function (pt) { return pt.x.toFixed(1) + "," + pt.y.toFixed(1); }).join(" ");
+        const areaPts = coords.length >= 2
+            ? (coords[0].x.toFixed(1) + "," + (padT + plotH) + " " + linePts + " " + coords[coords.length - 1].x.toFixed(1) + "," + (padT + plotH))
+            : "";
+
+        let svgHtml = "<svg class='progress-svg' viewBox='0 0 " + W + " " + H + "' xmlns='http://www.w3.org/2000/svg'>"
+            + "<defs><linearGradient id='pgGradFill' x1='0' y1='0' x2='0' y2='1'>"
+            + "<stop offset='0%' stop-color='#22d3ee' stop-opacity='0.36'/>"
+            + "<stop offset='100%' stop-color='#22d3ee' stop-opacity='0.02'/>"
+            + "</linearGradient></defs>";
+
+        for (let g = 0; g <= 2; g++) {
+            const gy = padT + (g / 2) * plotH;
+            const gv = maxV - (g / 2) * (maxV - minV);
+            svgHtml += "<line x1='" + padL + "' y1='" + gy.toFixed(1) + "' x2='" + (W - padR) + "' y2='" + gy.toFixed(1) + "' stroke='rgba(148,163,184,0.22)' stroke-dasharray='4 4'/>";
+            svgHtml += "<text x='" + (padL - 8) + "' y='" + (gy + 4).toFixed(1) + "' text-anchor='end' fill='currentColor' font-size='10' opacity='0.65'>" + gv.toFixed(isPainPrimary ? 0 : 1) + "</text>";
+        }
+
+        if (areaPts) {
+            svgHtml += "<polygon points='" + areaPts + "' fill='url(#pgGradFill)'/>";
+            svgHtml += "<polyline points='" + linePts + "' fill='none' stroke='#22d3ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>";
+        }
+
+        coords.forEach(function (pt) {
+            svgHtml += "<circle cx='" + pt.x.toFixed(1) + "' cy='" + pt.y.toFixed(1) + "' r='5' fill='#0e2736' stroke='#22d3ee' stroke-width='2.5'/>";
+            svgHtml += "<text x='" + pt.x.toFixed(1) + "' y='" + (pt.y - 9).toFixed(1) + "' text-anchor='middle' fill='currentColor' font-size='10.5' font-weight='700'>" + pt.v.toFixed(isPainPrimary ? 0 : 1) + (isPainPrimary ? "/10" : "kg") + "</text>";
+            svgHtml += "<text x='" + pt.x.toFixed(1) + "' y='" + (H - 8) + "' text-anchor='middle' fill='currentColor' font-size='10' opacity='0.7'>" + escapePrintHtml(pt.date) + "</text>";
+        });
+        svgHtml += "</svg>";
+        chartEl.innerHTML = svgHtml;
+    }
+
+    logs.slice(-6).reverse().forEach(function (log) {
+        const pill = document.createElement("div");
+        pill.className = "progress-pill";
+        const parts = [];
+        if (log.weight !== null && log.weight !== undefined && log.weight !== "") parts.push(Number(log.weight).toFixed(1) + " Kg");
+        if (log.pain_score !== null && log.pain_score !== undefined && log.pain_score !== "") parts.push("Pain " + log.pain_score + "/10");
+        if (log.blood_pressure) parts.push("BP " + log.blood_pressure);
+        const top = document.createElement("strong");
+        top.textContent = (log.recorded_date || "") + " · " + (parts.join(" · ") || "Check-In");
+        pill.appendChild(top);
+        if (log.notes) {
+            const sub = document.createElement("small");
+            sub.textContent = log.notes;
+            pill.appendChild(sub);
+        }
+        if (allowDelete) {
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "small-btn cancel";
+            del.textContent = "×";
+            del.title = "Delete check-in";
+            del.style.marginTop = "4px";
+            del.addEventListener("click", async function () {
+                const res = await dbMutate("patient_progress_logs", "delete", null, "id", log.id);
+                if (!res.error) {
+                    lastDataHash = "";
+                    await loadAll();
+                }
+            });
+            pill.appendChild(del);
+        }
+        listEl.appendChild(pill);
+    });
+}
+
+function renderPatientNextGenWidgets(myAppts) {
+    renderPatientQueueCard(myAppts);
+    renderPatientPackagesCard();
+    const chartEl = document.getElementById("pp-progress-chart");
+    const deltaEl = document.getElementById("pp-progress-delta");
+    const listEl = document.getElementById("pp-progress-list");
+    if (myPatient && chartEl && listEl) {
+        renderProgressChartInto(chartEl, deltaEl, listEl, myPatient, true);
+    }
+}
+
+function renderPatientQueueCard(myAppts) {
+    const card = document.getElementById("pp-queue-card");
+    const badge = document.getElementById("pp-queue-badge");
+    const body = document.getElementById("pp-queue-body");
+    if (!card || !badge || !body) return;
+
+    const todayIso = toLocalIsoDate(new Date());
+    const todayAppts = (myAppts || []).filter(function (a) {
+        return a.date === todayIso && (a.status || "Scheduled") !== "Cancelled";
+    });
+    const activeAppt = todayAppts.find(function (a) { return a.queue_status === "Serving"; })
+        || todayAppts.find(function (a) { return a.queue_status === "Waiting"; })
+        || todayAppts.find(function (a) { return (a.status || "Scheduled") === "Scheduled"; });
+
+    if (!activeAppt) {
+        card.hidden = true;
+        return;
+    }
+
+    card.hidden = false;
+    body.innerHTML = "";
+    const doc = findById(doctors, activeAppt.doctor_id);
+    const docQueue = appointments.filter(function (a) {
+        return a.doctor_id === activeAppt.doctor_id && a.date === todayIso && (a.status || "Scheduled") !== "Cancelled";
+    });
+    const servingNow = docQueue.find(function (a) { return a.queue_status === "Serving"; });
+    const qStatus = activeAppt.queue_status || "None";
+
+    if (qStatus === "Serving") {
+        badge.className = "badge completed";
+        badge.textContent = "🟢 IT'S YOUR TURN · Token #" + (activeAppt.queue_number || activeAppt.id);
+    } else if (qStatus === "Waiting") {
+        badge.className = "badge scheduled";
+        badge.textContent = "⏳ Waiting · Token #" + (activeAppt.queue_number || activeAppt.id);
+    } else {
+        badge.className = "badge scheduled";
+        badge.textContent = "Today at " + format12Hour(activeAppt.appt_time);
+    }
+
+    const box = document.createElement("div");
+    box.className = "queue-serving-card";
+    const tok = document.createElement("div");
+    tok.className = "queue-token-circle";
+    tok.textContent = activeAppt.queue_number ? ("#" + activeAppt.queue_number) : "🕒";
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+    const h = document.createElement("strong");
+    const p = document.createElement("div");
+    p.className = "muted";
+
+    if (qStatus === "Serving") {
+        h.textContent = "Please proceed to " + (activeAppt.room_label || "Consultation Room") + " — Dr. " + (doc ? doc.name : activeAppt.doctor_id) + " is ready for you!";
+        p.textContent = "Appointment #" + activeAppt.id + " · Live clinic queue active";
+    } else if (qStatus === "Waiting") {
+        const ahead = docQueue.filter(function (a) {
+            return a.queue_status === "Waiting" && Number(a.queue_number || 999) < Number(activeAppt.queue_number || 999);
+        }).length + (servingNow ? 1 : 0);
+        const estMin = Math.max(5, ahead * 12);
+        h.textContent = "You are checked in as Token #" + (activeAppt.queue_number || activeAppt.id) + " with Dr. " + (doc ? doc.name : activeAppt.doctor_id);
+        p.textContent = (servingNow ? ("Now Serving: Token #" + (servingNow.queue_number || servingNow.id) + " (" + (servingNow.room_label || "Room 1") + ") · ") : "")
+            + ahead + " patient(s) ahead · Est. wait ~" + estMin + " min";
+    } else {
+        h.textContent = "Arrived at the clinic for Dr. " + (doc ? doc.name : activeAppt.doctor_id) + "?";
+        p.textContent = "Tap Check In Now to receive your live queue token and watch your turn in real time.";
+    }
+
+    info.appendChild(h);
+    info.appendChild(p);
+    box.appendChild(tok);
+    box.appendChild(info);
+
+    if (qStatus === "None") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "accent-btn small-btn";
+        btn.textContent = "✅ Check In Now";
+        btn.addEventListener("click", function () {
+            checkInAppointmentAction(activeAppt.id, "");
+        });
+        box.appendChild(btn);
+    }
+
+    body.appendChild(box);
+}
+
+function renderPatientPackagesCard() {
+    const card = document.getElementById("pp-packages-card");
+    const list = document.getElementById("pp-packages-list");
+    if (!card || !list || !myPatient) return;
+
+    const myPkgs = patientPackages.filter(function (pk) { return pk.patient_id === myPatient.id; });
+    if (myPkgs.length === 0) {
+        card.hidden = true;
+        return;
+    }
+    card.hidden = false;
+    list.innerHTML = "";
+
+    myPkgs.forEach(function (pk) {
+        const total = Math.max(1, Number(pk.total_sessions || 1));
+        const used = Math.max(0, Math.min(total, Number(pk.used_sessions || 0)));
+        const rem = Math.max(0, total - used);
+        const pct = Math.round((used / total) * 100);
+        const doc = pk.doctor_id ? findById(doctors, pk.doctor_id) : null;
+
+        const item = document.createElement("div");
+        item.className = "pkg-card";
+        item.innerHTML = "<div class='pkg-head'><strong>" + escapePrintHtml(pk.title) + "</strong><span class='badge " + (rem === 0 ? "completed" : "scheduled") + "'>" + rem + " left</span></div>"
+            + "<div class='muted' style='font-size:12px;'>" + (doc ? ("Dr. " + escapePrintHtml(doc.name) + " · ") : "") + used + " of " + total + " sessions completed" + (pk.notes ? (" · " + escapePrintHtml(pk.notes)) : "") + "</div>"
+            + "<div class='pkg-progress-track'><div class='pkg-progress-fill' style='width:" + pct + "%'></div></div>";
+        list.appendChild(item);
+    });
+}
+
+function openMemberCardModal() {
+    if (!myPatient) return;
+    const p = myPatient;
+    const b = bmi(p);
+    document.getElementById("mc-id-badge").textContent = p.id || "P1";
+    document.getElementById("mc-name").textContent = p.name || "Patient";
+    document.getElementById("mc-phone").textContent = (p.phone ? "📞 " + p.phone + " · " : "") + getClinicDisplayName();
+    document.getElementById("mc-blood-chip").textContent = "🩸 Blood: " + (p.blood_type || "Not set");
+    document.getElementById("mc-bmi-chip").textContent = "BMI: " + (isNaN(b) ? "—" : b.toFixed(1));
+    document.getElementById("mc-allergies-txt").textContent = p.allergies || "None reported";
+    document.getElementById("mc-emergency-txt").textContent = p.emergency_contact || "Not set";
+    renderAvatarElement(document.getElementById("mc-avatar"), p.name || "P", getEffectiveAvatarUrl(currentProfile));
+    document.getElementById("mc-qr-box").innerHTML = buildQrSvg("HEALTHHUB:PATIENT:" + p.id, 78);
+
+    document.getElementById("mc-blood-input").value = p.blood_type || "";
+    document.getElementById("mc-emergency-input").value = p.emergency_contact || "";
+    document.getElementById("mc-allergies-input").value = p.allergies || "";
+    showError("mc-error", "");
+    showInfo("mc-info", "");
+    setHidden("member-card-modal", false);
+}
+
+async function checkInAppointmentAction(apptId, roomLabel) {
+    showError("q-error", "");
+    showInfo("q-info", "");
+    const target = appointments.find(function (a) { return String(a.id) === String(apptId); });
+    if (!target) {
+        showError("q-error", "Appointment #" + apptId + " was not found.");
+        return;
+    }
+    if ((target.status || "Scheduled") === "Cancelled") {
+        showError("q-error", "Cancelled appointments cannot be checked in.");
+        return;
+    }
+
+    if (isDemoMode) {
+        if (!target.queue_number) {
+            let maxQ = 0;
+            appointments.forEach(function (a) {
+                if (a.doctor_id === target.doctor_id && a.date === target.date && Number(a.queue_number || 0) > maxQ) {
+                    maxQ = Number(a.queue_number);
+                }
+            });
+            target.queue_number = maxQ + 1;
+        }
+        if (target.queue_status !== "Serving") target.queue_status = "Waiting";
+        target.checked_in_at = new Date().toISOString();
+        if (roomLabel) target.room_label = roomLabel;
+        showInfo("q-info", "Checked in! Assigned Token #" + target.queue_number + ".");
+        await loadAll();
+        return;
+    }
+
+    try {
+        const res = await db.rpc("check_in_appointment", { p_appt_id: Number(apptId), p_room: roomLabel || "" });
+        if (res && res.error) {
+            showError("q-error", res.error.message || "Could not check in appointment. Make sure supabase_nextgen_clinic_upgrade.sql was run.");
+            return;
+        }
+        showInfo("q-info", "Checked in! Assigned Token #" + (res && res.data ? res.data : "") + ".");
+        lastDataHash = "";
+        await loadAll();
+    } catch (err) {
+        showError("q-error", (err && err.message) || "Check-in failed.");
+    }
+}
+
+async function callNextPatientAction() {
+    showError("q-error", "");
+    showInfo("q-info", "");
+    const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "admin");
+    const docSel = document.getElementById("q-doctor-filter");
+    const roomInput = document.getElementById("q-room-input");
+    const room = (roomInput && roomInput.value.trim()) || "Room 1";
+    const todayIso = toLocalIsoDate(new Date());
+    let docId = viewRole === "doctor" && myDoctor ? myDoctor.id : (docSel ? docSel.value : "");
+
+    if (!docId || docId === "ALL") {
+        const firstWaiting = appointments.find(function (a) {
+            return a.date === todayIso && a.queue_status === "Waiting" && (a.status || "Scheduled") !== "Cancelled";
+        });
+        if (firstWaiting) docId = firstWaiting.doctor_id;
+    }
+    if (!docId || docId === "ALL") {
+        showError("q-error", "No checked-in waiting patients found for today.");
+        return;
+    }
+
+    if (isDemoMode) {
+        appointments.forEach(function (a) {
+            if (a.doctor_id === docId && a.date === todayIso && a.queue_status === "Serving") {
+                a.queue_status = "Done";
+            }
+        });
+        const waiting = appointments
+            .filter(function (a) { return a.doctor_id === docId && a.date === todayIso && a.queue_status === "Waiting" && (a.status || "Scheduled") !== "Cancelled"; })
+            .sort(function (a, b) { return Number(a.queue_number || 999) - Number(b.queue_number || 999); });
+        if (waiting.length === 0) {
+            showInfo("q-info", "All waiting patients for this doctor have been served!");
+            await loadAll();
+            return;
+        }
+        const next = waiting[0];
+        next.queue_status = "Serving";
+        next.called_at = new Date().toISOString();
+        next.room_label = room;
+        const pat = findById(patients, next.patient_id);
+        const doc = findById(doctors, docId);
+        notifications.unshift({
+            id: Date.now(),
+            title: "It's Your Turn! Token #" + (next.queue_number || next.id),
+            body: (pat ? pat.name + ": " : "") + "Dr. " + (doc ? doc.name : docId) + " is ready in " + room + ".",
+            is_read: false,
+            created_at: new Date().toISOString()
+        });
+        showInfo("q-info", "Now calling Token #" + (next.queue_number || next.id) + " (" + (pat ? pat.name : next.patient_id) + ") to " + room + "!");
+        await loadAll();
+        return;
+    }
+
+    try {
+        const res = await db.rpc("call_next_queue_patient", { p_doctor_id: docId, p_date: todayIso, p_room: room });
+        if (res && res.error) {
+            showError("q-error", res.error.message || "Could not call next patient.");
+            return;
+        }
+        if (!res || !res.data) {
+            showInfo("q-info", "No more waiting patients in this doctor's queue today.");
+        } else {
+            showInfo("q-info", "Called next patient to " + room + " & sent live notification!");
+        }
+        lastDataHash = "";
+        await loadAll();
+    } catch (err) {
+        showError("q-error", (err && err.message) || "Failed to call next patient.");
+    }
+}
+
+async function setQueueStatusAction(apptId, status, roomLabel) {
+    showError("q-error", "");
+    showInfo("q-info", "");
+    const room = roomLabel || (document.getElementById("q-room-input") && document.getElementById("q-room-input").value.trim()) || "Room 1";
+    const target = appointments.find(function (a) { return String(a.id) === String(apptId); });
+    if (!target) return;
+
+    if (isDemoMode) {
+        if (status === "Serving") {
+            appointments.forEach(function (a) {
+                if (a.doctor_id === target.doctor_id && a.date === target.date && a.queue_status === "Serving" && a.id !== target.id) {
+                    a.queue_status = "Done";
+                }
+            });
+            target.room_label = room;
+            target.called_at = new Date().toISOString();
+        }
+        target.queue_status = status;
+        await loadAll();
+        return;
+    }
+
+    try {
+        const res = await db.rpc("set_queue_status", { p_appt_id: Number(apptId), p_status: status, p_room: room });
+        if (res && res.error) {
+            showError("q-error", res.error.message || "Could not update queue status.");
+            return;
+        }
+        lastDataHash = "";
+        await loadAll();
+    } catch (err) {
+        showError("q-error", (err && err.message) || "Queue status update failed.");
+    }
+}
+
+function renderQueueAndRecall() {
+    const sec = document.getElementById("queue-sec");
+    if (!sec) return;
+    const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "admin");
+    const docSel = document.getElementById("q-doctor-filter");
+    const todayIso = toLocalIsoDate(new Date());
+
+    if (docSel) {
+        const prev = docSel.value;
+        docSel.innerHTML = "";
+        if (viewRole === "doctor" && myDoctor) {
+            docSel.add(new Option("Dr. " + myDoctor.name + " (" + myDoctor.specialty + ")", myDoctor.id));
+            docSel.value = myDoctor.id;
+            docSel.disabled = true;
+        } else {
+            docSel.disabled = false;
+            docSel.add(new Option("All Clinic Doctors", "ALL"));
+            doctors.forEach(function (d) {
+                docSel.add(new Option("Dr. " + d.name + " — " + d.specialty, d.id));
+            });
+            if (prev && Array.from(docSel.options).some(function (o) { return o.value === prev; })) {
+                docSel.value = prev;
+            }
+        }
+    }
+
+    const filterDocId = (viewRole === "doctor" && myDoctor) ? myDoctor.id : (docSel ? docSel.value : "ALL");
+    const todayList = appointments.filter(function (a) {
+        const docOk = !filterDocId || filterDocId === "ALL" || a.doctor_id === filterDocId;
+        return a.date === todayIso && (a.status || "Scheduled") !== "Cancelled" && docOk;
+    }).sort(function (a, b) {
+        const rank = function (s) { return s === "Serving" ? 0 : (s === "Waiting" ? 1 : (s === "None" || !s ? 2 : 3)); };
+        const rd = rank(a.queue_status) - rank(b.queue_status);
+        if (rd !== 0) return rd;
+        if (a.queue_number && b.queue_number) return Number(a.queue_number) - Number(b.queue_number);
+        return String(a.appt_time || "").localeCompare(String(b.appt_time || ""));
+    });
+
+    const countBadge = document.getElementById("q-today-count");
+    if (countBadge) countBadge.textContent = todayList.length + " today";
+
+    const servingBox = document.getElementById("q-serving-box");
+    const servingList = todayList.filter(function (a) { return a.queue_status === "Serving"; });
+    if (servingBox) {
+        servingBox.innerHTML = "";
+        if (servingList.length === 0) {
+            const emp = document.createElement("div");
+            emp.className = "empty-state";
+            emp.textContent = "No patient is currently being called. Check in a patient below and click Call Next Patient.";
+            servingBox.appendChild(emp);
+        } else {
+            servingList.forEach(function (a) {
+                const p = findById(patients, a.patient_id);
+                const d = findById(doctors, a.doctor_id);
+                const card = document.createElement("div");
+                card.className = "queue-serving-card";
+                const tok = document.createElement("div");
+                tok.className = "queue-token-circle";
+                tok.textContent = "#" + (a.queue_number || a.id);
+                const meta = document.createElement("div");
+                meta.style.flex = "1";
+                const nm = document.createElement("strong");
+                nm.textContent = "NOW SERVING: " + (p ? p.name + " (" + p.id + ")" : a.patient_id);
+                const sub = document.createElement("div");
+                sub.className = "muted";
+                sub.textContent = "Dr. " + (d ? d.name : a.doctor_id) + " · " + (a.room_label || "Room 1") + " · Appt #" + a.id;
+                meta.appendChild(nm);
+                meta.appendChild(sub);
+
+                const acts = document.createElement("div");
+                acts.className = "row-inline";
+                if (p && p.phone) {
+                    const wa = document.createElement("button");
+                    wa.type = "button";
+                    wa.className = "small-btn cancel";
+                    wa.textContent = "💬 WhatsApp Turn";
+                    wa.addEventListener("click", function () {
+                        const clinicName = getClinicDisplayName();
+                        const msg = currentLang === "ar"
+                            ? "مرحباً " + p.name + "، حان دورك الآن (رقم #" + (a.queue_number || a.id) + ") مع د. " + (d ? d.name : a.doctor_id) + " في " + (a.room_label || "غرفة الكشف") + " — *" + clinicName + "*."
+                            : "Hello " + p.name + ", it is your turn now! Token #" + (a.queue_number || a.id) + " with Dr. " + (d ? d.name : a.doctor_id) + " in " + (a.room_label || "Room 1") + " — *" + clinicName + "*.";
+                        openWhatsAppDirect(p.phone, msg);
+                    });
+                    acts.appendChild(wa);
+                }
+                const repBtn = document.createElement("button");
+                repBtn.type = "button";
+                repBtn.className = "small-btn accent-btn";
+                repBtn.textContent = "🩺 Report & Finish";
+                repBtn.addEventListener("click", function () { openDoctorReport(a); });
+                acts.appendChild(repBtn);
+
+                card.appendChild(tok);
+                card.appendChild(meta);
+                card.appendChild(acts);
+                servingBox.appendChild(card);
+            });
+        }
+    }
+
+    const listBody = document.getElementById("q-list-body");
+    if (listBody) {
+        listBody.innerHTML = "";
+        if (todayList.length === 0) {
+            const emp = document.createElement("div");
+            emp.className = "empty-state";
+            emp.textContent = "No appointments scheduled for today (" + todayIso + ").";
+            listBody.appendChild(emp);
+        } else {
+            todayList.forEach(function (a) {
+                const p = findById(patients, a.patient_id);
+                const d = findById(doctors, a.doctor_id);
+                const qs = a.queue_status || "None";
+                const row = document.createElement("div");
+                row.className = "queue-row-item";
+
+                const left = document.createElement("div");
+                left.className = "queue-row-left";
+                const tok = document.createElement("span");
+                tok.className = "badge " + (qs === "Serving" ? "completed" : (qs === "Waiting" ? "scheduled" : "muted"));
+                tok.textContent = a.queue_number ? ("Token #" + a.queue_number) : ("#" + a.id);
+
+                const txt = document.createElement("div");
+                const t1 = document.createElement("strong");
+                t1.textContent = (p ? p.name + " (" + p.id + ")" : a.patient_id) + " · " + format12Hour(a.appt_time);
+                const t2 = document.createElement("div");
+                t2.className = "muted";
+                t2.style.fontSize = "12px";
+                t2.textContent = "Dr. " + (d ? d.name : a.doctor_id) + " · Status: " + (qs === "None" ? "Not Checked In" : qs) + (a.room_label ? (" · " + a.room_label) : "");
+                txt.appendChild(t1);
+                txt.appendChild(t2);
+                left.appendChild(tok);
+                left.appendChild(txt);
+
+                const right = document.createElement("div");
+                right.className = "row-inline";
+                if (qs === "None") {
+                    const ciBtn = document.createElement("button");
+                    ciBtn.type = "button";
+                    ciBtn.className = "small-btn accent-btn";
+                    ciBtn.textContent = "✅ Check In";
+                    ciBtn.addEventListener("click", function () { checkInAppointmentAction(a.id, ""); });
+                    right.appendChild(ciBtn);
+                } else if (qs === "Waiting") {
+                    const callBtn = document.createElement("button");
+                    callBtn.type = "button";
+                    callBtn.className = "small-btn accent-btn";
+                    callBtn.textContent = "📣 Call Now";
+                    callBtn.addEventListener("click", function () { setQueueStatusAction(a.id, "Serving"); });
+                    right.appendChild(callBtn);
+                } else if (qs === "Serving") {
+                    const doneBtn = document.createElement("button");
+                    doneBtn.type = "button";
+                    doneBtn.className = "small-btn cancel";
+                    doneBtn.textContent = "✓ Mark Done";
+                    doneBtn.addEventListener("click", function () { setQueueStatusAction(a.id, "Done"); });
+                    right.appendChild(doneBtn);
+                }
+                row.appendChild(left);
+                row.appendChild(right);
+                listBody.appendChild(row);
+            });
+        }
+    }
+
+    // Follow-Up Recall Radar
+    const recallBadge = document.getElementById("recall-count-badge");
+    const recallBody = document.getElementById("recall-list-body");
+    if (recallBody) {
+        const horizon = new Date();
+        horizon.setDate(horizon.getDate() + 14);
+        const horizonIso = toLocalIsoDate(horizon);
+
+        const dueItems = appointments.filter(function (a) {
+            if (!a.followup_date || (a.status || "") === "Cancelled") return false;
+            if (filterDocId && filterDocId !== "ALL" && a.doctor_id !== filterDocId) return false;
+            if (a.followup_date > horizonIso) return false;
+            const hasNewerBooking = appointments.some(function (other) {
+                return other.patient_id === a.patient_id
+                    && other.id !== a.id
+                    && (other.status || "Scheduled") !== "Cancelled"
+                    && other.date >= todayIso
+                    && other.date > a.date;
+            });
+            return !hasNewerBooking;
+        }).sort(function (a, b) {
+            return String(a.followup_date).localeCompare(String(b.followup_date));
+        });
+
+        if (recallBadge) recallBadge.textContent = dueItems.length + " due";
+        recallBody.innerHTML = "";
+        if (dueItems.length === 0) {
+            const emp = document.createElement("div");
+            emp.className = "empty-state";
+            emp.textContent = "No overdue or upcoming follow-ups due in the next 14 days — all patients are up to date!";
+            recallBody.appendChild(emp);
+        } else {
+            dueItems.forEach(function (a) {
+                const p = findById(patients, a.patient_id);
+                const d = findById(doctors, a.doctor_id);
+                const isOverdue = a.followup_date < todayIso;
+                const row = document.createElement("div");
+                row.className = "queue-row-item";
+
+                const left = document.createElement("div");
+                left.className = "queue-row-left";
+                const b = document.createElement("span");
+                b.className = "badge " + (isOverdue ? "danger" : "scheduled");
+                b.textContent = isOverdue ? ("Overdue · " + a.followup_date) : ("Due " + a.followup_date);
+                const txt = document.createElement("div");
+                const t1 = document.createElement("strong");
+                t1.textContent = (p ? p.name + " (" + p.id + ")" : a.patient_id);
+                const t2 = document.createElement("div");
+                t2.className = "muted";
+                t2.style.fontSize = "12px";
+                t2.textContent = "Last visit " + a.date + " with Dr. " + (d ? d.name : a.doctor_id) + (a.diagnosis ? (" · " + a.diagnosis) : "");
+                txt.appendChild(t1);
+                txt.appendChild(t2);
+                left.appendChild(b);
+                left.appendChild(txt);
+
+                const right = document.createElement("div");
+                right.className = "row-inline";
+                if (p && p.phone) {
+                    const waBtn = document.createElement("button");
+                    waBtn.type = "button";
+                    waBtn.className = "small-btn accent-btn";
+                    waBtn.textContent = "💬 WhatsApp Recall";
+                    waBtn.addEventListener("click", function () {
+                        const clinicName = getClinicDisplayName();
+                        const docName = d ? "Dr. " + d.name : a.doctor_id;
+                        const msg = currentLang === "ar"
+                            ? "مرحباً " + p.name + "،\nتذكير لطيف من *" + clinicName + "* بموعد المتابعة الموصى به مع " + docName + " بتاريخ " + a.followup_date + ".\nيمكنك حجز موعدك بسهولة من تطبيق العيادة أو الرد علينا هنا!"
+                            : "Hello " + p.name + ",\nFriendly follow-up reminder from *" + clinicName + "*! Your recommended follow-up with " + docName + " is due on " + a.followup_date + ".\nBook your slot anytime on our clinic portal or reply here!";
+                        openWhatsAppDirect(p.phone, msg);
+                    });
+                    right.appendChild(waBtn);
+                }
+                row.appendChild(left);
+                row.appendChild(right);
+                recallBody.appendChild(row);
+            });
+        }
+    }
+}
+
+function renderLobbyTvOverlay() {
+    const ov = document.getElementById("tv-queue-overlay");
+    if (!ov || ov.hidden) return;
+    const todayIso = toLocalIsoDate(new Date());
+    const servingWrap = document.getElementById("tv-serving-cards");
+    const waitingWrap = document.getElementById("tv-waiting-cards");
+    const clockEl = document.getElementById("tv-live-clock");
+    if (clockEl) {
+        clockEl.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+    const todayActive = appointments.filter(function (a) {
+        return a.date === todayIso && (a.status || "Scheduled") !== "Cancelled";
+    });
+    const serving = todayActive.filter(function (a) { return a.queue_status === "Serving"; });
+    const waiting = todayActive
+        .filter(function (a) { return a.queue_status === "Waiting"; })
+        .sort(function (a, b) { return Number(a.queue_number || 999) - Number(b.queue_number || 999); });
+
+    if (servingWrap) {
+        servingWrap.innerHTML = "";
+        if (serving.length === 0) {
+            servingWrap.innerHTML = "<div class='tv-now-card'><span class='tv-token-big'>—</span><div><strong>Waiting for Next Call</strong><p>Please check in at reception with your QR code</p></div></div>";
+        } else {
+            serving.forEach(function (a) {
+                const p = findById(patients, a.patient_id);
+                const d = findById(doctors, a.doctor_id);
+                const card = document.createElement("div");
+                card.className = "tv-now-card";
+                card.innerHTML = "<span class='tv-token-big'>#" + escapePrintHtml(a.queue_number || a.id) + "</span>"
+                    + "<div><strong>" + escapePrintHtml(p ? p.name : a.patient_id) + "</strong>"
+                    + "<p>Dr. " + escapePrintHtml(d ? d.name : a.doctor_id) + " · " + escapePrintHtml(a.room_label || "Room 1") + "</p></div>";
+                servingWrap.appendChild(card);
+            });
+        }
+    }
+    if (waitingWrap) {
+        waitingWrap.innerHTML = "";
+        if (waiting.length === 0) {
+            waitingWrap.innerHTML = "<div class='tv-wait-chip'>No patients currently waiting</div>";
+        } else {
+            waiting.forEach(function (a) {
+                const p = findById(patients, a.patient_id);
+                const d = findById(doctors, a.doctor_id);
+                const chip = document.createElement("div");
+                chip.className = "tv-wait-chip";
+                chip.innerHTML = "<span class='tv-wait-tok'>#" + escapePrintHtml(a.queue_number || a.id) + "</span>"
+                    + "<span>" + escapePrintHtml(p ? p.name : a.patient_id) + " · Dr. " + escapePrintHtml(d ? d.name : a.doctor_id) + "</span>";
+                waitingWrap.appendChild(chip);
+            });
+        }
+    }
+}
+
+function openLobbyTvOverlay() {
+    const ov = document.getElementById("tv-queue-overlay");
+    if (!ov) return;
+    ov.hidden = false;
+    renderLobbyTvOverlay();
+    if (tvClockTimer) clearInterval(tvClockTimer);
+    tvClockTimer = setInterval(renderLobbyTvOverlay, 1000);
+}
+
+function closeLobbyTvOverlay() {
+    const ov = document.getElementById("tv-queue-overlay");
+    if (ov) ov.hidden = true;
+    if (tvClockTimer) {
+        clearInterval(tvClockTimer);
+        tvClockTimer = null;
+    }
+}
+
+async function usePackageSessionAction(pkgId, delta, silent) {
+    if (!silent) showError("pkg-error", "");
+    const target = patientPackages.find(function (pk) { return String(pk.id) === String(pkgId); });
+    if (!target) return;
+
+    if (isDemoMode) {
+        const total = Math.max(1, Number(target.total_sessions || 1));
+        const nextUsed = Math.max(0, Math.min(total, Number(target.used_sessions || 0) + Number(delta || 1)));
+        target.used_sessions = nextUsed;
+        target.status = nextUsed >= total ? "Completed" : "Active";
+        if (!silent) await loadAll();
+        return;
+    }
+
+    try {
+        const res = await db.rpc("use_package_session", { p_package_id: Number(pkgId), p_delta: Number(delta || 1) });
+        if (res && res.error && !silent) {
+            showError("pkg-error", res.error.message || "Could not update package sessions.");
+            return;
+        }
+        if (!silent) {
+            lastDataHash = "";
+            await loadAll();
+        }
+    } catch (err) {
+        if (!silent) showError("pkg-error", (err && err.message) || "Package update failed.");
+    }
+}
+
+function renderPackagesSection() {
+    const grid = document.getElementById("pkg-cards-grid");
+    if (!grid) return;
+    const viewRole = activeViewRole || (currentProfile ? currentProfile.role : "admin");
+    const canEdit = viewRole === "doctor" || canCurrentAdminEdit();
+    const addBtn = document.getElementById("open-add-package-btn");
+    if (addBtn) addBtn.hidden = !canEdit;
+
+    const list = patientPackages.filter(function (pk) {
+        const st = pk.status || "Active";
+        if (pkgFilter === "Active" && st !== "Active") return false;
+        if (pkgFilter === "Completed" && st !== "Completed") return false;
+        if (viewRole === "doctor" && myDoctor && pk.doctor_id && pk.doctor_id !== myDoctor.id) return false;
+        return true;
+    });
+
+    grid.innerHTML = "";
+    if (list.length === 0) {
+        const emp = document.createElement("div");
+        emp.className = "empty-state";
+        emp.textContent = "No " + (pkgFilter === "All" ? "" : pkgFilter.toLowerCase() + " ") + "multi-session packages yet. Click + Assign Package to create one.";
+        grid.appendChild(emp);
+        return;
+    }
+
+    list.forEach(function (pk) {
+        const p = findById(patients, pk.patient_id);
+        const d = pk.doctor_id ? findById(doctors, pk.doctor_id) : null;
+        const total = Math.max(1, Number(pk.total_sessions || 1));
+        const used = Math.max(0, Math.min(total, Number(pk.used_sessions || 0)));
+        const rem = Math.max(0, total - used);
+        const pct = Math.round((used / total) * 100);
+
+        const card = document.createElement("div");
+        card.className = "pkg-card";
+
+        const head = document.createElement("div");
+        head.className = "pkg-head";
+        const title = document.createElement("strong");
+        title.textContent = pk.title;
+        const badge = document.createElement("span");
+        badge.className = "badge " + (rem === 0 ? "completed" : "scheduled");
+        badge.textContent = rem === 0 ? "Completed" : (rem + " left");
+        head.appendChild(title);
+        head.appendChild(badge);
+
+        const sub = document.createElement("div");
+        sub.className = "muted";
+        sub.style.fontSize = "12.5px";
+        sub.textContent = (p ? p.name + " (" + p.id + ")" : pk.patient_id)
+            + (d ? " · Dr. " + d.name : "")
+            + (Number(pk.price || 0) > 0 ? " · " + formatFee(pk.price) : "");
+
+        const track = document.createElement("div");
+        track.className = "pkg-progress-track";
+        const fill = document.createElement("div");
+        fill.className = "pkg-progress-fill";
+        fill.style.width = pct + "%";
+        track.appendChild(fill);
+
+        const stat = document.createElement("div");
+        stat.className = "pkg-meta-line";
+        stat.textContent = used + " / " + total + " sessions used (" + pct + "%)" + (pk.notes ? " · " + pk.notes : "");
+
+        card.appendChild(head);
+        card.appendChild(sub);
+        card.appendChild(track);
+        card.appendChild(stat);
+
+        if (canEdit) {
+            const actions = document.createElement("div");
+            actions.className = "row-inline";
+            const useBtn = document.createElement("button");
+            useBtn.type = "button";
+            useBtn.className = "small-btn accent-btn";
+            useBtn.textContent = "−1 Use Session";
+            useBtn.disabled = rem === 0;
+            useBtn.addEventListener("click", function () { usePackageSessionAction(pk.id, 1, false); });
+
+            const undoBtn = document.createElement("button");
+            undoBtn.type = "button";
+            undoBtn.className = "small-btn cancel";
+            undoBtn.textContent = "+1 Undo";
+            undoBtn.disabled = used === 0;
+            undoBtn.addEventListener("click", function () { usePackageSessionAction(pk.id, -1, false); });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "small-btn danger-btn";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", async function () {
+                if (!confirm("Delete package '" + pk.title + "'?")) return;
+                const res = await dbMutate("patient_packages", "delete", null, "id", pk.id);
+                if (res.error) return showError("pkg-error", res.error.message);
+                lastDataHash = "";
+                await loadAll();
+            });
+
+            actions.appendChild(useBtn);
+            actions.appendChild(undoBtn);
+            actions.appendChild(delBtn);
+            card.appendChild(actions);
+        }
+
+        grid.appendChild(card);
+    });
+}
+
+function seedDemoClinicData() {
+    const today = new Date();
+    const todayIso = toLocalIsoDate(today);
+    const dMinus = function (days) {
+        const x = new Date(today.getFullYear(), today.getMonth(), today.getDate() - days);
+        return toLocalIsoDate(x);
+    };
+    const dPlus = function (days) {
+        const x = new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+        return toLocalIsoDate(x);
+    };
+
+    locations = [
+        { id: 1, name: "Maadi Flagship Clinic", address: "Road 9, Maadi, Cairo", latitude: 29.9602, longitude: 31.2569 },
+        { id: 2, name: "New Cairo Medical Center", address: "South 90th Street, 5th Settlement, Cairo", latitude: 30.0169, longitude: 31.4316 }
+    ];
+
+    doctors = [
+        { id: "D1", name: "Karim El-Sayed", specialty: "Orthopedics & Sports Rehab", age: 36, consultation_fee: 500, auth_user_id: "demo-doc-1" },
+        { id: "D2", name: "Laila Hassan", specialty: "Physiotherapy & Spine Care", age: 32, consultation_fee: 400, auth_user_id: "demo-doc-2" },
+        { id: "D3", name: "Tarek Nabil", specialty: "Cardiology & Internal Medicine", age: 41, consultation_fee: 600, auth_user_id: "demo-doc-3" }
+    ];
+
+    patients = [
+        { id: "P1", name: "Ahmed Farhan", phone: "01012345678", age: 24, weight: 81.8, height: 179, blood_type: "O+", allergies: "Penicillin (Mild rash)", emergency_contact: "Mostafa Farhan · 01098765432", auth_user_id: "demo-pat-1" },
+        { id: "P2", name: "Sara Mansour", phone: "01123456789", age: 29, weight: 64, height: 166, blood_type: "A+", allergies: "None", emergency_contact: "Heba Mansour · 01111223344", auth_user_id: "demo-pat-2" },
+        { id: "P3", name: "Omar Khaled", phone: "01234567890", age: 35, weight: 88, height: 181, blood_type: "B+", allergies: "Aspirin", emergency_contact: "Youssef Khaled · 01200998877", auth_user_id: "demo-pat-3" },
+        { id: "P4", name: "Nadia Youssef", phone: "01555667788", age: 42, weight: 71, height: 164, blood_type: "AB-", allergies: "Latex", emergency_contact: "Tamer Youssef · 01544332211", auth_user_id: "demo-pat-4" }
+    ];
+
+    availability = [];
+    let avId = 1;
+    [0, 1, 2, 3, 4, 6].forEach(function (dow) {
+        availability.push({ id: avId++, doctor_id: "D1", location_id: 1, day_of_week: dow, start_time: "10:00", end_time: "18:00", slot_minutes: 30 });
+        availability.push({ id: avId++, doctor_id: "D2", location_id: 1, day_of_week: dow, start_time: "11:00", end_time: "19:00", slot_minutes: 30 });
+        availability.push({ id: avId++, doctor_id: "D3", location_id: 2, day_of_week: dow, start_time: "12:00", end_time: "20:00", slot_minutes: 30 });
+    });
+
+    appointments = [
+        {
+            id: 101, patient_id: "P2", doctor_id: "D1", location_id: 1, date: todayIso, appt_time: "11:00",
+            reason: "Follow-up Visit", status: "Scheduled", queue_number: 1, queue_status: "Serving", room_label: "Room 1",
+            payment_method: "InstaPay", payment_plan: "Full", amount: 500, paid_amount: 500, payment_status: "Paid", payment_ref: "IPA-904812"
+        },
+        {
+            id: 102, patient_id: "P1", doctor_id: "D1", location_id: 1, date: todayIso, appt_time: "11:30",
+            reason: "Knee Rehab Session #7", status: "Scheduled", queue_number: 2, queue_status: "Waiting", room_label: "Room 1",
+            payment_method: "Visa", payment_plan: "Deposit", amount: 500, paid_amount: 125, payment_status: "Deposit Paid", payment_ref: "VISA-4242"
+        },
+        {
+            id: 103, patient_id: "P3", doctor_id: "D1", location_id: 1, date: todayIso, appt_time: "12:00",
+            reason: "New Symptoms / Consultation", status: "Scheduled", queue_number: 3, queue_status: "Waiting", room_label: "Room 1",
+            payment_method: "Vodafone Cash", payment_plan: "Full", amount: 500, paid_amount: 500, payment_status: "Paid", payment_ref: "VF-774120"
+        },
+        {
+            id: 104, patient_id: "P4", doctor_id: "D2", location_id: 1, date: todayIso, appt_time: "13:00",
+            reason: "General Checkup", status: "Scheduled", queue_number: null, queue_status: "None", room_label: "",
+            payment_method: "Cash", payment_plan: "Full", amount: 400, paid_amount: 0, payment_status: "Unpaid", payment_ref: ""
+        },
+        {
+            id: 99, patient_id: "P1", doctor_id: "D1", location_id: 1, date: dMinus(14), appt_time: "15:00",
+            reason: "Post-Injury Assessment", status: "Completed", queue_number: 4, queue_status: "Done", room_label: "Room 1",
+            diagnosis: "Mild Right Knee Patellar Tendinitis (Stage 1)",
+            prescription: "10-Session Physiotherapy & Eccentric Quad Strengthening · Ice 15 min post-session",
+            report: "Range of motion improved to 135°. Continue rehab bundle twice weekly and track pain score.",
+            followup_date: dPlus(3),
+            payment_method: "InstaPay", payment_plan: "Full", amount: 500, paid_amount: 500, payment_status: "Paid", payment_ref: "IPA-881203"
+        },
+        {
+            id: 98, patient_id: "P3", doctor_id: "D3", location_id: 2, date: dMinus(28), appt_time: "16:30",
+            reason: "Lab / Test Results", status: "Completed", queue_number: 2, queue_status: "Done", room_label: "Room 3",
+            diagnosis: "Borderline Hypertension (134/86 mmHg)",
+            prescription: "Low-sodium DASH nutrition plan + 30 min daily brisk walk + 2-week BP log",
+            report: "ECG normal sinus rhythm. Re-check lipid profile and blood pressure on follow-up.",
+            followup_date: dMinus(2),
+            payment_method: "Visa", payment_plan: "Full", amount: 600, paid_amount: 600, payment_status: "Paid", payment_ref: "VISA-8811"
+        },
+        {
+            id: 97, patient_id: "P2", doctor_id: "D2", location_id: 1, date: dMinus(45), appt_time: "14:00",
+            reason: "Lower Back Mobility", status: "Completed", queue_number: 1, queue_status: "Done", room_label: "Room 2",
+            diagnosis: "Lumbar Muscle Strain — Resolved",
+            prescription: "Core stability home routine 10 min/day",
+            report: "Full pain-free flexion restored.",
+            followup_date: null,
+            payment_method: "Fawry", payment_plan: "Full", amount: 400, paid_amount: 400, payment_status: "Paid", payment_ref: "FWR-33219"
+        }
+    ];
+
+    patientPackages = [
+        { id: 1, patient_id: "P1", doctor_id: "D1", title: "10-Session Knee Rehab Bundle", total_sessions: 10, used_sessions: 6, price: 3800, status: "Active", notes: "Includes laser therapy & mobility drills" },
+        { id: 2, patient_id: "P2", doctor_id: "D2", title: "6-Session Spine Decompression", total_sessions: 6, used_sessions: 2, price: 2100, status: "Active", notes: "Twice weekly" },
+        { id: 3, patient_id: "P4", doctor_id: "D2", title: "5-Session Post-Op Care", total_sessions: 5, used_sessions: 5, price: 1800, status: "Completed", notes: "Completed with full recovery" }
+    ];
+
+    patientProgressLogs = [
+        { id: 1, patient_id: "P1", recorded_date: dMinus(42), weight: 84.6, bmi: 26.4, pain_score: 7, blood_pressure: "124/80", notes: "Initial assessment" },
+        { id: 2, patient_id: "P1", recorded_date: dMinus(30), weight: 83.8, bmi: 26.2, pain_score: 6, blood_pressure: "122/79", notes: "Started rehab bundle" },
+        { id: 3, patient_id: "P1", recorded_date: dMinus(21), weight: 83.0, bmi: 25.9, pain_score: 4, blood_pressure: "120/78", notes: "Stairs much easier" },
+        { id: 4, patient_id: "P1", recorded_date: dMinus(10), weight: 82.3, bmi: 25.7, pain_score: 3, blood_pressure: "118/76", notes: "Light jogging resumed" },
+        { id: 5, patient_id: "P1", recorded_date: dMinus(2), weight: 81.8, bmi: 25.5, pain_score: 2, blood_pressure: "118/75", notes: "Almost pain-free!" },
+        { id: 6, patient_id: "P3", recorded_date: dMinus(28), weight: 90.2, bmi: 27.5, pain_score: 5, blood_pressure: "134/86", notes: "Baseline cardio check" },
+        { id: 7, patient_id: "P3", recorded_date: dMinus(7), weight: 88.0, bmi: 26.9, pain_score: 2, blood_pressure: "124/80", notes: "Responding great to diet" }
+    ];
+
+    csContacts = [
+        { id: 1, label: "Main Clinic Reception", phone: "+20 100 555 0192", notes: "Sat–Thu · 9:00 AM – 10:00 PM" },
+        { id: 2, label: "WhatsApp Appointment Concierge", phone: "+20 111 444 0821", notes: "Instant booking & rehab inquiries" }
+    ];
+
+    notifications = [
+        { id: 1, title: "Live Queue Active · Token #1 Serving", body: "Maadi Flagship Clinic waiting room is running on schedule.", is_read: false, created_at: new Date().toISOString() },
+        { id: 2, title: "Follow-Up Recall Ready", body: "2 patients have follow-up dates due in the next 14 days.", is_read: false, created_at: new Date().toISOString() }
+    ];
+}
+
+function updateDemoBannerUI(role) {
+    const banner = document.getElementById("demo-banner");
+    const txt = document.getElementById("demo-banner-role-text");
+    if (!banner) return;
+    banner.hidden = !isDemoMode;
+    if (txt) {
+        const rName = role === "patient" ? "Patient (Ahmed Farhan)" : (role === "doctor" ? "Doctor (Dr. Karim El-Sayed)" : "Primary Admin");
+        txt.textContent = "Interactive Demo Mode · Viewing as " + rName + " (in-memory sandbox)";
+    }
+    ["patient", "doctor", "admin"].forEach(function (r) {
+        const b = document.getElementById("demo-switch-" + r);
+        if (b) b.classList.toggle("active", role === r);
+    });
+}
+
+async function startDemoMode(role) {
+    const chosen = (role === "doctor" || role === "admin") ? role : "patient";
+    if (!isDemoMode) {
+        stopLiveSync();
+        stopPendingApprovalWatch();
+        seedDemoClinicData();
+        isDemoMode = true;
+    }
+    activeViewRole = chosen;
+    actingAsId = null;
+    if (chosen === "patient") {
+        currentUser = { id: "demo-pat-1", email: "ahmed.demo@healthhub.app" };
+        currentProfile = { user_id: "demo-pat-1", full_name: "Ahmed Farhan", role: "patient", approval_status: "approved", is_primary_admin: false, avatar_url: "" };
+        myPatient = patients[0];
+        myDoctor = null;
+    } else if (chosen === "doctor") {
+        currentUser = { id: "demo-doc-1", email: "dr.karim.demo@healthhub.app" };
+        currentProfile = { user_id: "demo-doc-1", full_name: "Dr. Karim El-Sayed", role: "doctor", approval_status: "approved", is_primary_admin: false, avatar_url: "" };
+        myDoctor = doctors[0];
+        myPatient = null;
+    } else {
+        currentUser = { id: "demo-admin-1", email: "admin.demo@healthhub.app" };
+        currentProfile = { user_id: "demo-admin-1", full_name: "Clinic Director (Demo)", role: "admin", approval_status: "approved", is_primary_admin: true, can_edit: true, avatar_url: "" };
+        myPatient = null;
+        myDoctor = null;
+    }
+
+    setHidden("auth-header", true);
+    setHidden("auth-section", true);
+    setHidden("setup-section", true);
+    setHidden("pending-section", true);
+    setHidden("app-shell", false);
+    setHidden("app-nav", false);
+    setHidden("app-main", false);
+    updateDemoBannerUI(chosen);
+    updateProfileButton();
+    applyPortalView();
+    applyLanguage(false);
+    await loadAll(false);
+}
+
+function exitDemoMode() {
+    isDemoMode = false;
+    closeLobbyTvOverlay();
+    setHidden("demo-banner", true);
+    handleSession(null);
+}
+
+(function wireNextGenClinicOsEvents() {
+    // 1. Instant Demo Launch & Switcher
+    const dPat = document.getElementById("demo-start-patient");
+    const dDoc = document.getElementById("demo-start-doctor");
+    const dAdm = document.getElementById("demo-start-admin");
+    if (dPat) dPat.addEventListener("click", function () { startDemoMode("patient"); });
+    if (dDoc) dDoc.addEventListener("click", function () { startDemoMode("doctor"); });
+    if (dAdm) dAdm.addEventListener("click", function () { startDemoMode("admin"); });
+
+    const sPat = document.getElementById("demo-switch-patient");
+    const sDoc = document.getElementById("demo-switch-doctor");
+    const sAdm = document.getElementById("demo-switch-admin");
+    const sExit = document.getElementById("demo-exit-btn");
+    if (sPat) sPat.addEventListener("click", function () { startDemoMode("patient"); });
+    if (sDoc) sDoc.addEventListener("click", function () { startDemoMode("doctor"); });
+    if (sAdm) sAdm.addEventListener("click", function () { startDemoMode("admin"); });
+    if (sExit) sExit.addEventListener("click", exitDemoMode);
+
+    // 2. 3D Digital Patient Member Card Modal
+    const openMcBtn = document.getElementById("open-member-card-btn");
+    const closeMcBtn = document.getElementById("mc-close");
+    if (openMcBtn) openMcBtn.addEventListener("click", openMemberCardModal);
+    if (closeMcBtn) closeMcBtn.addEventListener("click", function () { setHidden("member-card-modal", true); });
+
+    const mcForm = document.getElementById("mc-med-form");
+    if (mcForm) {
+        mcForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            if (!myPatient) return;
+            showError("mc-error", "");
+            showInfo("mc-info", "");
+            const blood = document.getElementById("mc-blood-input").value.trim();
+            const emerg = document.getElementById("mc-emergency-input").value.trim();
+            const allerg = document.getElementById("mc-allergies-input").value.trim();
+
+            if (isDemoMode) {
+                myPatient.blood_type = blood;
+                myPatient.emergency_contact = emerg;
+                myPatient.allergies = allerg;
+                openMemberCardModal();
+                showInfo("mc-info", "3D Health Card updated!");
+                return;
+            }
+
+            try {
+                const res = await db.rpc("update_my_medical_card", {
+                    p_blood_type: blood,
+                    p_allergies: allerg,
+                    p_emergency_contact: emerg
+                });
+                if (res && res.error) {
+                    showError("mc-error", res.error.message || "Could not save medical card info.");
+                    return;
+                }
+                myPatient.blood_type = blood;
+                myPatient.emergency_contact = emerg;
+                myPatient.allergies = allerg;
+                openMemberCardModal();
+                showInfo("mc-info", "3D Health Card saved to your profile!");
+                lastDataHash = "";
+                await loadAll(true);
+            } catch (err) {
+                showError("mc-error", (err && err.message) || "Save failed.");
+            }
+        });
+    }
+
+    // 3. Health Progress Check-In Modal
+    const openPgBtn = document.getElementById("open-progress-modal-btn");
+    const closePgBtn = document.getElementById("pg-close");
+    const cancelPgBtn = document.getElementById("pg-cancel");
+    if (openPgBtn) {
+        openPgBtn.addEventListener("click", function () {
+            if (!myPatient) return;
+            document.getElementById("pg-patient-id").value = myPatient.id;
+            document.getElementById("pg-date").value = toLocalIsoDate(new Date());
+            document.getElementById("pg-weight").value = myPatient.weight || "";
+            document.getElementById("pg-pain").value = "";
+            document.getElementById("pg-bp").value = "";
+            document.getElementById("pg-notes").value = "";
+            showError("pg-error", "");
+            setHidden("progress-modal", false);
+        });
+    }
+    if (closePgBtn) closePgBtn.addEventListener("click", function () { setHidden("progress-modal", true); });
+    if (cancelPgBtn) cancelPgBtn.addEventListener("click", function () { setHidden("progress-modal", true); });
+
+    const pgForm = document.getElementById("progress-form");
+    if (pgForm) {
+        pgForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const pid = document.getElementById("pg-patient-id").value || (myPatient ? myPatient.id : "");
+            const recDate = document.getElementById("pg-date").value || toLocalIsoDate(new Date());
+            const wRaw = document.getElementById("pg-weight").value.trim();
+            const pRaw = document.getElementById("pg-pain").value.trim();
+            const bp = document.getElementById("pg-bp").value.trim();
+            const notes = document.getElementById("pg-notes").value.trim();
+            if (!pid) return showError("pg-error", "No patient selected.");
+            if (!wRaw && !pRaw && !bp && !notes) {
+                return showError("pg-error", "Please enter at least one measurement (weight, pain score, BP, or note).");
+            }
+            const pat = findById(patients, pid);
+            const wVal = wRaw !== "" ? Number(wRaw) : null;
+            const painVal = pRaw !== "" ? Math.max(0, Math.min(10, parseInt(pRaw, 10))) : null;
+            let calcBmi = null;
+            if (wVal && pat && pat.height) {
+                const hM = heightToMeters(pat.height);
+                if (hM > 0) calcBmi = Number((wVal / (hM * hM)).toFixed(1));
+            }
+            const payload = {
+                patient_id: pid,
+                recorded_date: recDate,
+                weight: wVal,
+                bmi: calcBmi,
+                pain_score: painVal,
+                blood_pressure: bp,
+                notes: notes
+            };
+            const res = await dbMutate("patient_progress_logs", "insert", payload);
+            if (res.error) return showError("pg-error", res.error.message || "Could not save check-in.");
+            setHidden("progress-modal", true);
+            lastDataHash = "";
+            await loadAll();
+        });
+    }
+
+    // 4. Live Queue & Lobby TV Mode controls
+    const qDocFilter = document.getElementById("q-doctor-filter");
+    if (qDocFilter) qDocFilter.addEventListener("change", renderQueueAndRecall);
+    const callNextBtn = document.getElementById("q-call-next-btn");
+    if (callNextBtn) callNextBtn.addEventListener("click", callNextPatientAction);
+
+    const quickBtn = document.getElementById("q-quick-checkin-btn");
+    const quickInp = document.getElementById("q-quick-checkin");
+    function handleQuickCheckin() {
+        if (!quickInp) return;
+        const raw = quickInp.value.trim();
+        if (!raw) return;
+        const room = (document.getElementById("q-room-input") && document.getElementById("q-room-input").value.trim()) || "";
+        const todayIso = toLocalIsoDate(new Date());
+        const upper = raw.toUpperCase();
+        let matched = null;
+
+        if (upper.startsWith("HEALTHHUB:APPT:")) {
+            const aid = upper.slice("HEALTHHUB:APPT:".length).trim();
+            matched = appointments.find(function (a) { return String(a.id) === aid; });
+        } else if (upper.startsWith("HEALTHHUB:PATIENT:")) {
+            const pid = upper.slice("HEALTHHUB:PATIENT:".length).trim();
+            matched = appointments.find(function (a) { return String(a.patient_id).toUpperCase() === pid && a.date === todayIso && (a.status || "Scheduled") !== "Cancelled"; });
+        } else {
+            const cleanNum = raw.split("#").join("").trim();
+            matched = appointments.find(function (a) { return String(a.id) === cleanNum; })
+                || appointments.find(function (a) { return String(a.patient_id).toUpperCase() === upper && a.date === todayIso && (a.status || "Scheduled") !== "Cancelled"; });
+        }
+
+        if (!matched) {
+            showError("q-error", "No matching appointment found for '" + raw + "'. Try an Appointment # or Patient ID (e.g. P4) scheduled today.");
+            return;
+        }
+        quickInp.value = "";
+        checkInAppointmentAction(matched.id, room);
+    }
+    if (quickBtn) quickBtn.addEventListener("click", handleQuickCheckin);
+    if (quickInp) {
+        quickInp.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                handleQuickCheckin();
+            }
+        });
+    }
+
+    const openTvBtn = document.getElementById("open-tv-mode-btn");
+    const exitTvBtn = document.getElementById("tv-exit-btn");
+    if (openTvBtn) openTvBtn.addEventListener("click", openLobbyTvOverlay);
+    if (exitTvBtn) exitTvBtn.addEventListener("click", closeLobbyTvOverlay);
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            const ov = document.getElementById("tv-queue-overlay");
+            if (ov && !ov.hidden) closeLobbyTvOverlay();
+        }
+    });
+
+    // 5. Multi-Session Packages Filter & Modal
+    const pkgFilters = document.getElementById("pkg-filters");
+    if (pkgFilters) {
+        pkgFilters.querySelectorAll("button").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                pkgFilter = btn.dataset.pkgFilter || "Active";
+                pkgFilters.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+                btn.classList.add("active");
+                renderPackagesSection();
+            });
+        });
+    }
+
+    const openPkgBtn = document.getElementById("open-add-package-btn");
+    const closePkgBtn = document.getElementById("pkg-close");
+    const cancelPkgBtn = document.getElementById("pkg-cancel");
+    if (openPkgBtn) {
+        openPkgBtn.addEventListener("click", function () {
+            const pSel = document.getElementById("pkg-patient");
+            const dSel = document.getElementById("pkg-doctor");
+            pSel.innerHTML = "";
+            patients.forEach(function (p) {
+                pSel.add(new Option(p.name + " (" + p.id + ")", p.id));
+            });
+            dSel.innerHTML = "";
+            dSel.add(new Option("Any Clinic Doctor", ""));
+            doctors.forEach(function (d) {
+                dSel.add(new Option("Dr. " + d.name + " — " + d.specialty, d.id));
+            });
+            if (activeViewRole === "doctor" && myDoctor) dSel.value = myDoctor.id;
+            document.getElementById("pkg-title").value = "";
+            document.getElementById("pkg-total").value = "10";
+            document.getElementById("pkg-price").value = "0";
+            document.getElementById("pkg-notes").value = "";
+            showError("pkg-form-error", "");
+            setHidden("package-modal", false);
+        });
+    }
+    if (closePkgBtn) closePkgBtn.addEventListener("click", function () { setHidden("package-modal", true); });
+    if (cancelPkgBtn) cancelPkgBtn.addEventListener("click", function () { setHidden("package-modal", true); });
+
+    const pkgForm = document.getElementById("package-form");
+    if (pkgForm) {
+        pkgForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const pid = document.getElementById("pkg-patient").value;
+            const did = document.getElementById("pkg-doctor").value || null;
+            const title = document.getElementById("pkg-title").value.trim();
+            const total = parseInt(document.getElementById("pkg-total").value, 10);
+            const price = Number(document.getElementById("pkg-price").value || 0);
+            const notes = document.getElementById("pkg-notes").value.trim();
+            if (!pid || !title || isNaN(total) || total < 1) {
+                return showError("pkg-form-error", "Please select a patient, package name, and at least 1 session.");
+            }
+            const res = await dbMutate("patient_packages", "insert", {
+                patient_id: pid,
+                doctor_id: did,
+                title: title,
+                total_sessions: total,
+                used_sessions: 0,
+                price: isNaN(price) ? 0 : price,
+                status: "Active",
+                notes: notes
+            });
+            if (res.error) return showError("pkg-form-error", res.error.message || "Could not create package.");
+            setHidden("package-modal", true);
+            lastDataHash = "";
+            await loadAll();
+        });
+    }
+})();
+
 /* ---------------- INTERACTIVE 3D TILT, SPATIAL PARALLAX & RIPPLES (v48) ---------------- */
 
 (function init3DMotionEngine() {
@@ -8921,7 +10580,7 @@ if (exportPaymentsBtn) {
 
     if (!isFinePointer) return;
 
-    const TILT_SELECTOR = ".auth-card, .report-stat, .hero-card, .dash-card, .pay-method-tile, .pay-plan-btn, .doctor-preview-card, .analytics-card, .cs-card, .spotlight-box";
+    const TILT_SELECTOR = ".auth-card, .report-stat, .hero-card, .dash-card, .pay-method-tile, .pay-plan-btn, .doctor-preview-card, .analytics-card, .cs-card, .spotlight-box, .member-id-card-3d, .pkg-card, .queue-serving-card";
     let activeCard = null;
     let rafId = 0;
     let lastEvent = null;

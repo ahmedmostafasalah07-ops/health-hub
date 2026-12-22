@@ -12,11 +12,24 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="stylesheet" href="style.css?v=48">
+    <link rel="stylesheet" href="style.css?v=49">
 </head>
 <body data-bg="auth">
 
     <!-- OFFLINE / SYNC STATUS BANNER -->
+    <div id="demo-banner" class="demo-banner" hidden>
+        <div class="demo-banner-left">
+            <span class="badge completed">&#10024; Instant Live Demo</span>
+            <span id="demo-banner-role-text" class="demo-banner-sub">Exploring sample clinic data</span>
+        </div>
+        <div class="demo-banner-actions">
+            <button type="button" id="demo-switch-patient" class="cancel small-btn" data-i18n="rolePatient">Patient</button>
+            <button type="button" id="demo-switch-doctor" class="cancel small-btn" data-i18n="roleDoctor">Doctor</button>
+            <button type="button" id="demo-switch-admin" class="cancel small-btn" data-i18n="roleAdmin">Admin</button>
+            <button type="button" id="demo-exit-btn" class="danger-btn small-btn" data-i18n="exitDemoBtn">Exit Demo</button>
+        </div>
+    </div>
+
     <div id="offline-banner" class="offline-banner" hidden>
         <span id="offline-banner-text">Offline mode — showing saved data.</span>
     </div>
@@ -86,6 +99,14 @@
             </div>
             <div class="auth-divider"><span data-i18n="dontHaveAccount">Don't have an account?</span></div>
             <button type="button" id="tab-signup" class="auth-switch-btn" data-i18n="createAccount">Create account</button>
+            <div class="demo-launch-card">
+                <small class="muted" data-i18n="instantDemoLabel">&#10024; Want to explore first without signing up?</small>
+                <div class="demo-launch-btns">
+                    <button type="button" id="demo-start-patient" class="cancel small-btn">&#10084;&#65039; Patient Demo</button>
+                    <button type="button" id="demo-start-doctor" class="cancel small-btn">&#129658; Doctor Demo</button>
+                    <button type="button" id="demo-start-admin" class="accent-btn small-btn">&#128737;&#65039; Admin Demo</button>
+                </div>
+            </div>
         </form>
 
         <!-- SIGN UP FORM -->
@@ -321,11 +342,19 @@
                     </div>
                     <div class="hero-actions">
                         <button type="button" id="pp-go-book" class="accent-btn" data-i18n="bookAppointmentBtn">&#128197; Book Appointment</button>
+                        <button type="button" id="open-member-card-btn" class="cancel" data-i18n="memberCardBtn">&#129706; 3D Health Card</button>
                         <button type="button" id="pp-go-edit" class="cancel" data-i18n="editProfileBtn">&#9998; Edit Profile</button>
                     </div>
                 </div>
 
-                <!-- Vital Stats Grid -->
+                <div id="pp-queue-card" class="dash-card queue-live-card" hidden>
+                    <div class="dash-card-head">
+                        <h3 data-i18n="liveQueueCardTitle">&#128250; Live Waiting-Room Queue</h3>
+                        <span id="pp-queue-badge" class="badge scheduled">Today</span>
+                    </div>
+                    <div id="pp-queue-body"></div>
+                </div>
+
                 <div id="pp-stats" class="report-grid"></div>
 
                 <!-- Visual BMI Health Gauge -->
@@ -342,6 +371,25 @@
                         <div id="pp-bmi-pin" class="bmi-pin" style="left:50%"></div>
                     </div>
                     <p id="pp-bmi-target" class="muted"></p>
+                </div>
+
+                <div id="pp-progress-card" class="dash-card">
+                    <div class="dash-card-head">
+                        <div>
+                            <h3 data-i18n="progressTimelineTitle">&#128200; Health &amp; Recovery Progress</h3>
+                            <small id="pp-progress-delta" class="muted"></small>
+                        </div>
+                        <button type="button" id="open-progress-modal-btn" class="accent-btn small-btn" data-i18n="logCheckinBtn">+ Log Check-In</button>
+                    </div>
+                    <div id="pp-progress-chart" class="progress-chart-box"></div>
+                    <div id="pp-progress-list" class="progress-log-strip"></div>
+                </div>
+
+                <div id="pp-packages-card" class="dash-card" hidden>
+                    <div class="dash-card-head">
+                        <h3 data-i18n="myPackagesTitle">&#127903; My Session Packages</h3>
+                    </div>
+                    <div id="pp-packages-list" class="packages-grid"></div>
                 </div>
 
                 <!-- Two-Column Dashboard: Next Appointment + Latest Doctor Report -->
@@ -973,6 +1021,83 @@
                 </div>
             </section>
 
+            <section id="queue-sec" hidden>
+                <div class="section-head">
+                    <div>
+                        <h2 data-i18n="liveQueueTitle">&#128250; Live Waiting-Room Queue &amp; Recall</h2>
+                        <p class="muted" data-i18n="liveQueueSub">Check in patients by ID/QR, call the next token live, open Lobby TV Display, and send 1-click Follow-Up recalls.</p>
+                    </div>
+                    <div class="head-actions">
+                        <button type="button" id="open-tv-mode-btn" class="accent-btn" data-i18n="openTvModeBtn">&#128250; Open Lobby TV Screen</button>
+                    </div>
+                </div>
+
+                <div class="dash-card queue-control-bar">
+                    <div class="queue-controls-row">
+                        <div class="field-item">
+                            <label class="field-label" for="q-doctor-filter" data-i18n="colDoctor">Doctor</label>
+                            <select id="q-doctor-filter"></select>
+                        </div>
+                        <div class="field-item">
+                            <label class="field-label" for="q-room-input" data-i18n="roomLabel">Room / Suite</label>
+                            <input id="q-room-input" value="Room 1" placeholder="e.g. Room 1, Rehab Suite">
+                        </div>
+                        <div class="field-item">
+                            <label class="field-label" for="q-quick-checkin" data-i18n="quickCheckinLabel">Quick Check-In (Appt # or Patient ID)</label>
+                            <div class="password-wrap">
+                                <input id="q-quick-checkin" placeholder="e.g. 12 or P4">
+                                <button type="button" id="q-quick-checkin-btn" class="cancel small-btn" data-i18n="checkInBtn">Check In</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="queue-call-row">
+                        <button type="button" id="q-call-next-btn" class="accent-btn" data-i18n="callNextBtn">&#9654; Call Next Waiting Patient</button>
+                        <span id="q-info" class="info" style="margin:0;"></span>
+                        <span id="q-error" class="error" style="margin:0;"></span>
+                    </div>
+                </div>
+
+                <div id="q-serving-box" class="queue-serving-grid"></div>
+
+                <div class="dash-card" style="margin-bottom:16px;">
+                    <div class="dash-card-head">
+                        <h3 data-i18n="todayQueueListTitle">Today's Queue &amp; Scheduled Visits</h3>
+                        <span id="q-today-count" class="badge scheduled">0</span>
+                    </div>
+                    <div id="q-list-body" class="queue-board-list"></div>
+                </div>
+
+                <div class="dash-card">
+                    <div class="dash-card-head">
+                        <div>
+                            <h3 data-i18n="recallRadarTitle">&#127919; Follow-Up Recall Radar</h3>
+                            <small class="muted" data-i18n="recallRadarSub">Patients with follow-up dates due now or within 14 days who haven't re-booked yet.</small>
+                        </div>
+                        <span id="recall-count-badge" class="badge completed">0</span>
+                    </div>
+                    <div id="recall-list-body" class="queue-board-list"></div>
+                </div>
+            </section>
+
+            <section id="packages-sec" hidden>
+                <div class="section-head">
+                    <div>
+                        <h2 data-i18n="packagesSecTitle">&#127903; Multi-Session Packages &amp; Credits</h2>
+                        <p class="muted" data-i18n="packagesSecSub">Create rehab, dental, laser, or nutrition packages and deduct sessions automatically as patients visit.</p>
+                    </div>
+                    <div class="head-actions">
+                        <button type="button" id="open-add-package-btn" class="accent-btn" data-i18n="addPackageBtn">+ Assign Package</button>
+                    </div>
+                </div>
+                <div class="filter-pills" id="pkg-filters" style="margin-bottom:12px;">
+                    <button type="button" data-pkgfilter="Active" class="active" data-i18n="pkgFilterActive">Active</button>
+                    <button type="button" data-pkgfilter="Completed" data-i18n="pkgFilterCompleted">Completed</button>
+                    <button type="button" data-pkgfilter="All" data-i18n="filterAll">All</button>
+                </div>
+                <p id="pkg-error" class="error"></p>
+                <div id="pkg-cards-grid" class="packages-grid"></div>
+            </section>
+
             <section id="clinic-branding-sec" hidden>
                 <div class="section-head">
                     <div>
@@ -1472,6 +1597,10 @@
                 <textarea id="dr-report" rows="3" placeholder="Summary, findings, patient instructions..."></textarea>
                 <label class="field-label">Clinical Notes (internal notes for doctor &amp; admin)</label>
                 <textarea id="dr-notes" rows="2" placeholder="Private clinical observations, symptoms, reminders..."></textarea>
+                <label id="dr-pkg-wrap" class="check-row" hidden>
+                    <input id="dr-deduct-pkg" type="checkbox">
+                    <span id="dr-pkg-label">Deduct 1 session from active package</span>
+                </label>
                 <div class="auth-actions">
                     <button type="submit">Save</button>
                     <button type="button" id="dr-cancel" class="cancel">Cancel</button>
@@ -1899,6 +2028,173 @@
         </div>
     </div>
 
-    <script src="script.js?v=48"></script></script>
+    <div id="tv-queue-overlay" class="tv-overlay" hidden>
+        <div class="tv-topbar">
+            <div class="brand-identity">
+                <img class="brand-logo brand-logo-custom" alt="Clinic Logo" hidden>
+                <span class="tv-clinic-name brand-title-text">Health Hub</span>
+            </div>
+            <div class="tv-clock-group">
+                <span id="tv-live-clock" class="tv-clock">00:00</span>
+                <button type="button" id="tv-exit-btn" class="cancel small-btn" data-i18n="exitTvBtn">Exit TV Mode</button>
+            </div>
+        </div>
+        <div class="tv-main">
+            <div class="tv-col">
+                <h2 class="tv-col-title" data-i18n="tvNowServingTitle">&#128994; NOW SERVING</h2>
+                <div id="tv-serving-cards" class="tv-cards-stack"></div>
+            </div>
+            <div class="tv-col">
+                <h2 class="tv-col-title" data-i18n="tvUpNextTitle">&#9203; UP NEXT IN QUEUE</h2>
+                <div id="tv-waiting-cards" class="tv-waiting-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="member-card-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" style="max-width:460px;">
+            <div class="modal-header">
+                <h2 data-i18n="memberCardModalTitle">&#129706; 3D Digital Health Card</h2>
+                <button type="button" id="mc-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <div id="mc-card-3d" class="member-id-card-3d">
+                <div class="mc-top">
+                    <div class="mc-brand">
+                        <strong class="brand-title-text">Health Hub</strong>
+                        <small>DIGITAL PATIENT ID</small>
+                    </div>
+                    <span id="mc-id-badge" class="badge completed">P1</span>
+                </div>
+                <div class="mc-mid">
+                    <div id="mc-avatar" class="avatar avatar-lg">U</div>
+                    <div class="mc-person">
+                        <strong id="mc-name">Patient Name</strong>
+                        <small id="mc-phone">—</small>
+                        <div class="mc-med-chips">
+                            <span id="mc-blood-chip" class="mc-chip">Blood: —</span>
+                            <span id="mc-bmi-chip" class="mc-chip">BMI: —</span>
+                        </div>
+                    </div>
+                    <div id="mc-qr-box" class="mc-qr-box" aria-label="Patient QR Code"></div>
+                </div>
+                <div class="mc-foot">
+                    <small id="mc-allergies-txt">Allergies: None listed</small>
+                    <small id="mc-emergency-txt">Emergency: —</small>
+                </div>
+            </div>
+            <form id="mc-med-form" class="modal-form" style="margin-top:12px;">
+                <div class="pay-grid-2">
+                    <div class="field-item">
+                        <label class="field-label" for="mc-blood-input" data-i18n="bloodTypeLabel">Blood Type</label>
+                        <select id="mc-blood-input">
+                            <option value="">Not specified</option>
+                            <option value="A+">A+</option><option value="A-">A-</option>
+                            <option value="B+">B+</option><option value="B-">B-</option>
+                            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                            <option value="O+">O+</option><option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" for="mc-emergency-input" data-i18n="emergencyContactLabel">Emergency Contact</label>
+                        <input id="mc-emergency-input" placeholder="e.g. Mom - 010XXXXXXXX">
+                    </div>
+                </div>
+                <div class="field-item">
+                    <label class="field-label" for="mc-allergies-input" data-i18n="allergiesLabel">Allergies / Chronic Notes</label>
+                    <input id="mc-allergies-input" placeholder="e.g. Penicillin, Asthma, None">
+                </div>
+                <p id="mc-error" class="error"></p>
+                <p id="mc-info" class="info"></p>
+                <div class="auth-actions">
+                    <button type="submit" id="mc-save-btn" class="accent-btn" data-i18n="saveMedicalCardBtn">Save Medical Card</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="progress-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" style="max-width:440px;">
+            <div class="modal-header">
+                <h2 data-i18n="logProgressTitle">&#128200; Log Health Check-In</h2>
+                <button type="button" id="pg-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <form id="progress-form" class="modal-form">
+                <input id="pg-patient-id" type="hidden">
+                <div class="pay-grid-2">
+                    <div class="field-item">
+                        <label class="field-label" for="pg-date" data-i18n="colDate">Date</label>
+                        <input id="pg-date" type="date" required>
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" for="pg-weight" data-i18n="weightKg">Weight (Kg)</label>
+                        <input id="pg-weight" type="number" step="0.1" min="2" max="400" placeholder="e.g. 72.5">
+                    </div>
+                </div>
+                <div class="pay-grid-2">
+                    <div class="field-item">
+                        <label class="field-label" for="pg-pain" data-i18n="painScoreLabel">Pain / Discomfort (0–10)</label>
+                        <input id="pg-pain" type="number" min="0" max="10" placeholder="0 = None, 10 = Max">
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" for="pg-bp" data-i18n="bloodPressureLabel">Blood Pressure (optional)</label>
+                        <input id="pg-bp" placeholder="e.g. 120/80">
+                    </div>
+                </div>
+                <div class="field-item">
+                    <label class="field-label" for="pg-notes" data-i18n="colNotes">Notes (optional)</label>
+                    <input id="pg-notes" placeholder="e.g. Knee mobility improved after session 3">
+                </div>
+                <p id="pg-error" class="error"></p>
+                <div class="auth-actions">
+                    <button type="submit" id="pg-submit" class="accent-btn" data-i18n="saveCheckinBtn">Save Check-In</button>
+                    <button type="button" id="pg-cancel" class="cancel" data-i18n="cancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="package-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" style="max-width:460px;">
+            <div class="modal-header">
+                <h2 data-i18n="assignPackageTitle">&#127903; Assign Session Package</h2>
+                <button type="button" id="pkg-close" class="cancel" data-i18n="close">Close</button>
+            </div>
+            <form id="package-form" class="modal-form">
+                <div class="field-item">
+                    <label class="field-label" for="pkg-patient" data-i18n="colPatient">Patient</label>
+                    <select id="pkg-patient" required></select>
+                </div>
+                <div class="field-item">
+                    <label class="field-label" for="pkg-doctor" data-i18n="colDoctor">Doctor (optional)</label>
+                    <select id="pkg-doctor"></select>
+                </div>
+                <div class="field-item">
+                    <label class="field-label" for="pkg-title" data-i18n="packageTitleLabel">Package Name</label>
+                    <input id="pkg-title" placeholder="e.g. 6 Sports Rehab Sessions, 5 Laser Sessions" required>
+                </div>
+                <div class="pay-grid-2">
+                    <div class="field-item">
+                        <label class="field-label" for="pkg-total" data-i18n="totalSessionsLabel">Total Sessions</label>
+                        <input id="pkg-total" type="number" min="1" max="100" value="6" required>
+                    </div>
+                    <div class="field-item">
+                        <label class="field-label" for="pkg-price" data-i18n="packagePriceLabel">Package Price (EGP)</label>
+                        <input id="pkg-price" type="number" min="0" step="10" value="1500" required>
+                    </div>
+                </div>
+                <div class="field-item">
+                    <label class="field-label" for="pkg-notes" data-i18n="colNotes">Notes (optional)</label>
+                    <input id="pkg-notes" placeholder="e.g. Valid for 3 months, includes cupping">
+                </div>
+                <p id="pkg-form-error" class="error"></p>
+                <div class="auth-actions">
+                    <button type="submit" id="pkg-submit" class="accent-btn" data-i18n="savePackageBtn">Save Package</button>
+                    <button type="button" id="pkg-cancel" class="cancel" data-i18n="cancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js?v=49"></script></script>
 </body>
 </html>
