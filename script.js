@@ -10597,8 +10597,6 @@ function exitDemoMode() {
         if (!card) return;
         card.classList.remove("tilt-3d-active");
         card.style.transform = "";
-        card.style.removeProperty("--mx");
-        card.style.removeProperty("--my");
         card.style.removeProperty("--sx");
         card.style.removeProperty("--sy");
     }
@@ -10638,8 +10636,6 @@ function exitDemoMode() {
         const shadowY = (-py * 16).toFixed(1);
 
         activeCard.classList.add("tilt-3d-active");
-        activeCard.style.setProperty("--mx", Math.round((x / rect.width) * 100) + "%");
-        activeCard.style.setProperty("--my", Math.round((y / rect.height) * 100) + "%");
         activeCard.style.setProperty("--sx", shadowX + "px");
         activeCard.style.setProperty("--sy", shadowY + "px");
         activeCard.style.transform = "perspective(850px) rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) translate3d(0, -" + lift + "px, 18px) scale(1.015)";
